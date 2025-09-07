@@ -4,19 +4,32 @@
 \alias{mapa_peru}
 \title{Descargar y preparar el mapa sf de regiones del Perú para INCORE (con caché)}
 \usage{
-mapa_peru(path = NULL, version = "4.1", simplificar = 0)
+mapa_peru(
+  path = NULL,
+  version = "4.1",
+  simplificar = 0,
+  refresh_cache = FALSE,
+  nombre_lima_star = "Lima*"
+)
 }
 \arguments{
-\item{path}{Carpeta cache GADM crudo (por defecto un dir de caché de incorer).}
+\item{path}{Carpeta de caché para los archivos GADM/resultado. Por defecto,
+se usa `tools::R_user_dir("incorer","cache")`.}
 
-\item{version}{Versión GADM, ej. "4.1".}
+\item{version}{Versión de GADM (p. ej. "4.1").}
 
 \item{simplificar}{Tolerancia de simplificación (0 = sin simplificar).}
+
+\item{refresh_cache}{Logical. Si `TRUE`, ignora/elimina el RDS cacheado.}
+
+\item{nombre_lima_star}{Nombre a usar para Lima* (default "Lima*").}
 }
 \value{
-`sf` con columnas `region` y `geometry`.
+Objeto `sf` con columnas `region` y `geometry`.
 }
 \description{
-Igual a tu versión, pero guarda/lee un RDS en un directorio de caché
-persistente para evitar descargas repetidas (y conexiones abiertas).
+Crea un `sf` con una fila por región INCORE, incluyendo:
+- Regiones estándar (Amazonas, Arequipa, ...),
+- **Lima Provincias** (departamento de Lima sin la Provincia de Lima),
+- **Lima*** (Provincia de Lima + Callao).
 }

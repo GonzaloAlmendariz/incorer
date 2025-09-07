@@ -31,7 +31,6 @@ indc_mapa <- function(edicion,
                       etiquetas = c("repel","texto","ninguna"),
                       subtitulo_nombre = TRUE) {
 
-  # --- validaciones y args ---
   if (missing(edicion) || length(edicion) != 1L || !is.numeric(edicion)) {
     stop("'edicion' debe ser numérica (p.ej., 2024).")
   }
@@ -46,10 +45,10 @@ indc_mapa <- function(edicion,
   req <- function(p) if (!requireNamespace(p, quietly = TRUE)) stop("Falta '", p, "'.")
   req("ggplot2"); req("dplyr"); req("stringr"); req("sf")
 
-  # --- resolver indicador (código ↔ nombre, y pilar al que pertenece) ---
+  # Resolver indicador
   ind <- indc_resolver_indicador(indicador)  # list: codigo, nombre, pilar_cod, pilar_nom, numero
 
-  # Si el usuario pasó pilar, validar coherencia (acepta código o nombre)
+  # Validar pilar opcional
   if (!is.null(pilar) && !is.na(ind$pilar_nom)) {
     pilar_req <- indc_resolver_pilar(pilar, usar_codigos = usar_codigos)
     if (!identical(pilar_req, ind$pilar_nom)) {
@@ -58,7 +57,7 @@ indc_mapa <- function(edicion,
     }
   }
 
-  # --- leer base (UNA edición) con códigos agregados ---
+  # Leer base de UNA edición, con códigos
   df <- indc_leer_incore(
     edicion         = edicion,
     usar_codigos    = usar_codigos,
@@ -70,7 +69,7 @@ indc_mapa <- function(edicion,
                   .data$region != "Perú",
                   .data$indicador != "General")
 
-  # Filtrar por indicador (por código preferido si existe, si no por nombre)
+  # Filtrar por indicador (prefiere código)
   if ("ind_cod" %in% names(df) && !is.na(ind$codigo) && ind$codigo %in% df$ind_cod) {
     df <- dplyr::filter(df, .data$ind_cod == !!ind$codigo)
   } else {
@@ -81,41 +80,47 @@ indc_mapa <- function(edicion,
   }
   if (nrow(df) == 0L) stop("No hay datos para el indicador '", ind$codigo, "' en ", edicion, ".")
 
-  # --- filtro de regiones (grupos/códigos/exclusiones) ---
+  # Filtro de regiones (grupos/códigos/exclusiones)
   df <- indc_filtrar_regiones(df, regiones = regiones, usar_codigos = usar_codigos)
   if (nrow(df) == 0L) stop("No hay datos tras filtrar regiones.")
 
-  # --- consolidar a UN valor por región ---
+  # --- NORMALIZAR NOMBRES DE REGIÓN (clave para que pinte) ---
+  df <- df |>
+    dplyr::mutate(region = stringr::str_squish(.data$region)) |>
+    dplyr::mutate(
+      region = dplyr::recode(
+        .data$region,
+        "Lima Metropolitana y Callao" = "Lima*",
+        "Provincia Constitucional del Callao" = "Callao"
+      )
+    )
+
+  # Consolidar a 1 valor por región
   df <- df |>
     dplyr::summarise(valor = mean(.data$valor, na.rm = TRUE), .by = .data$region) |>
     dplyr::mutate(valor = round(.data$valor, 2))
 
-  # --- geometría sf ---
+  # Geometría
   if (is.null(mapa_sf)) mapa_sf <- mapa_peru(simplificar = simplificar)
   if (inherits(mapa_sf, "SpatVector")) mapa_sf <- sf::st_as_sf(mapa_sf)
   if (!"region" %in% names(mapa_sf)) stop("'mapa_sf' debe tener columna 'region'.")
   mapa_sf <- dplyr::mutate(mapa_sf, region = stringr::str_squish(.data$region))
+
+  # Join
   sf_join <- dplyr::left_join(mapa_sf, df, by = "region")
 
-  # --- etiquetas en centroides ---
+  # Etiquetas
   centers <- sf::st_point_on_surface(sf_join$geometry)
   coords  <- sf::st_coordinates(centers)
-  lab_df  <- data.frame(
-    region = sf_join$region,
-    valor  = sf_join$valor,
-    x = coords[,1],
-    y = coords[,2]
-  )
+  lab_df  <- data.frame(region = sf_join$region, valor = sf_join$valor,
+                        x = coords[,1], y = coords[,2])
 
-  # --- subtítulo bonito ---
+  # Subtítulo
   subt <- if (isTRUE(subtitulo_nombre)) {
-    nm <- if (!is.null(ind$numero) && !is.na(ind$numero)) ind$nombre else ind$nombre
-    paste0("Indicador: ", nm, " (", edicion, ")")
-  } else {
-    paste0("Indicador: ", ind$codigo, " (", edicion, ")")
-  }
+    paste0("Indicador: ", ind$nombre, " (", edicion, ")")
+  } else paste0("Indicador: ", ind$codigo, " (", edicion, ")")
 
-  # --- plot ---
+  # Plot
   p <- ggplot2::ggplot(sf_join) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$valor), color = "white", linewidth = 0.3) +
     indc_paleta_continua(paleta = paleta, na_value = "grey90") +
@@ -143,7 +148,7 @@ indc_mapa <- function(edicion,
       } else NULL
     } +
     ggplot2::labs(
-      title    = paste0("Índice de Competitividad Regional"),
+      title    = "Índice de Competitividad Regional",
       subtitle = subt,
       x = NULL, y = NULL,
       fill     = "Puntaje (0–10)",
@@ -159,7 +164,6 @@ indc_mapa <- function(edicion,
     ) +
     ggplot2::coord_sf(datum = NA)
 
-  # zoom opcional
   if (isTRUE(zoom) && !identical(regiones, "ALL")) {
     sel <- sf_join[!is.na(sf_join$valor), ]
     if (nrow(sel) > 0) {
