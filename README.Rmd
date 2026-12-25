@@ -2,64 +2,96 @@
 output: github_document
 ---
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- README.md se genera a partir de README.Rmd. Edita este archivo. -->
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.path = "man/figures/README-",
+  fig.width = 8,
+  fig.height = 5.6,
+  dpi = 160,
+  dev = "ragg_png",
   out.width = "100%"
 )
+# Base guardada en el equipo, si se quiere generar este archivo sin conexión.
+if (nzchar(Sys.getenv("INCORE_BASE"))) {
+  incorer::incore_base(Sys.getenv("INCORE_BASE"))
+}
 ```
 
 # incorer
 
-<!-- badges: start -->
+incorer lee en R la base abierta del Índice de Competitividad Regional (INCORE)
+del Instituto Peruano de Economía (IPE) y genera tablas, rankings, mapas, radares
+y series de las 25 regiones del Perú.
 
-<!-- badges: end -->
-
-El objetivo de incorer es facilitar el acceso, organización y visualización de los datos del Índice de Competitividad Regional (INCORE) elaborado por el Instituto Peruano de Economía (IPE).
-
-El INCORE es una herramienta estadística que mide la competitividad de las 25 regiones del Perú mediante seis pilares clave: Entorno Económico, Laboral, Infraestructura, Salud, Educación e Instituciones ￼. Cada región obtiene un puntaje en una escala de 0 a 10, lo que permite identificar brechas, avances y retos en el desarrollo regional.
-
-Este paquete no está afiliado al IPE, pero nace con el propósito de poner a disposición de la comunidad académica, de política pública y ciudadanía una vía directa para integrar la información del INCORE en R, con funciones que simplifican la lectura de bases, elaboración de tablas y construcción de visualizaciones reproducibles.
-
-En el contexto de una creciente necesidad de análisis territorial y evidencia para la toma de decisiones, incorer busca convertirse en un recurso abierto que permita estudiar las desigualdades regionales, explorar relaciones entre indicadores y facilitar la comunicación de resultados.
+El INCORE resume 42 indicadores en seis pilares: entorno económico, laboral,
+infraestructura, salud, educación e instituciones. Cada región recibe un puntaje
+de 0 a 10. El paquete trabaja con esos puntajes y también con el valor de cada
+indicador en su unidad original.
 
 ## Instalación
 
-Puedes instalar el paquete así:
-
 ``` r
-# install.packages("devtools")
-devtools::install_github("GonzaloAlmendariz/incorer")
+# install.packages("remotes")
+remotes::install_github("GonzaloAlmendariz/incorer", dependencies = TRUE)
 ```
 
-## Ejemplos
+La base se descarga del sitio del IPE la primera vez que se usa y queda guardada
+en el equipo.
 
-Este es un ejemplo básico que muestra cómo cargar el paquete y traer resultados del INCORE:
+## Uso
 
-```{r example}
+```{r barras}
 library(incorer)
 
-# Cargar resultados generales de la edición 2025
-df <- leer_incore(edicion = 2025)
-
-head(df)
+general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 ```
 
-Ejemplo de visualización
-
-```{r graf}
-# Gráfico de barras con resultados generales
-graf <- general_barras(edicion = 2025)
-graf
+```{r mapa, fig.height = 6.4}
+valor_mapa(2025, "SAL2", etiquetas = "region")
 ```
 
-## Créditos
-
-```         
-•   Los datos y la elaboración del Índice de Competitividad Regional (INCORE) son responsabilidad exclusiva del Instituto Peruano de Economía (IPE).
-•   El paquete incorer ha sido desarrollado de manera independiente, con el objetivo de acercar esta valiosa información a investigadores, docentes, estudiantes y profesionales de políticas públicas en un entorno reproducible de R.
+```{r tabla}
+general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
 ```
+
+## Funciones
+
+| Familia | Contenido |
+| --- | --- |
+| `general_*` | Puntaje general y puntaje de los pilares |
+| `indc_*` | Puntaje de cada indicador, de 0 a 10 |
+| `valor_*` | Valor de cada indicador en su unidad original |
+| `bivalor_*` | Relación entre dos o más indicadores |
+| `leer_*`, `incore_*` | Lectura y elección de la base |
+| `catalogo_*` | Códigos de pilares, indicadores y regiones |
+
+Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o grupo
+(`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los indicadores se
+buscan con `catalogo_indicadores()`.
+
+El manual, con un ejemplo de cada función, está en
+[manual/manual-incorer.qmd](manual/manual-incorer.qmd).
+
+## Otras ediciones
+
+La base por defecto es la del INCORE 2025, con las ediciones de 2016 a 2025. Para
+usar otra, descarga el archivo desde el
+[banco de datos del IPE](https://incoreperu.pe/recursos/banco-datos) e indica su
+ruta:
+
+``` r
+incore_base("ruta/del/archivo.xlsx")
+```
+
+## Fuentes y condiciones de uso
+
+El INCORE es elaborado por el IPE, que prohíbe su reproducción, modificación o
+distribución con fines comerciales sin autorización. El paquete es independiente
+del IPE y no incluye la base.
+
+El mapa proviene de [GADM](https://gadm.org/license.html), que permite el uso
+académico y no comercial. El código tiene licencia MIT.

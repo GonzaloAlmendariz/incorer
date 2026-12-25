@@ -1,0 +1,15 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap");
+
+:root { --tinta: #331723; --enlace: #3d4eb0; --linea: #e5dadf; --magenta: #a0134f; }
+body { color: var(--tinta); font-family: Inter, system-ui, sans-serif; font-size: 1rem; line-height: 1.6; }
+h1, h2, h3, .title { font-family: Literata, Georgia, serif; font-weight: 600; letter-spacing: -.01em; color: var(--tinta); }
+h2 { border-bottom: 1px solid var(--linea); padding-bottom: .4rem; margin-top: 3.5rem; }
+h3 { margin-top: 2.4rem; }
+a { color: var(--enlace); }
+code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
+p code:not(.sourceCode), td code:not(.sourceCode), li code:not(.sourceCode) { color: var(--tinta); background: #f4eff1; padding: .1em .3em; border-radius: 3px; }
+div.sourceCode { background: #f8f5f6; border: 1px solid var(--linea); border-radius: 6px; }
+.cell-output pre { font-size: .8rem; }
+figure img, .cell-output-display img { border: 1px solid var(--linea); border-radius: 6px; }
+.sidebar nav[role=doc-toc] ul > li > a.active { color: var(--magenta); border-left-color: var(--magenta); }
+table { font-size: .92rem; }

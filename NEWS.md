@@ -1,0 +1,54 @@
+# incorer 0.2.0
+
+Se conservan todas las funciones de la versión anterior, con sus argumentos en el
+mismo orden. Los argumentos nuevos van al final.
+
+## Resultados que cambian
+
+* `valor_dispersion()` y `valor_distribucion()` promediaban el valor original de
+  cada indicador con su puntaje de 0 a 10. Los gráficos hechos con la versión
+  anterior muestran cifras incorrectas y conviene volver a generarlos.
+* `bivalor_correlaciones()` calculaba la correlación con los puntajes. Ahora usa
+  los valores originales, como indica su documentación.
+* `leer_incore()` y `leer_total()` devolvían todas las ediciones cuando se pedía
+  una inexistente. Ahora producen un error con las ediciones disponibles.
+* `indc_media()` rotulaba como promedio nacional el promedio de las regiones
+  elegidas. El rótulo indica ahora de qué regiones se trata, y el argumento
+  `promedio_nacional` permite comparar con las 25.
+* `ind_tabla(modo = "pilares")` incluía la fila Perú sin que se pidiera. Ahora se
+  agrega con `incluir_peru = TRUE`.
+* `bivalor_dispersion()` no tomaba en cuenta `incluir_peru`.
+* `indc_largo(facetear = FALSE)` unía indicadores distintos en una misma línea.
+
+## Datos
+
+* La base se descarga una sola vez y se guarda en el equipo. Antes se descargaba
+  en cada tabla o gráfico. `incore_actualizar()` borra la copia guardada.
+* `incore_base()` permite usar otra edición, un archivo de Excel o un data frame.
+* Los indicadores se reconocen por código (`"EDU2"`), número (`"5.2"`) o nombre.
+* Se aceptan también las etiquetas de región que usa la base, como `"LBY"`.
+
+## Gráficos
+
+* Nuevo estilo común, disponible como `tema_incore()`. Con la paleta por defecto,
+  el color solo distingue lo que se destaca.
+* Nuevo argumento `resaltar` en los gráficos de barras, de series y de dispersión.
+* Los títulos y los ejes usan el nombre de los indicadores y su unidad, y la
+  fuente figura al pie.
+* Los gráficos `valor_*` de varios indicadores usan un panel con escala propia
+  para cada uno, porque sus unidades son distintas.
+* `bivalor_largo()` usa dos paneles en lugar de un doble eje vertical.
+* `valor_ridgeline()` compara la distribución entre ediciones.
+* `general_mapa()` acepta un pilar.
+
+## Mapas
+
+* Los mapas usan el mapa incluido en el paquete. `indc_mapa()` y `valor_mapa()`
+  descargaban otro en cada sesión, y `general_mapa()` fallaba si el paquete no
+  estaba cargado con `library()`.
+
+## Instalación
+
+* Se declaran todas las dependencias. Faltaban ggrepel y ggridges, y sin ellas
+  los mapas salían sin etiquetas.
+* Se añaden pruebas automáticas.
