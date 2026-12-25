@@ -4,22 +4,34 @@
 \alias{explorar_incore}
 \title{Explorador interactivo}
 \usage{
-explorar_incore(...)
+explorar_incore(archivo = NULL, abrir = interactive())
 }
 \arguments{
-\item{...}{Argumentos de \code{\link[shiny:shinyApp]{shiny::shinyApp()}}, por ejemplo
-\code{options = list(port = 4000)}.}
+\item{archivo}{Ruta del archivo HTML. Con \code{NULL} se usa uno temporal, que se
+borra al cerrar la sesión.}
+
+\item{abrir}{Si es \code{TRUE}, abre la página en el navegador.}
 }
 \value{
-Una aplicación de shiny. En la consola se abre al imprimirla.
+La ruta del archivo, de forma invisible.
 }
 \description{
-Abre una aplicación en el navegador para consultar el índice sin escribir
-código. Tiene seis secciones: panorama, región, comparación, relación entre
-indicadores, simulador y datos. Usa la base elegida con \code{\link[=incore_base]{incore_base()}}.
+Genera una página web para consultar el índice sin escribir código y la abre
+en el navegador. Tiene seis secciones: panorama, región, comparación, relación
+entre indicadores, simulador y datos. Cada una muestra el código de R que
+produce el mismo resultado con el paquete.
+}
+\details{
+La página es un solo archivo HTML con la base elegida con \code{\link[=incore_base]{incore_base()}}
+incluida. Funciona sin conexión y sin una sesión de R abierta, por lo que se
+puede guardar o enviar. El IPE prohíbe redistribuir su base con fines
+comerciales sin autorización.
 }
 \examples{
 \dontrun{
 explorar_incore()
+
+# Copia para guardar o compartir
+explorar_incore("explorador-incore.html")
 }
 }

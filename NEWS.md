@@ -22,8 +22,9 @@ mismo orden. Los argumentos nuevos van al final.
 
 ## Funciones nuevas
 
-* `explorar_incore()` abre una aplicación para consultar el índice sin escribir
-  código. Incluye un simulador y descargas.
+* `explorar_incore()` genera una página web para consultar el índice sin escribir
+  código, con mapa y gráficos interactivos, comparaciones, un simulador y la
+  descarga de datos. Es un solo archivo HTML, que funciona sin conexión y sin R.
 * `ficha_region()` resume una región en una imagen, e `informe_region()` genera un
   documento HTML o de Word con sus 42 indicadores.
 * `simular_puntaje()` calcula el puntaje y el puesto de una región si cambiara el

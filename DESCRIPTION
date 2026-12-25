@@ -10,7 +10,8 @@ Description: Lee la base abierta del Índice de Competitividad Regional
     (INCORE), que elabora el Instituto Peruano de Economía (IPE), y genera
     tablas, rankings, mapas, radares, series y comparaciones entre indicadores.
     Trabaja con los puntajes de 0 a 10 del índice, sus seis pilares y sus 42
-    indicadores, y con el valor de cada indicador en su unidad original. El
+    indicadores, y con el valor de cada indicador en su unidad original. Incluye
+    una página web interactiva para consultar el índice sin escribir código. El
     paquete es independiente del IPE.
 License: MIT + file LICENSE
 URL: https://github.com/GonzaloAlmendariz/incorer
@@ -25,6 +26,7 @@ Imports:
     ggplot2 (>= 3.5.0),
     ggrepel,
     grDevices,
+    jsonlite,
     readxl,
     rlang,
     scales,
@@ -36,7 +38,6 @@ Imports:
     tools,
     utils
 Suggests: 
-    bslib,
     geodata,
     GGally,
     ggridges,
@@ -44,7 +45,6 @@ Suggests:
     knitr,
     patchwork,
     rmarkdown,
-    shiny,
     testthat (>= 3.2.0),
     withr,
     writexl

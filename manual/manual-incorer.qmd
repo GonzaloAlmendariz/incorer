@@ -526,13 +526,34 @@ Todo lo demás se mantiene igual, también en las otras regiones. El resultado d
 
 ## Explorador interactivo
 
-`explorar_incore()` abre una aplicación en el navegador para consultar el índice sin escribir código. Permite ver mapas y rankings, comparar regiones, simular puntajes y descargar tablas, fichas e informes.
+`explorar_incore()` abre en el navegador una página para consultar el índice sin escribir código.
 
 ``` r
 explorar_incore()
 ```
 
-![Sección Panorama del explorador](explorador.png)
+| Pantalla | Contenido |
+| --- | --- |
+| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador |
+| Región | Pilares, indicadores, puestos por edición y regiones similares |
+| Comparación | Hasta cinco regiones por pilar, por edición y por indicador |
+| Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
+| Simulador | Puntaje y puesto de una región si cambian sus indicadores |
+| Datos | Tabla ordenable y descarga en CSV |
+
+![Pantalla Panorama del explorador](explorador.png)
+
+![Pantalla Simulador del explorador](explorador-simulador.png)
+
+El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
+
+La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
+
+``` r
+explorar_incore("explorador-incore.html")
+```
+
+El archivo contiene la base del IPE y está sujeto a sus condiciones de uso.
 
 ## Personalización
 

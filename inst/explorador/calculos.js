@@ -1,0 +1,137 @@
+// Cálculos sobre los datos del índice. No dependen de la página.
+
+const MARGEN = 1e-9; // diferencia mínima para que dos puntajes ocupen puestos distintos
+
+function crearIndice(datos) {
+  const pilares = datos.pilares.map((p) => p.c);
+  const porCodigo = new Map(datos.indicadores.map((i) => [i.c, i]));
+  const edicion = (e) => datos.ediciones.indexOf(Number(e));
+  const region = (r) => datos.regiones.findIndex((x) => x.c === r);
+  const conDato = (v) => v !== null && v !== undefined;
+
+  const esIndicador = (codigo) => porCodigo.has(codigo);
+  const nombre = (codigo) =>
+    codigo === "GEN" ? "Puntaje general"
+      : porCodigo.get(codigo)?.n ?? datos.pilares.find((p) => p.c === codigo)?.n;
+  const pilarDe = (codigo) => (esIndicador(codigo) ? porCodigo.get(codigo).p : codigo);
+  const indicadoresDe = (pilar) => datos.indicadores.filter((i) => i.p === pilar);
+
+  // Una fila por región, en el orden del catálogo
+  const fila = (codigo, medida, e) => datos[medida][codigo]?.[edicion(e)] ?? datos.regiones.map(() => null);
+  // Un valor por edición para una región
+  const serie = (codigo, medida, r) => datos[medida][codigo].map((f) => f[region(r)]);
+
+  // Puesto 1 para el puntaje más alto. Los empates comparten puesto.
+  const puestos = (puntajes) =>
+    puntajes.map((v) => (conDato(v) ? 1 + puntajes.filter((o) => conDato(o) && o > v + MARGEN).length : null));
+  const puestosDe = (codigo, e) => puestos(fila(codigo, "puntaje", e));
+
+  const promedio = (valores) => {
+    const validos = valores.filter(conDato);
+    return validos.length ? validos.reduce((s, v) => s + v, 0) / validos.length : null;
+  };
+
+  // Regiones de mayor a menor puntaje. Con el mismo puntaje decide el valor.
+  const orden = (codigo, e) => {
+    const p = fila(codigo, "puntaje", e);
+    const v = esIndicador(codigo) ? fila(codigo, "valor", e) : p;
+    const s = sentido(codigo, e);
+    return datos.regiones.map((_, i) => i).sort((a, b) => {
+      if (!conDato(p[a]) || !conDato(p[b])) return conDato(p[b]) - conDato(p[a]);
+      return p[b] - p[a] || (v[b] - v[a]) * s || a - b;
+    });
+  };
+
+  // Escala lineal de cada indicador: puntaje = origen + pendiente * valor, entre 0 y 10
+  const escala = (codigo, e) => {
+    const [origen, pendiente] = datos.escala[codigo]?.[edicion(e)] ?? [];
+    return conDato(pendiente) ? { origen, pendiente, cero: -origen / pendiente, diez: (10 - origen) / pendiente } : null;
+  };
+  const sentido = (codigo, e) => {
+    if (!esIndicador(codigo)) return 1;
+    const conEscala = escala(codigo, e) ?? datos.ediciones.map((x) => escala(codigo, x)).find(Boolean);
+    return conEscala && conEscala.pendiente < 0 ? -1 : 1;
+  };
+  const aPuntaje = (codigo, e, valor) => {
+    const s = escala(codigo, e);
+    return Math.min(10, Math.max(0, s.origen + s.pendiente * valor));
+  };
+
+  // Puntaje de una región si cambian algunos valores y todo lo demás se mantiene
+  const simular = (e, r, cambios) => {
+    const j = region(r);
+    const filas = [];
+    const aporte = Object.fromEntries(pilares.map((p) => [p, 0]));
+    const agregar = (nivel, codigo, luego) => {
+      const puntajes = fila(codigo, "puntaje", e);
+      const simulados = puntajes.map((v, i) => (i === j ? luego : v));
+      filas.push({ nivel, codigo, antes: puntajes[j], luego, puestoAntes: puestos(puntajes)[j], puestoLuego: puestos(simulados)[j] });
+    };
+    for (const [codigo, valor] of Object.entries(cambios)) {
+      const pilar = pilarDe(codigo);
+      const antes = fila(codigo, "puntaje", e)[j];
+      const luego = aPuntaje(codigo, e, valor);
+      const base = indicadoresDe(pilar).filter((i) => conDato(fila(i.c, "puntaje", e)[j])).length;
+      aporte[pilar] += (luego - antes) / base;
+      agregar("indicador", codigo, luego);
+    }
+    const afectados = pilares.filter((p) => Object.keys(cambios).some((c) => pilarDe(c) === p));
+    for (const p of afectados) agregar("pilar", p, fila(p, "puntaje", e)[j] + aporte[p]);
+    const total = pilares.reduce((s, p) => s + aporte[p], 0) / pilares.length;
+    agregar("general", "GEN", fila("GEN", "puntaje", e)[j] + total);
+    return filas;
+  };
+
+  // Distancia: raíz del promedio de las diferencias al cuadrado en los pilares
+  const similares = (e, r, n = 5) => {
+    const perfil = (i) => pilares.map((p) => fila(p, "puntaje", e)[i]);
+    const propio = perfil(region(r));
+    return datos.regiones
+      .map((x, i) => ({ r: x.c, distancia: Math.sqrt(promedio(perfil(i).map((v, k) => (v - propio[k]) ** 2))) }))
+      .filter((x) => x.r !== r)
+      .sort((a, b) => a.distancia - b.distancia)
+      .slice(0, n);
+  };
+
+  const relacion = (x, y) => {
+    const pares = x.map((v, i) => [v, y[i]]).filter(([a, b]) => conDato(a) && conDato(b));
+    const [mx, my] = [promedio(pares.map((p) => p[0])), promedio(pares.map((p) => p[1]))];
+    const suma = (f) => pares.reduce((s, p) => s + f(p), 0);
+    const sxy = suma(([a, b]) => (a - mx) * (b - my));
+    const [sxx, syy] = [suma(([a]) => (a - mx) ** 2), suma(([, b]) => (b - my) ** 2)];
+    if (pares.length < 3 || !sxx || !syy) return { n: pares.length, r: null };
+    return { n: pares.length, r: sxy / Math.sqrt(sxx * syy), pendiente: sxy / sxx, origen: my - (sxy / sxx) * mx };
+  };
+
+  const otraEscala = (codigo) =>
+    datos.otra_escala.filter((x) => x.startsWith(`${codigo} `)).map((x) => Number(x.split(" ")[1]));
+
+  return {
+    datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala,
+    indicador: (c) => porCodigo.get(c),
+  };
+}
+
+// Formatos: decimales con punto, como en los gráficos del paquete
+const numero = (v, d = 1) =>
+  v === null || v === undefined ? "s. d."
+    : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0.]+$)/, "");
+const conSigno = (v, d = 1) => (Number(v.toFixed(d)) > 0 ? "+" : "") + numero(v, d);
+
+// Unidad breve para acompañar una cifra
+function unidadBreve(unidad) {
+  if (/puntos porcentuales/i.test(unidad)) return " pp";
+  if (/^centavos/i.test(unidad)) return " cts.";
+  if (/^horas/i.test(unidad)) return " h";
+  if (/^soles/i.test(unidad)) return " soles";
+  if (/^porcentaje|como porcentaje/i.test(unidad)) return " %";
+  return "";
+}
+const decimales = (valores) => {
+  const tope = Math.max(...valores.filter((v) => v !== null).map(Math.abs), 0);
+  return tope >= 1000 ? 0 : tope >= 10 ? 1 : 2;
+};
+const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+if (typeof module !== "undefined") module.exports = { crearIndice, numero, conSigno, unidadBreve, decimales };

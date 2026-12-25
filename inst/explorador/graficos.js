@@ -1,0 +1,191 @@
+// Gráficos en SVG. Cada función devuelve el dibujo para el ancho y el alto reales
+// de su marco, de modo que la letra mantiene su tamaño.
+
+const TONOS = ["#e4e8fc", "#a9b5f5", "#7486ee", "#3d4eb0", "#1f2560"]; // de menor a mayor
+const SIN_DATO = "#ebe5e8";
+const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#2f8557", "#0b5e90"]; // regiones comparadas
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+function tono(valor, [min, max]) {
+  if (valor === null) return SIN_DATO;
+  const t = max > min ? Math.max(0, Math.min(1, (valor - min) / (max - min))) : 0.5;
+  const i = Math.min(TONOS.length - 2, Math.floor(t * (TONOS.length - 1)));
+  const f = t * (TONOS.length - 1) - i;
+  const [a, b] = [rgb(TONOS[i]), rgb(TONOS[i + 1])];
+  return `rgb(${a.map((x, k) => Math.round(x + (b[k] - x) * f)).join(",")})`;
+}
+function tintaSobre(color) {
+  const c = color.startsWith("#") ? rgb(color) : color.match(/\d+/g).map(Number);
+  const luz = c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * luz[0] + 0.7152 * luz[1] + 0.0722 * luz[2] > 0.2 ? "#331723" : "#ffffff";
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const extremos = (valores) => {
+  const v = valores.filter((x) => x !== null && x !== undefined);
+  return v.length ? [Math.min(...v), Math.max(...v)] : [0, 1];
+};
+
+const regla = document.createElement("canvas").getContext("2d");
+function anchoTexto(texto, px = 12, peso = 500) {
+  regla.font = `${peso} ${px}px Inter, system-ui, sans-serif`;
+  return regla.measureText(texto).width;
+}
+
+// Marcas redondas para un eje
+function marcas([min, max], n) {
+  const paso0 = (max - min) / n || 1;
+  const base = 10 ** Math.floor(Math.log10(paso0));
+  const paso = [1, 2, 2.5, 5, 10].map((k) => k * base).find((k) => k >= paso0);
+  const salida = [];
+  for (let v = Math.ceil(min / paso - 1e-9) * paso; v <= max + paso * 1e-9; v += paso) salida.push(Number(v.toFixed(10)));
+  return { paso, valores: salida, d: Math.max(0, -Math.floor(Math.log10(paso) + 1e-9) + (/25/.test(String(paso)) && paso < 10 ? 1 : 0)) };
+}
+
+// Separa rótulos que se pisan, sin sacarlos del marco
+function repartir(rotulos, alto, min, max) {
+  const r = [...rotulos].sort((a, b) => a.y - b.y);
+  r.forEach((x, i) => { x.y = Math.max(x.y, i ? r[i - 1].y + alto : min); });
+  for (let i = r.length - 1; i >= 0; i--) r[i].y = Math.min(r[i].y, i === r.length - 1 ? max : r[i + 1].y - alto);
+  return r;
+}
+
+const svg = (w, h, contenido, clase = "") =>
+  `<svg class="${clase}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${contenido}</svg>`;
+
+// Seis barras, una por pilar: el perfil de una región de un vistazo
+function huella(puntajes, { alto = 20, barra = 4, hueco = 2 } = {}) {
+  const w = puntajes.length * (barra + hueco) - hueco;
+  const barras = puntajes.map((v, i) => {
+    const h = v === null ? 0 : Math.max(2, (v / 10) * alto);
+    const x = i * (barra + hueco);
+    return `<rect class="huella-base" x="${x}" y="0" width="${barra}" height="${alto}" rx="1"/><rect class="huella-dato" x="${x}" y="${alto - h}" width="${barra}" height="${h}" rx="1"/>`;
+  }).join("");
+  return svg(w, alto, barras, "huella");
+}
+
+function chispa(valores, { w = 84, h = 24, limites } = {}) {
+  const [min, max] = limites ?? extremos(valores);
+  const x = (i) => 3 + (i / Math.max(1, valores.length - 1)) * (w - 6);
+  const y = (v) => h - 4 - ((v - min) / (max - min || 1)) * (h - 8);
+  const puntos = valores.map((v, i) => (v === null ? null : [x(i), y(v)]));
+  const fin = puntos.at(-1);
+  return svg(w, h, `<path class="chispa" d="${trazo(puntos)}"/>${fin ? `<circle class="chispa-fin" cx="${fin[0]}" cy="${fin[1]}" r="2.5"/>` : ""}`);
+}
+
+function trazo(puntos) {
+  let d = "", abierto = false;
+  for (const p of puntos) {
+    if (!p) { abierto = false; continue; }
+    d += `${abierto ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    abierto = true;
+  }
+  return d;
+}
+
+// Regiones costeras o angostas: el código va en el mar, unido con una línea
+const EN_EL_MAR = { TUM: [-44, -14], LAM: [-52, 6], LAL: [-50, 12], LIMPR: [-66, -12], "LIM*": [-56, 14], MOQ: [-46, 34], TAC: [-40, 40] };
+
+function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codigos = true, regiones, mapa }) {
+  const margen = codigos ? 14 : 2;
+  const k = Math.min((w - margen * 2) / mapa.ancho, (h - margen * 2) / mapa.alto);
+  const dx = (w - mapa.ancho * k) / 2, dy = (h - mapa.alto * k) / 2;
+  const atenuada = (r) => apagadas.includes(r);
+  const lista = regiones.map((r, i) => i).sort((a, b) => (regiones[a].c === elegida) - (regiones[b].c === elegida));
+  const areas = lista.map((i) => {
+    const r = regiones[i].c;
+    return `<path data-k="${r}" data-r="${r}" class="area${r === elegida ? " es-elegida" : ""}${atenuada(r) ? " es-atenuada" : ""}" fill="${tono(valores[i], limites)}" d="${mapa.trazos[i]}"/>`;
+  }).join("");
+  const textos = !codigos ? "" : regiones.map((r, i) => {
+    const x = mapa.x[i] * k + dx, y = mapa.y[i] * k + dy, mar = EN_EL_MAR[r.c];
+    const clase = `codigo${atenuada(r.c) ? " es-atenuada" : ""}`;
+    if (!mar) return `<text data-k="t${r.c}" class="${clase}" x="${x}" y="${y + 4}" fill="${atenuada(r.c) ? "#5e4651" : tintaSobre(tono(valores[i], limites))}">${r.c}</text>`;
+    const [mx, my] = [Math.max(16, x + mar[0]), Math.min(h - 6, Math.max(12, y + mar[1]))];
+    return `<g data-k="t${r.c}" class="${clase}"><path class="guia" d="M${x} ${y}L${mx + anchoTexto(r.c) / 2 + 3} ${my}"/><text x="${mx}" y="${my + 4}" fill="#331723">${r.c}</text></g>`;
+  }).join("");
+  return svg(w, h, `<g transform="translate(${dx} ${dy}) scale(${k})">${areas}</g><g class="codigos">${textos}</g>`, "mapa");
+}
+
+// Series por edición. `series`: [{ id, n, v, tipo: "fondo" | "elegida" | "promedio", color }]
+function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, invertir = false, marcasY, notas = [] }) {
+  const visibles = series.filter((s) => s.tipo !== "fondo");
+  const rotulo = (s) => `${s.n} ${formato(ultimo(s.v))}`;
+  const derecha = Math.min(w * 0.42, Math.max(...visibles.map((s) => anchoTexto(rotulo(s)) + 22), 20));
+  const [x0, x1, y0, y1] = [34, w - derecha, 12, h - 26];
+  let [min, max] = rango ?? extremos(series.flatMap((s) => s.v));
+  if (!rango) { const aire = (max - min || 1) * 0.06; min -= aire; max += aire; }
+  const x = (i) => (ediciones.length > 1 ? x0 + 8 + (i / (ediciones.length - 1)) * (x1 - x0 - 16) : (x0 + x1) / 2);
+  const y = (v) => { const t = (v - min) / (max - min || 1); return invertir ? y0 + t * (y1 - y0) : y1 - t * (y1 - y0); };
+  const eje = marcasY ? { valores: marcasY, d: 0 } : marcas([min, max], h > 260 ? 5 : 3);
+  const cadencia = Math.ceil(ediciones.length / Math.max(2, Math.floor((x1 - x0) / 44)));
+  let s = eje.valores.map((v) => `<line class="cuadricula" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text class="eje" x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end">${numero(v, eje.d)}</text>`).join("");
+  s += ediciones.map((e, i) => ((ediciones.length - 1 - i) % cadencia ? "" : `<text class="eje" x="${x(i)}" y="${h - 6}" text-anchor="middle">${e}</text>`)).join("");
+  const puntosDe = (v) => v.map((q, i) => (q === null ? null : [x(i), y(q)]));
+  for (const t of ["fondo", "promedio", "elegida"]) {
+    s += series.filter((q) => q.tipo === t).map((q) => {
+      const p = puntosDe(q.v);
+      const puntos = t === "elegida" ? p.filter(Boolean).map((c) => `<circle cx="${c[0]}" cy="${c[1]}" r="3.5" fill="${q.color}" class="punto-linea"/>`).join("") : "";
+      return `<g data-k="${q.id}" class="linea es-${t}"${t === "fondo" ? ` data-r="${q.id}"` : ""}><path d="${trazo(p)}"${q.color ? ` stroke="${q.color}"` : ""}/>${puntos}</g>`;
+    }).join("");
+  }
+  const fin = (q) => q.v.findLastIndex((v) => v !== null);
+  const rotulos = repartir(visibles.filter((q) => fin(q) >= 0).map((q) => ({ q, y: y(q.v[fin(q)]) })), 16, y0, y1);
+  s += rotulos.map(({ q, y: ry }) => `<g data-k="r${q.id}"><circle cx="${x1 + 6}" cy="${ry}" r="3.5" fill="${q.color ?? "#5e4651"}"/><text class="rotulo" x="${x1 + 14}" y="${ry + 4}">${esc(q.n)} <tspan class="cifra">${formato(q.v[fin(q)])}</tspan></text></g>`).join("");
+  s += notas.map((n) => { const i = ediciones.indexOf(n); return i < 0 ? "" : `<text class="eje es-nota" x="${x(i)}" y="${y0}" text-anchor="middle">*</text>`; }).join("");
+  s += `<line class="cursor" x1="-9" x2="-9" y1="${y0}" y2="${y1}"/><circle class="cursor-punto" cx="-9" cy="-9" r="5"/>`;
+  marco.geometria = { x: ediciones.map((_, i) => x(i)), y, series, ediciones, formato, tope: x1 };
+  return svg(w, h, s, "lineas");
+}
+const ultimo = (v) => v.findLast((q) => q !== null) ?? null;
+
+// Una fila por pilar: rango de las regiones, promedio y puntos de las comparadas
+function dibujarPerfil({ w, h }, { filas, grupos }) {
+  const izquierda = Math.min(150, w * 0.36), [x0, x1] = [izquierda, w - 14];
+  const x = (v) => x0 + (v / 10) * (x1 - x0);
+  const paso = (h - 28) / filas.length;
+  let s = [0, 2, 4, 6, 8, 10].map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - 24}"/><text class="eje" x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join("");
+  s += filas.map((f, i) => {
+    const y = paso * (i + 0.5);
+    const puntos = f.puntos.map((v, k) => (v === null ? "" : `<circle data-k="${grupos[k].id}" data-tip="${esc(`${grupos[k].n}|${f.n}|${numero(v, 2)}`)}" cx="${x(v)}" cy="${y}" r="7" fill="${grupos[k].color}" class="punto-perfil"/>`)).join("");
+    return `<g data-k="${f.id}"><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><line class="rango" x1="${x(f.min)}" x2="${x(f.max)}" y1="${y}" y2="${y}"/><line class="promedio" x1="${x(f.promedio)}" x2="${x(f.promedio)}" y1="${y - 9}" y2="${y + 9}"/>${puntos}</g>`;
+  }).join("");
+  return svg(w, h, s, "perfil");
+}
+
+function dibujarDispersion({ w, h }, { puntos, elegida, apagadas, ejeX, ejeY, recta }) {
+  const aire = ([a, b]) => { const d = (b - a || 1) * 0.07; return [a - d, b + d]; };
+  const [ex, ey] = [aire(extremos(puntos.map((p) => p.x))), aire(extremos(puntos.map((p) => p.y)))];
+  const [x0, x1, y0, y1] = [48, w - 14, 12, h - 48];
+  const x = (v) => x0 + ((v - ex[0]) / (ex[1] - ex[0])) * (x1 - x0);
+  const y = (v) => y1 - ((v - ey[0]) / (ey[1] - ey[0])) * (y1 - y0);
+  const [mx, my] = [marcas(ex, w > 600 ? 7 : 4), marcas(ey, 6)];
+  let s = mx.valores.map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="${y0}" y2="${y1}"/><text class="eje" x="${x(v)}" y="${y1 + 17}" text-anchor="middle">${numero(v, mx.d)}</text>`).join("");
+  s += my.valores.map((v) => `<line class="cuadricula" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text class="eje" x="${x0 - 8}" y="${y(v) + 4}" text-anchor="end">${numero(v, my.d)}</text>`).join("");
+  s += `<text class="eje es-titulo" x="${x1}" y="${h - 6}" text-anchor="end">${esc(recortar(ejeX, x1 - x0))}</text>`;
+  if (recta) {
+    const f = (v) => recta.origen + recta.pendiente * v;
+    s += `<clipPath id="zona"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/></clipPath><line class="recta" clip-path="url(#zona)" x1="${x(ex[0])}" y1="${y(f(ex[0]))}" x2="${x(ex[1])}" y2="${y(f(ex[1]))}"/>`;
+  }
+  const validos = puntos.filter((p) => p.x !== null && p.y !== null).map((p) => ({ ...p, cx: x(p.x), cy: y(p.y) }));
+  // Rótulos: primera posición libre alrededor del punto
+  const ocupado = validos.map((p) => [p.cx - 6, p.cy - 6, p.cx + 6, p.cy + 6]);
+  const choca = (c) => c[0] < x0 || c[2] > x1 || c[1] < y0 || c[3] > y1 || ocupado.some((o) => c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1]);
+  const orden = [...validos].sort((a, b) => (b.r === elegida) - (a.r === elegida));
+  const textos = new Map();
+  for (const p of orden) {
+    const t = p.r === elegida || w > 760 ? p.n : p.r, tw = anchoTexto(t, 12, p.r === elegida ? 600 : 500);
+    const lugares = [[9, -7], [-9 - tw, -7], [-tw / 2, -23], [-tw / 2, 9], [8, -20], [8, 5], [-8 - tw, -20], [-8 - tw, 5]].map(([dx, dy]) => [p.cx + dx, p.cy + dy, p.cx + dx + tw, p.cy + dy + 14]);
+    const libre = lugares.find((c) => !choca(c)) ?? (p.r === elegida ? lugares[0] : null);
+    if (libre) { ocupado.push(libre); textos.set(p.r, [libre[0], libre[1] + 11, t]); }
+  }
+  s += validos.sort((a, b) => (a.r === elegida) - (b.r === elegida)).map((p) => {
+    const t = textos.get(p.r), clase = `${p.r === elegida ? " es-elegida" : ""}${apagadas.includes(p.r) ? " es-atenuada" : ""}`;
+    return `<g data-k="${p.r}" data-r="${p.r}" class="punto${clase}"><circle class="zona" cx="${p.cx}" cy="${p.cy}" r="14"/><circle class="marca-punto" cx="${p.cx}" cy="${p.cy}" r="6"/>${t ? `<text x="${t[0]}" y="${t[1]}">${esc(t[2])}</text>` : ""}</g>`;
+  }).join("");
+  return svg(w, h, s, "dispersion");
+}
+function recortar(texto, ancho, px = 12) {
+  if (anchoTexto(texto, px) <= ancho) return texto;
+  while (texto.length > 4 && anchoTexto(`${texto}…`, px) > ancho) texto = texto.slice(0, -1);
+  return `${texto.trimEnd()}…`;
+}
