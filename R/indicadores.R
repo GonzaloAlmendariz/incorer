@@ -296,7 +296,10 @@ indc_heatmap <- function(modo = c("indicadores", "tiempo"),
     df <- .datos("puntaje", ediciones, NULL, ind, regiones, usar_codigos)
     df$columna <- factor(df$edicion, levels = ediciones)
     titulo <- .nombre_indicador(ind)
-    subtitulo <- paste0("Puntaje del indicador, ", .con_edicion(ediciones))
+    subtitulo <- paste0(
+      "Puntaje del indicador, ",
+      .con_edicion(unique(df$edicion[!is.na(df$valor)]))
+    )
   }
   p <- .g_calor(df, titulo, subtitulo, paleta, ordenar, anotar, mostrar_leyenda)
   if (modo == "indicadores") {
@@ -406,7 +409,7 @@ valor_largo <- function(ediciones,
   }
   p <- .g_largo(
     df, ediciones, if (uno) nombres else .nombre_pilar(pilar),
-    paste0(que, ", ", .con_edicion(ediciones)), .nota_fuente(df, tipo), paleta,
+    paste0(que, ", ", .con_edicion(unique(df$edicion[!is.na(df$valor)]))), .nota_fuente(df, tipo), paleta,
     puntos, resaltar, usar_codigos, libre = valor,
     eje = if (!valor) "Puntaje (0 a 10)" else if (juntos) unidades,
     por_indicador = juntos

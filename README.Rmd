@@ -58,6 +58,35 @@ valor_mapa(2025, "SAL2", etiquetas = "region")
 general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
 ```
 
+### Ficha de una región
+
+```{r ficha, fig.width = 10, fig.height = 8}
+ficha_region("Cusco", 2025)
+```
+
+`informe_region("Cusco", 2025)` genera un documento HTML o de Word con el detalle
+de los 42 indicadores.
+
+### Simulación
+
+Puntaje y puesto de Puno si la anemia bajara a 35 % y el acceso a saneamiento
+subiera a 70 %, con todo lo demás igual:
+
+```{r simulacion}
+simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
+  dplyr::select(nombre, puntaje_actual, puntaje_simulado,
+                puesto_actual, puesto_simulado)
+```
+
+### Explorador interactivo
+
+``` r
+explorar_incore()
+```
+
+Abre una aplicación en el navegador con mapas, comparaciones, el simulador y la
+descarga de datos.
+
 ## Funciones
 
 | Familia | Contenido |
@@ -66,6 +95,10 @@ general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
 | `indc_*` | Puntaje de cada indicador, de 0 a 10 |
 | `valor_*` | Valor de cada indicador en su unidad original |
 | `bivalor_*` | Relación entre dos o más indicadores |
+| `*_cambio`, `general_puestos` | Comparación entre ediciones |
+| `ficha_region`, `informe_region` | Resumen y detalle de una región |
+| `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
+| `explorar_incore` | Aplicación interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |
 | `catalogo_*` | Códigos de pilares, indicadores y regiones |
 

@@ -20,6 +20,9 @@ soles, horas al día, entre otras).
 
 La base se descarga una sola vez y se guarda en el equipo. Con
 \code{\link[=incore_base]{incore_base()}} se puede usar otra edición o un archivo propio.
+
+Para consultar una región se usan \code{\link[=ficha_region]{ficha_region()}} e \code{\link[=informe_region]{informe_region()}}, y para
+consultar el índice sin escribir código, \code{\link[=explorar_incore]{explorar_incore()}}.
 }
 \seealso{
 Useful links:

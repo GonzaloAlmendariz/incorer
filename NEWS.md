@@ -20,6 +20,22 @@ mismo orden. Los argumentos nuevos van al final.
 * `bivalor_dispersion()` no tomaba en cuenta `incluir_peru`.
 * `indc_largo(facetear = FALSE)` unía indicadores distintos en una misma línea.
 
+## Funciones nuevas
+
+* `explorar_incore()` abre una aplicación para consultar el índice sin escribir
+  código. Incluye un simulador y descargas.
+* `ficha_region()` resume una región en una imagen, e `informe_region()` genera un
+  documento HTML o de Word con sus 42 indicadores.
+* `simular_puntaje()` calcula el puntaje y el puesto de una región si cambiara el
+  valor de sus indicadores.
+* `general_cambio()`, `indc_cambio()` y `valor_cambio()` comparan dos ediciones.
+* `general_puestos()` muestra la evolución de los puestos.
+* `regiones_similares()` busca las regiones con un perfil parecido.
+* `buscar_indicador()` encuentra indicadores por palabra.
+* `escala_indicadores()` muestra los valores que reciben los puntajes 0 y 10.
+* `verificar_base()` vuelve a calcular los puntajes y señala los que no coinciden
+  con los publicados.
+
 ## Datos
 
 * La base se descarga una sola vez y se guarda en el equipo. Antes se descargaba

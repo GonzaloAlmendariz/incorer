@@ -351,7 +351,9 @@
     stop("El radar necesita al menos tres ejes con datos. Para uno o dos ",
          "indicadores conviene un gráfico de barras.", call. = FALSE)
   }
-  regiones <- unique(as.character(df$region))
+  # De mayor a menor promedio, el mismo orden que usan las series.
+  medias <- stats::aggregate(valor ~ region, df, mean)
+  regiones <- as.character(medias$region[order(-medias$valor)])
   if (length(regiones) > max_regiones) {
     warning("El radar tiene ", length(regiones), " regiones. Con más de ",
             max_regiones, " las líneas se superponen.", call. = FALSE)
@@ -378,10 +380,6 @@
   rotulos <- cbind(punto(names(ejes), 10.8), texto = unname(ejes))
   colores <- stats::setNames(.colores_discretos(length(regiones), paleta),
                              regiones)
-  if (paleta == "incorer" && length(regiones) <= 7) {
-    colores[] <- unname(.color[c("magenta", "azul", "ocre", "verde", "petroleo",
-                                 "lila", "terracota")])[seq_along(regiones)]
-  }
 
   p <- ggplot2::ggplot() +
     ggplot2::geom_polygon(

@@ -52,16 +52,59 @@ general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
 #> 7 Tacna            6.27         6.29         6.43
 ```
 
+### Ficha de una región
+
+``` r
+ficha_region("Cusco", 2025)
+```
+
+<img src="man/figures/README-ficha-1.png" alt="" width="100%" />
+
+`informe_region("Cusco", 2025)` genera un documento HTML o de Word con
+el detalle de los 42 indicadores.
+
+### Simulación
+
+Puntaje y puesto de Puno si la anemia bajara a 35 % y el acceso a
+saneamiento subiera a 70 %, con todo lo demás igual:
+
+``` r
+simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
+  dplyr::select(nombre, puntaje_actual, puntaje_simulado,
+                puesto_actual, puesto_simulado)
+#> # A tibble: 5 × 5
+#>   nombre           puntaje_actual puntaje_simulado puesto_actual puesto_simulado
+#>   <chr>                     <dbl>            <dbl>         <int>           <int>
+#> 1 Anemia infantil           0.277             5.28            25              10
+#> 2 Hogares con acc…          3.43              5.60            24              18
+#> 3 Infraestructura           3.99              4.30            25              24
+#> 4 Salud                     5.02              5.74            21              20
+#> 5 Índice de Compe…          4.21              4.38            23              20
+```
+
+### Explorador interactivo
+
+``` r
+explorar_incore()
+```
+
+Abre una aplicación en el navegador con mapas, comparaciones, el
+simulador y la descarga de datos.
+
 ## Funciones
 
-| Familia              | Contenido                                     |
-|----------------------|-----------------------------------------------|
-| `general_*`          | Puntaje general y puntaje de los pilares      |
-| `indc_*`             | Puntaje de cada indicador, de 0 a 10          |
-| `valor_*`            | Valor de cada indicador en su unidad original |
-| `bivalor_*`          | Relación entre dos o más indicadores          |
-| `leer_*`, `incore_*` | Lectura y elección de la base                 |
-| `catalogo_*`         | Códigos de pilares, indicadores y regiones    |
+| Familia | Contenido |
+|----|----|
+| `general_*` | Puntaje general y puntaje de los pilares |
+| `indc_*` | Puntaje de cada indicador, de 0 a 10 |
+| `valor_*` | Valor de cada indicador en su unidad original |
+| `bivalor_*` | Relación entre dos o más indicadores |
+| `*_cambio`, `general_puestos` | Comparación entre ediciones |
+| `ficha_region`, `informe_region` | Resumen y detalle de una región |
+| `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
+| `explorar_incore` | Aplicación interactiva |
+| `leer_*`, `incore_*` | Lectura y elección de la base |
+| `catalogo_*` | Códigos de pilares, indicadores y regiones |
 
 Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o
 grupo (`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los

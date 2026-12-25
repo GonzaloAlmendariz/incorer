@@ -67,7 +67,7 @@ Los nombres de las funciones tienen dos partes. La primera indica el dato y la s
 
 : Funciones del paquete según el dato y el resultado
 
-La familia `bivalor_` compara dos o más indicadores entre sí.
+Para comparar dos ediciones están `general_cambio()`, `indc_cambio()` y `valor_cambio()`. La familia `bivalor_` compara dos o más indicadores entre sí.
 
 ## Datos
 
@@ -101,6 +101,27 @@ leer_total(edicion = 2025, indicador = "SAL2", region = "Cusco", verbose = FALSE
   dplyr::select(edicion, anio, indicador, unidad, valor)
 ```
 
+### Cálculo del puntaje
+
+El puntaje general es el promedio simple de los seis pilares, y el de cada pilar es el promedio simple de sus indicadores. El valor de cada indicador se convierte en puntaje con una escala lineal que asigna 0 a un límite y 10 al otro. `escala_indicadores()` muestra esos límites.
+
+```{r}
+escala_indicadores(2025) |>
+  dplyr::filter(codigo %in% c("SAL1", "SAL2", "SAL3")) |>
+  dplyr::select(indicador, puntaje_0, puntaje_10, sentido)
+```
+
+Los límites se mantienen entre ediciones, por lo que los puntajes de distintos años se pueden comparar. La excepción es el logro en lectura (EDU2) de las ediciones 2017 y 2025, que tiene otra escala en la base. `verificar_base()` identifica estos casos.
+
+```{r}
+verificar_base() |>
+  dplyr::count(edicion, nivel, codigo, name = "regiones")
+```
+
+En 2025, el puntaje general publicado coincide con la escala habitual, mientras que los puntajes de EDU2 y del pilar Educación usan la otra. Por eso conviene revisar con el IPE esos dos datos antes de comparar Educación entre 2024 y 2025.
+
+### Año de la edición y año del dato
+
 La columna `edicion` es el año de publicación del índice y `anio` es el año del dato, que suele ser el anterior.
 
 ### Cambio de base
@@ -129,6 +150,12 @@ todos <- catalogo_indicadores()
 todos <- todos[todos$codigo != "GEN", c("codigo", "etiqueta", "pilar_nom")]
 knitr::kable(todos, col.names = c("Código", "Indicador", "Pilar"),
              caption = "Indicadores del INCORE")
+```
+
+`buscar_indicador()` encuentra los indicadores que contienen una palabra, sin distinguir tildes ni mayúsculas.
+
+```{r}
+buscar_indicador("brecha")
 ```
 
 Un indicador se puede escribir por código (`"SAL2"`), por número (`"4.2"`) o por nombre (`"Anemia infantil"`). También hay catálogos de regiones, `catalogo_region()`, y de ediciones, `catalogo_anio()`.
@@ -223,6 +250,24 @@ general_largo(2020:2025, regiones = c("AQP", "CUS"), modo = "pilares")
 ```
 
 Algunas ediciones repiten el dato de un año anterior porque no hubo una medición nueva. La columna `nota` de `leer_total()` lo indica para cada indicador, y conviene revisarla antes de interpretar un tramo sin cambios.
+
+### Puestos
+
+`general_puestos()` muestra el puesto de cada región. Si no se indican regiones, destaca la que más puestos subió y la que más bajó.
+
+```{r}
+#| fig-cap: "Puesto de las regiones en el puntaje general, ediciones 2016 a 2025"
+#| fig-height: 6.8
+general_puestos(2016:2025)
+```
+
+### Cambio entre dos ediciones
+
+```{r}
+#| fig-cap: "Cambio del puntaje general entre las ediciones 2021 y 2025"
+#| fig-height: 6.4
+general_cambio(2021, 2025)
+```
 
 ### Mapa de calor
 
@@ -371,6 +416,16 @@ valor_mapa(2025, "SAL2", etiquetas = "region")
 valor_largo(2020:2025, "EDU", regiones = c("AQP", "CUS"))
 ```
 
+### Cambio entre dos ediciones
+
+En `valor_cambio()`, el color considera el sentido del indicador. Una reducción de la anemia es una mejora.
+
+```{r}
+#| fig-cap: "Cambio de la anemia infantil entre las ediciones 2021 y 2025"
+#| fig-height: 6.4
+valor_cambio(2021, 2025, "SAL2")
+```
+
 ### Dispersión y distribución
 
 ```{r}
@@ -426,6 +481,58 @@ El coeficiente se calcula con 25 regiones. Mide si los indicadores varían junto
 #| fig-cap: "Tenencia de cuentas y billeteras digitales, promedio de las regiones"
 bivalor_largo(2020:2025, "ECO5", "ECO7")
 ```
+
+## Análisis de una región
+
+### Ficha
+
+`ficha_region()` reúne el puntaje y el puesto en cada pilar, la evolución frente al promedio y los indicadores en los que la región ocupa los primeros y los últimos puestos.
+
+```{r}
+#| fig-cap: "Ficha de Cusco, INCORE 2025"
+#| fig-width: 10
+#| fig-height: 8
+ficha_region("Cusco", 2025)
+```
+
+### Informe
+
+`informe_region()` genera un documento con la ficha, el detalle de los 42 indicadores y las regiones con un perfil similar. La extensión del archivo define el formato.
+
+``` r
+informe_region("Cusco", 2025, "cusco.html")
+informe_region("Cusco", 2025, "cusco.docx")
+```
+
+### Regiones con un perfil similar
+
+`regiones_similares()` ordena las regiones según la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
+
+```{r}
+regiones_similares("Cusco", 2025, n = 4)
+```
+
+### Simulación
+
+`simular_puntaje()` calcula el puntaje que tendría una región si cambiara el valor de uno o más indicadores. Los nuevos valores van en la unidad original. El ejemplo supone que en Puno la anemia baja a 35 % y el acceso a saneamiento sube a 70 %.
+
+```{r}
+simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
+  dplyr::select(nombre, puntaje_actual, puntaje_simulado,
+                puesto_actual, puesto_simulado)
+```
+
+Todo lo demás se mantiene igual, también en las otras regiones. El resultado describe un escenario y no predice lo que ocurrirá.
+
+## Explorador interactivo
+
+`explorar_incore()` abre una aplicación en el navegador para consultar el índice sin escribir código. Permite ver mapas y rankings, comparar regiones, simular puntajes y descargar tablas, fichas e informes.
+
+``` r
+explorar_incore()
+```
+
+![Sección Panorama del explorador](explorador.png)
 
 ## Personalización
 

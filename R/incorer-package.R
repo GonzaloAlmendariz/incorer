@@ -12,6 +12,9 @@
 #' La base se descarga una sola vez y se guarda en el equipo. Con
 #' [incore_base()] se puede usar otra edición o un archivo propio.
 #'
+#' Para consultar una región se usan [ficha_region()] e [informe_region()], y para
+#' consultar el índice sin escribir código, [explorar_incore()].
+#'
 #' @keywords internal
 #' @importFrom rlang .data
 #' @importFrom sf st_as_sf

@@ -36,10 +36,15 @@ Imports:
     tools,
     utils
 Suggests: 
+    bslib,
     geodata,
     GGally,
     ggridges,
     gt,
+    knitr,
+    patchwork,
+    rmarkdown,
+    shiny,
     testthat (>= 3.2.0),
     withr,
     writexl

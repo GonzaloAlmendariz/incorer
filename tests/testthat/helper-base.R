@@ -29,14 +29,21 @@ base_sintetica <- function(ediciones = 2020:2025) {
     check.names = FALSE
   )
 
-  # Cada pilar tiene también su puntaje general.
+  # El puntaje de cada pilar es el promedio de sus indicadores y el puntaje
+  # general es el promedio de los pilares, como en el INCORE.
   pilares <- catalogo_pilar()$nombre[-1]
+  llave <- paste(comunes$Edición, comunes$Región)
   por_pilar <- do.call(rbind, lapply(pilares, function(p) {
     df <- comunes[general, ]
     df$Pilar <- p
-    df$Valor <- 1 + (df$Valor * 10 + 13 * match(p, pilares)) %% 80 / 10
+    propios <- comunes$Pilar == p
+    medias <- tapply(comunes$Valor[propios], llave[propios], mean)
+    df$Valor <- as.numeric(medias[paste(df$Edición, df$Región)])
     df
   }))
+  medias <- tapply(por_pilar$Valor, paste(por_pilar$Edición, por_pilar$Región),
+                   mean)
+  comunes$Valor[general] <- as.numeric(medias[llave[general]])
   valores <- comunes[!general, ]
   valores$Unidad <- "Porcentaje de prueba"
   valores$Valor <- valores$Valor * 100

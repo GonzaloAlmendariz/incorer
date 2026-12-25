@@ -139,7 +139,7 @@ tema_incore <- function(base_size = 12,
 
 # Títulos y notas ---------------------------------------------------------------
 
-.cortar <- function(x, ancho = 85) {
+.cortar <- function(x, ancho = 68) {
   # El espacio duro evita que el año de la edición quede solo en una línea.
   x <- gsub("INCORE (\\d{4})", "INCORE\u00a0\\1", x)
   stringr::str_wrap(x, ancho)
