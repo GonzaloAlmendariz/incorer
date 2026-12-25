@@ -1,83 +1,139 @@
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- README.md se genera a partir de README.Rmd. Edita este archivo. -->
 
 # incorer
 
-<!-- badges: start -->
+incorer lee en R la base abierta del Índice de Competitividad Regional
+(INCORE) del Instituto Peruano de Economía (IPE) y genera tablas,
+rankings, mapas, radares y series de las 25 regiones del Perú.
 
-<!-- badges: end -->
-
-El objetivo de incorer es facilitar el acceso, organización y
-visualización de los datos del Índice de Competitividad Regional
-(INCORE) elaborado por el Instituto Peruano de Economía (IPE).
-
-El INCORE es una herramienta estadística que mide la competitividad de
-las 25 regiones del Perú mediante seis pilares clave: Entorno Económico,
-Laboral, Infraestructura, Salud, Educación e Instituciones ￼. Cada
-región obtiene un puntaje en una escala de 0 a 10, lo que permite
-identificar brechas, avances y retos en el desarrollo regional.
-
-Este paquete no está afiliado al IPE, pero nace con el propósito de
-poner a disposición de la comunidad académica, de política pública y
-ciudadanía una vía directa para integrar la información del INCORE en R,
-con funciones que simplifican la lectura de bases, elaboración de tablas
-y construcción de visualizaciones reproducibles.
-
-En el contexto de una creciente necesidad de análisis territorial y
-evidencia para la toma de decisiones, incorer busca convertirse en un
-recurso abierto que permita estudiar las desigualdades regionales,
-explorar relaciones entre indicadores y facilitar la comunicación de
-resultados.
+El INCORE resume 42 indicadores en seis pilares: entorno económico,
+laboral, infraestructura, salud, educación e instituciones. Cada región
+recibe un puntaje de 0 a 10. El paquete trabaja con esos puntajes y
+también con el valor de cada indicador en su unidad original.
 
 ## Instalación
 
-Puedes instalar el paquete así:
-
 ``` r
-# install.packages("devtools")
-devtools::install_github("GonzaloAlmendariz/incorer")
+# install.packages("remotes")
+remotes::install_github("GonzaloAlmendariz/incorer", dependencies = TRUE)
 ```
 
-## Ejemplos
+La base se descarga del sitio del IPE la primera vez que se usa y queda
+guardada en el equipo.
 
-Este es un ejemplo básico que muestra cómo cargar el paquete y traer
-resultados del INCORE:
+## Uso
 
 ``` r
 library(incorer)
 
-# Cargar resultados generales de la edición 2025
-df <- leer_incore(edicion = 2025)
-#> Descargando datos desde la web…
-#> Importando y limpiando datos…
-#> Filtrando a 'Puntaje del 0 al 10': 12740 filas (de 23660).
-#> Aplicando filtros seleccionados…
-#> Datos listos: 1274 filas, 11 columnas (solo puntaje 0–10).
-
-head(df)
-#> # A tibble: 6 × 11
-#>   edicion pilar     indicador unidad fuente nota  region etiqueta valor posicion
-#>     <int> <chr>     <chr>     <chr>  <chr>  <chr> <chr>  <chr>    <dbl>    <int>
-#> 1    2025 Índice d… General   Punta… IPE    <NA>  Amazo… AMZ       4.31       22
-#> 2    2025 Índice d… General   Punta… IPE    <NA>  Áncash ÁNC       5.40       10
-#> 3    2025 Índice d… General   Punta… IPE    <NA>  Apurí… APC       5.10       12
-#> 4    2025 Índice d… General   Punta… IPE    <NA>  Arequ… AQP       6.91        3
-#> 5    2025 Índice d… General   Punta… IPE    <NA>  Ayacu… AYA       4.85       17
-#> 6    2025 Índice d… General   Punta… IPE    <NA>  Cajam… CJM       4.38       20
-#> # ℹ 1 more variable: anio <int>
+general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 ```
 
-Ejemplo de visualización
+<img src="man/figures/README-barras-1.png" alt="" width="100%" />
 
 ``` r
-# Gráfico de barras con resultados generales
-graf <- general_barras(edicion = 2025)
-graf
+valor_mapa(2025, "SAL2", etiquetas = "region")
 ```
 
-<img src="man/figures/README-graf-1.png" width="100%" />
+<img src="man/figures/README-mapa-1.png" alt="" width="100%" />
 
-## Créditos
+``` r
+general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
+#> # A tibble: 7 × 4
+#>   region   puntaje_2023 puntaje_2024 puntaje_2025
+#>   <chr>           <dbl>        <dbl>        <dbl>
+#> 1 Apurímac         4.8          5            5.1 
+#> 2 Arequipa         6.59         6.63         6.91
+#> 3 Ayacucho         4.35         4.61         4.85
+#> 4 Cusco            5.08         5.5          5.76
+#> 5 Moquegua         7.22         7.37         7.38
+#> 6 Puno             3.77         4.04         4.21
+#> 7 Tacna            6.27         6.29         6.43
+```
 
-    •   Los datos y la elaboración del Índice de Competitividad Regional (INCORE) son responsabilidad exclusiva del Instituto Peruano de Economía (IPE).
-    •   El paquete incorer ha sido desarrollado de manera independiente, con el objetivo de acercar esta valiosa información a investigadores, docentes, estudiantes y profesionales de políticas públicas en un entorno reproducible de R.
+### Ficha de una región
+
+``` r
+ficha_region("Cusco", 2025)
+```
+
+<img src="man/figures/README-ficha-1.png" alt="" width="100%" />
+
+`informe_region("Cusco", 2025)` genera un documento HTML o de Word con
+el detalle de los 42 indicadores.
+
+### Simulación
+
+Puntaje y puesto de Puno si la anemia bajara a 35 % y el acceso a
+saneamiento subiera a 70 %, con todo lo demás igual:
+
+``` r
+simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
+  dplyr::select(nombre, puntaje_actual, puntaje_simulado,
+                puesto_actual, puesto_simulado)
+#> # A tibble: 5 × 5
+#>   nombre           puntaje_actual puntaje_simulado puesto_actual puesto_simulado
+#>   <chr>                     <dbl>            <dbl>         <int>           <int>
+#> 1 Anemia infantil           0.277             5.28            25              10
+#> 2 Hogares con acc…          3.43              5.60            24              18
+#> 3 Infraestructura           3.99              4.30            25              24
+#> 4 Salud                     5.02              5.74            21              20
+#> 5 Índice de Compe…          4.21              4.38            23              20
+```
+
+### Explorador interactivo
+
+``` r
+explorar_incore()
+```
+
+Abre en el navegador una página con el mapa, los puestos y la evolución de cada
+dato, el perfil de cada región, comparaciones, el simulador y la descarga de datos.
+Cada pantalla muestra el código de R que produce el mismo resultado.
+
+![Pantalla Panorama del explorador](man/figures/explorador.png)
+
+La página es un solo archivo HTML y funciona sin conexión. Se puede guardar con
+`explorar_incore("explorador.html")`.
+
+## Funciones
+
+| Familia | Contenido |
+|----|----|
+| `general_*` | Puntaje general y puntaje de los pilares |
+| `indc_*` | Puntaje de cada indicador, de 0 a 10 |
+| `valor_*` | Valor de cada indicador en su unidad original |
+| `bivalor_*` | Relación entre dos o más indicadores |
+| `*_cambio`, `general_puestos` | Comparación entre ediciones |
+| `ficha_region`, `informe_region` | Resumen y detalle de una región |
+| `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
+| `explorar_incore` | Página interactiva |
+| `leer_*`, `incore_*` | Lectura y elección de la base |
+| `catalogo_*` | Códigos de pilares, indicadores y regiones |
+
+Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o
+grupo (`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los
+indicadores se buscan con `catalogo_indicadores()`.
+
+El manual, con un ejemplo de cada función, está en
+[manual/manual-incorer.qmd](manual/manual-incorer.qmd).
+
+## Otras ediciones
+
+La base por defecto es la del INCORE 2025, con las ediciones de 2016 a
+2025. Para usar otra, descarga el archivo desde el [banco de datos del
+IPE](https://incoreperu.pe/recursos/banco-datos) e indica su ruta:
+
+``` r
+incore_base("ruta/del/archivo.xlsx")
+```
+
+## Fuentes y condiciones de uso
+
+El INCORE es elaborado por el IPE, que prohíbe su reproducción,
+modificación o distribución con fines comerciales sin autorización. El
+paquete es independiente del IPE y no incluye la base.
+
+El mapa proviene de [GADM](https://gadm.org/license.html), que permite
+el uso académico y no comercial. El código tiene licencia MIT.

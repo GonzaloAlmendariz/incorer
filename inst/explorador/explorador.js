@@ -1,0 +1,259 @@
+// Estado, navegación y eventos ---------------------------------------------------------
+
+const VISTAS = { panorama, region, comparacion, relacion, simulador, datos };
+const app = document.getElementById("app"), globo = document.getElementById("globo"), aviso = document.getElementById("aviso");
+const ATAJO = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i].c).join(",");
+
+// La dirección guarda todo el estado. Lo que no se reconoce vuelve al valor inicial.
+function leerDireccion() {
+  const [ruta, consulta = ""] = location.hash.replace(/^#\/?/, "").split("?");
+  const q = { ...INICIAL, ...Object.fromEntries(new URLSearchParams(consulta)) };
+  q.p = VISTAS[ruta] ? ruta : "panorama";
+  if (!D.ediciones.includes(Number(q.e))) q.e = INICIAL.e;
+  const dato = (c, inicial) => (I.nombre(c) ? c : inicial);
+  q.d = dato(q.d, "GEN");
+  const indicadores = D.indicadores.map((i) => i.c);
+  q.x = dato(q.x, indicadores[0]);
+  q.y = dato(q.y, indicadores[1]);
+  if (!["puntaje", "valor"].includes(q.m)) q.m = "puntaje";
+  if (!D.grupos[q.g]) q.g = "";
+  Q = q;
+  if (I.region(q.r) < 0) q.r = D.regiones[I.orden("GEN", q.e)[0]].c;
+  q.rs = q.rs === "-" ? "" : (q.rs ?? rsInicial()).split(",").filter((r, i, l) => I.region(r) >= 0 && l.indexOf(r) === i).slice(0, COLORES.length).join(",");
+}
+
+function ir(hash, { reemplazar = false } = {}) {
+  if (hash === location.hash) return;
+  if (reemplazar) { history.replaceState(null, "", hash); pintar(); } else location.hash = hash;
+}
+
+// Actualización ------------------------------------------------------------------------
+// Conserva los elementos que ya existen, y con ellos el foco y las transiciones.
+
+const clave = (n) => (n.nodeType === 1 ? n.getAttribute("data-k") : null);
+const parecidos = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && clave(a) === clave(b);
+function actualizar(viejo, nuevo) {
+  if (viejo.nodeType === 3) { if (viejo.data !== nuevo.data) viejo.data = nuevo.data; return; }
+  if (viejo.nodeType !== 1) return;
+  for (const { name } of [...viejo.attributes]) if (!nuevo.hasAttribute(name)) viejo.removeAttribute(name);
+  for (const { name, value } of [...nuevo.attributes]) if (viejo.getAttribute(name) !== value) viejo.setAttribute(name, value);
+  if (viejo.dataset?.g) return; // el gráfico se dibuja aparte, con su tamaño real
+  hijos(viejo, nuevo);
+  if (viejo.nodeName === "INPUT" && viejo !== document.activeElement) viejo.value = nuevo.getAttribute("value");
+  if (viejo.nodeName === "INPUT" && viejo.type === "range") viejo.value = nuevo.getAttribute("value");
+  if (viejo.nodeName === "SELECT") viejo.value = nuevo.value;
+}
+function hijos(viejo, nuevo) {
+  const conClave = new Map([...viejo.childNodes].filter(clave).map((n) => [clave(n), n]));
+  let actual = viejo.firstChild;
+  for (const n of [...nuevo.childNodes]) {
+    const mismo = clave(n) ? conClave.get(clave(n)) : actual && !clave(actual) && parecidos(actual, n) ? actual : null;
+    if (mismo && parecidos(mismo, n)) {
+      if (mismo === actual) actual = actual.nextSibling; else viejo.insertBefore(mismo, actual);
+      actualizar(mismo, n);
+    } else viejo.insertBefore(n, actual);
+  }
+  while (actual) { const sig = actual.nextSibling; actual.remove(); actual = sig; }
+}
+const desdeTexto = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content; };
+
+function graficos() {
+  for (const marco of document.querySelectorAll("[data-g]")) {
+    const w = Math.floor(marco.clientWidth), h = Math.floor(marco.clientHeight);
+    if (w > 0 && h > 0) hijos(marco, desdeTexto(G[marco.dataset.g]({ w, h, marco })));
+  }
+}
+
+// Marco común --------------------------------------------------------------------------
+
+function marco() {
+  const { p, e } = Q, k = I.edicion(e), pantalla = PANTALLAS.find((x) => x.id === p);
+  const destino = (x, breve) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}>${icono(x.id)}<span>${breve ?? x.n}</span></a>`;
+  const paso = (n, nombre, i) => { const otra = D.ediciones[k + i]; return `<button type="button" class="boton es-icono es-plano" ${otra ? `data-h="${esc(aqui({ e: otra }))}" data-reemplazar aria-label="Edición ${otra}"` : `disabled aria-label="${nombre}" title="${i < 0 ? "Es la primera edición" : "Es la edición más reciente"}"`}>${icono(n, 18)}</button>`; };
+  const [barraInferior, resto] = [["panorama", "region", "comparacion", "simulador"], ["relacion", "datos"]];
+  const pasos = RECORRIDOS[p];
+  return `<nav class="lateral" aria-label="Pantallas"><a class="marca" href="#/panorama" aria-label="Explorador del INCORE">${huella([5, 7.500, 10, 8.500, 6, 9], { alto: 26, barra: 4 })}<span><b>INCORE</b><small>Explorador</small></span></a>${PANTALLAS.map((x) => destino(x)).join("")}<p class="version">incorer ${D.version}</p></nav>
+    <div class="cuerpo"><header class="encabezado"><h1>${pantalla.n}</h1>
+      <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar">${icono("buscar", 18)}<span>Buscar</span><kbd>${ATAJO}</kbd></button>
+        <div class="edicion">${paso("atras", "Edición anterior", -1)}<label><span>Edición</span><select data-q="e" data-reemplazar>${opciones(D.ediciones.map((x) => [String(x), String(x)]).reverse(), e)}</select></label>${paso("adelante", "Edición siguiente", 1)}</div>
+        <button type="button" class="boton es-codigo" data-accion="codigo" data-ayuda="codigo" aria-label="Código de R">${icono("codigo", 18)}<span>Código de R</span></button>
+        ${pasos ? `<button type="button" class="boton es-ayuda" data-recorrido="${p}" data-pasos="${pasos.filter((x) => x.en !== "codigo").length}" aria-label="Ver cómo funciona">${icono("ayuda", 18)}<span>Ver cómo funciona</span></button>` : ""}</div></header>
+      <main id="contenido" tabindex="-1" class="pantalla es-${p}" data-k="${p}">${VISTAS[p]()}</main></div>
+    <nav class="inferior" aria-label="Pantallas">${barraInferior.map((id) => destino(PANTALLAS.find((x) => x.id === id), id === "comparacion" ? "Comparar" : null)).join("")}<button type="button" data-accion="mas"${resto.includes(p) ? ' aria-current="page"' : ""}>${icono("menu")}<span>Más</span></button></nav>`;
+}
+
+let pantallaPintada = null;
+function pintar() {
+  leerDireccion();
+  for (const n of Object.keys(G)) delete G[n];
+  ocultarGlobo();
+  hijos(app, desdeTexto(marco()));
+  graficos();
+  const pantalla = PANTALLAS.find((x) => x.id === Q.p).n;
+  document.title = `${Q.p === "region" ? regionDe(Q.r).n : pantalla}, Explorador del INCORE`;
+  if (pantallaPintada && pantallaPintada !== Q.p) scrollTo(0, 0);
+  pantallaPintada = Q.p;
+}
+addEventListener("hashchange", () => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); pintar(); });
+new ResizeObserver(() => graficos()).observe(app);
+document.fonts?.ready.then(() => graficos());
+
+// Globo y resalte compartido entre mapa, lista y gráficos --------------------------------
+
+let sobre = null;
+function resaltar(r) {
+  if (r === sobre) return;
+  sobre = r;
+  document.querySelectorAll(".es-sobre").forEach((n) => n.classList.remove("es-sobre"));
+  if (r) document.querySelectorAll(`[data-r="${r}"], [data-k="${r}"].es-elegida`).forEach((n) => n.classList.add("es-sobre"));
+}
+function mostrarGlobo(lineas, x, y) {
+  const [titulo, ...resto] = lineas.filter(Boolean);
+  globo.innerHTML = `<b>${esc(titulo)}</b>${resto.map((l) => { const [a, b] = String(l).split("|"); return `<span>${esc(a)}${b ? `<strong>${esc(b)}</strong>` : ""}</span>`; }).join("")}`;
+  globo.hidden = false;
+  const { offsetWidth: w, offsetHeight: h } = globo;
+  globo.style.left = `${Math.max(8, x + 16 + w > innerWidth - 8 ? x - 16 - w : x + 16)}px`;
+  globo.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, y + 14))}px`;
+}
+function ocultarGlobo() { globo.hidden = true; resaltar(null); document.querySelectorAll(".cursor, .cursor-punto").forEach((c) => c.classList.remove("es-visible")); }
+
+function globoDeLineas(marco, ev) {
+  const g = marco.geometria, caja = marco.getBoundingClientRect(), [px, py] = [ev.clientX - caja.left, ev.clientY - caja.top];
+  if (px > g.tope + 8) return ocultarGlobo();
+  const i = g.x.reduce((m, x, k) => (Math.abs(x - px) < Math.abs(g.x[m] - px) ? k : m), 0);
+  const cerca = g.series.filter((s) => conDato(s.v[i])).map((s) => ({ s, d: Math.abs(g.y(s.v[i]) - py) })).sort((a, b) => a.d - b.d)[0];
+  if (!cerca || cerca.d > 40) return ocultarGlobo();
+  const { s } = cerca, cursor = marco.querySelector(".cursor"), punto = marco.querySelector(".cursor-punto");
+  resaltar(s.id);
+  cursor.setAttribute("x1", g.x[i]); cursor.setAttribute("x2", g.x[i]);
+  punto.setAttribute("cx", g.x[i]); punto.setAttribute("cy", g.y(s.v[i]));
+  cursor.classList.add("es-visible"); punto.classList.add("es-visible");
+  mostrarGlobo([s.n, `Edición ${g.ediciones[i]}|${g.formato(s.v[i])}`], ev.clientX, ev.clientY);
+}
+document.addEventListener("pointermove", (ev) => {
+  if (ev.pointerType === "touch" || ev.buttons) return;
+  const t = ev.target.closest?.("[data-tip], [data-r], .g-evolucion, .g-puestos");
+  if (!t) return globo.hidden && !sobre ? undefined : ocultarGlobo();
+  if (t.dataset.tip) return mostrarGlobo(((x) => [x[0], `${x[1]}|${x[2]}`])(t.dataset.tip.split("|")), ev.clientX, ev.clientY);
+  const lineas = ev.target.closest(".g-evolucion, .g-puestos");
+  if (lineas) return globoDeLineas(lineas, ev);
+  resaltar(t.dataset.r);
+  if (t.closest("svg") && globoDeRegion) mostrarGlobo(globoDeRegion(t.dataset.r), ev.clientX, ev.clientY); else globo.hidden = true;
+});
+document.addEventListener("scroll", () => { if (!globo.hidden) ocultarGlobo(); }, true);
+
+// Acciones ---------------------------------------------------------------------------------
+
+function avisar(texto) {
+  aviso.textContent = texto;
+  aviso.classList.add("es-visible");
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => aviso.classList.remove("es-visible"), 2600);
+}
+function dialogo(clase, contenido, nombre) {
+  ocultarGlobo();
+  const d = document.createElement("dialog");
+  d.className = `dialogo ${clase}`;
+  d.setAttribute("aria-label", nombre);
+  d.innerHTML = contenido;
+  d.addEventListener("click", (ev) => { if (ev.target === d || ev.target.closest("[data-cerrar], a[href]")) d.close(); });
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); } catch {
+    const t = Object.assign(document.createElement("textarea"), { value: texto });
+    (document.querySelector("dialog[open]") ?? document.body).append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+}
+
+const ACCIONES = {
+  buscar: abrirBuscador,
+  mas() {
+    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["relacion", "datos"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
+      .querySelector("[data-ver-codigo]").addEventListener("click", (ev) => { ev.target.closest("dialog").close(); ACCIONES.codigo(); });
+  },
+  codigo() {
+    const lineas = codigoR(), texto = `library(incorer)\n\n${lineas.join("\n")}`;
+    const d = dialogo("es-codigo", `<header><h2>Código de R</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><pre tabindex="0"><code>${esc(texto)}</code></pre><footer><button type="button" class="boton es-principal" data-copiar>${icono("copiar", 18)}<span>Copiar</span></button></footer>`, "Código de R");
+    const b = d.querySelector("[data-copiar]");
+    b.focus();
+    b.addEventListener("click", async () => { await copiar(texto); b.querySelector("span").textContent = "Copiado"; });
+  },
+  csv() {
+    const pilar = I.pilarDe(Q.d), nombre = `incore-${Q.e}-${pilar === "GEN" ? "pilares" : `${pilar.toLowerCase()}-${Q.m}`}.csv`;
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv()], { type: "text/csv" })), download: nombre });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    avisar(`Archivo descargado: ${nombre}`);
+  },
+  imprimir: () => print(),
+};
+
+function abrirBuscador() {
+  if (document.querySelector("dialog[open]")) return;
+  const todo = [
+    ...PANTALLAS.map((x) => ({ grupo: "Pantallas", n: x.n, t: `${x.n} ${x.alias}`, i: x.id, h: direccion(x.id) })),
+    ...D.regiones.map((x) => ({ grupo: "Regiones", n: x.n, t: `${x.n} ${x.c}`, i: "region", h: direccion("region", { r: x.c }) })),
+    ...D.pilares.map((x) => ({ grupo: "Pilares", n: x.n, t: `${x.n} ${x.c}`, i: x.c, h: direccion("panorama", { d: x.c }) })),
+    ...D.indicadores.map((x) => ({ grupo: "Indicadores", n: x.n, t: `${x.n} ${x.c} ${I.nombre(x.p)}`, i: x.p, h: direccion("panorama", { d: x.c }) })),
+  ].map((x) => ({ ...x, t: sinTildes(x.t) }));
+  const d = dialogo("es-buscador", `<label class="busqueda">${icono("buscar")}<input type="text" role="combobox" aria-expanded="true" aria-controls="resultados" aria-label="Buscar una región, un indicador o una pantalla" placeholder="Región, indicador o pantalla" autocomplete="off" spellcheck="false"></label><div id="resultados" role="listbox" aria-label="Resultados"></div>`, "Buscar");
+  const campo = d.querySelector("input"), caja = d.querySelector("#resultados");
+  let lista = [], activa = 0;
+  const marcar = (n) => {
+    activa = (n + lista.length) % (lista.length || 1);
+    caja.querySelectorAll("a").forEach((a, i) => { a.setAttribute("aria-selected", i === activa); if (i === activa) { a.scrollIntoView({ block: "nearest" }); campo.setAttribute("aria-activedescendant", a.id); } });
+  };
+  const buscar = () => {
+    const palabras = sinTildes(campo.value).split(/\s+/).filter(Boolean);
+    lista = palabras.length ? todo.filter((x) => palabras.every((p) => x.t.includes(p))) : todo.filter((x) => x.grupo === "Pantallas" || x.grupo === "Pilares");
+    const inicia = (x) => (palabras.length && x.t.startsWith(palabras[0]) ? 0 : 1);
+    lista = [...new Set(lista.map((x) => x.grupo))].flatMap((g) => lista.filter((x) => x.grupo === g).sort((a, b) => inicia(a) - inicia(b)));
+    caja.innerHTML = lista.length ? lista.map((x, i) => `${x.grupo !== lista[i - 1]?.grupo ? `<p class="grupo" role="presentation">${x.grupo}</p>` : ""}<a id="op${i}" role="option" tabindex="-1" href="${esc(x.h)}">${icono(x.i, 18)}<span>${esc(x.n)}</span></a>`).join("") : `<p class="sin-resultados">Ninguna región, indicador o pantalla contiene "${esc(campo.value)}".</p>`;
+    marcar(0);
+  };
+  campo.addEventListener("input", buscar);
+  campo.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); marcar(activa + (ev.key === "ArrowDown" ? 1 : -1)); }
+    if (ev.key === "Enter" && lista[activa]) { d.close(); ir(lista[activa].h); }
+  });
+  buscar();
+  campo.focus();
+}
+
+document.addEventListener("click", (ev) => {
+  const t = ev.target;
+  const destino = t.closest("[data-h]");
+  if (destino && !destino.disabled) return ir(destino.dataset.h, { reemplazar: "reemplazar" in destino.dataset });
+  const accion = t.closest("[data-accion]");
+  if (accion) return ACCIONES[accion.dataset.accion]();
+  const recorrido = t.closest("[data-recorrido]");
+  if (recorrido) return iniciarRecorrido(RECORRIDOS[recorrido.dataset.recorrido]);
+  const quitar = t.closest("[data-quitar]");
+  if (quitar) { const c = leerCambios(Q.s); delete c[quitar.dataset.quitar]; return ir(aqui({ s: escribirCambios(c) }), { reemplazar: true }); }
+  const r = t.closest("svg [data-r]");
+  if (r) ir(aqui({ r: r.dataset.r }), { reemplazar: true });
+});
+document.addEventListener("change", (ev) => {
+  const t = ev.target;
+  if (t.dataset.q) ir(aqui({ [t.dataset.q]: t.value }), { reemplazar: "reemplazar" in t.dataset });
+  if ("agregar" in t.dataset && t.value) ir(aqui({ rs: agregar(Q.rs, t.value) }), { reemplazar: true });
+});
+document.addEventListener("input", (ev) => {
+  const c = ev.target.dataset.s;
+  if (!c || ev.target.value === "" || !Number.isFinite(ev.target.valueAsNumber)) return;
+  const k = control(c), v = ev.target.valueAsNumber, cambios = leerCambios(Q.s);
+  // Si el control vuelve al valor publicado, se usa el dato exacto
+  if (v === Number(k.actual.toFixed(k.d))) delete cambios[c]; else cambios[c] = v;
+  ir(aqui({ s: escribirCambios(cambios) }), { reemplazar: true });
+});
+document.addEventListener("focusout", (ev) => { if (ev.target.type === "number") pintar(); });
+document.addEventListener("wheel", (ev) => { if (ev.target.type === "number") ev.target.blur(); }, { passive: true });
+document.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); abrirBuscador(); } });
+addEventListener("beforeprint", graficos);
+
+pintar();

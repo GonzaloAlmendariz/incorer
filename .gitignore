@@ -1,13 +1,21 @@
+# R y RStudio
 .Rproj.user
 .Rhistory
 .RData
+.RDataTmp
 .Ruserdata
-inst/extdata
-data-raw
-.Rdata
 .httr-oauth
-.DS_Store
-.quarto
+rsconnect/
 
-/.quarto/
+# Resultados de compilación
+*.Rcheck/
+*.tar.gz
+.quarto/
+manual/*.html
+manual/*_files/
 README.html
+
+# Bases descargadas
+*.xlsx
+
+.DS_Store

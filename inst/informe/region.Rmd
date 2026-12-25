@@ -1,0 +1,51 @@
+---
+title: "`r params$region`"
+subtitle: "`r paste('Índice de Competitividad Regional', params$edicion)`"
+lang: es
+params:
+  region: Cusco
+  edicion: 2025
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+```{r, fig.width = 10, fig.height = 8, dpi = 160}
+ficha_region(params$region, params$edicion)
+```
+
+## Pilares
+
+El puntaje va de 0 a 10. El puesto es la ubicación entre las 25 regiones, donde 1 es el puntaje más alto.
+
+```{r}
+tabla <- .resumen_pilares(params$region, params$edicion)
+knitr::kable(tabla, align = c("l", rep("r", ncol(tabla) - 1)))
+```
+
+## Indicadores
+
+El promedio regional es el promedio simple de las 25 regiones.
+
+```{r, results = "asis"}
+for (p in .pilares) {
+  cat("\n\n###", .nombre_pilar(p), "\n\n")
+  print(knitr::kable(.detalle_indicadores(params$region, params$edicion, p),
+                     align = "llrrrr", row.names = FALSE))
+}
+```
+
+## Regiones con un perfil similar
+
+Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
+
+```{r}
+similares <- regiones_similares(params$region, params$edicion)
+names(similares) <- c("Región", "Distancia", .nombre_pilar(.pilares))
+knitr::kable(similares, digits = 2)
+```
+
+::: {.nota}
+Fuente: INCORE `r params$edicion`, Instituto Peruano de Economía (IPE). Informe generado con el paquete incorer, que es independiente del IPE.
+:::

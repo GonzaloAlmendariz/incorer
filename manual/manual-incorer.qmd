@@ -1,0 +1,599 @@
+---
+title: "Manual de incorer"
+subtitle: "Datos y gráficos del Índice de Competitividad Regional"
+author: "Gonzalo Almendariz Villanueva"
+lang: es
+format:
+  html:
+    theme: cosmo
+    css: estilo.css
+    toc: true
+    toc-depth: 3
+    toc-title: Contenido
+    embed-resources: true
+    code-copy: true
+execute:
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 160
+    fig.width: 8.4
+    fig.height: 5.8
+    out.width: "100%"
+---
+
+```{r}
+#| include: false
+# Base guardada en el equipo, si se quiere generar el manual sin conexión.
+if (nzchar(Sys.getenv("INCORE_BASE"))) {
+  incorer::incore_base(Sys.getenv("INCORE_BASE"))
+}
+```
+
+El Índice de Competitividad Regional (INCORE) es elaborado por el Instituto Peruano de Economía (IPE). Reúne 42 indicadores en seis pilares y asigna a cada una de las 25 regiones del Perú un puntaje de 0 a 10. El paquete incorer lee la base abierta del índice y genera tablas y gráficos a partir de ella. Es un proyecto independiente del IPE.
+
+Este manual muestra un uso básico de cada función y las opciones que más se emplean. La lista completa de argumentos está en la ayuda de R, por ejemplo con `?general_barras`.
+
+## Instalación
+
+``` r
+# install.packages("remotes")
+remotes::install_github("GonzaloAlmendariz/incorer", dependencies = TRUE)
+```
+
+```{r}
+library(incorer)
+```
+
+La primera función que necesite los datos descargará la base y la guardará en el equipo. Las siguientes consultas usan esa copia.
+
+## Funciones por tipo de resultado
+
+Los nombres de las funciones tienen dos partes. La primera indica el dato y la segunda, el tipo de resultado.
+
+| Resultado | Índice general y pilares | Puntaje de un indicador | Valor de un indicador |
+| --- | --- | --- | --- |
+| Tabla | `general_tabla()`, `ind_tabla()` | `indc_tabla()` | `valor_tabla()` |
+| Barras | `general_barras()` | `indc_barras()` | `valor_barras()` |
+| Diferencia con el promedio | `general_media()` | `indc_media()` | |
+| Mapa | `general_mapa()` | `indc_mapa()` | `valor_mapa()` |
+| Series | `general_largo()` | `indc_largo()` | `valor_largo()` |
+| Mapa de calor | `general_heatmap()` | `indc_heatmap()` | |
+| Radar | `general_radar()` | `indc_radar()` | |
+| Puntos | `general_dispersion_pilares()` | `indc_dispersion()` | `valor_dispersion()` |
+| Distribución | `general_distribucion()` | `indc_distribucion()` | `valor_distribucion()`, `valor_ridgeline()` |
+
+: Funciones del paquete según el dato y el resultado
+
+Para comparar dos ediciones están `general_cambio()`, `indc_cambio()` y `valor_cambio()`. La familia `bivalor_` compara dos o más indicadores entre sí.
+
+## Datos
+
+### Puntaje y valor
+
+Cada indicador aparece dos veces en la base. El puntaje va de 0 a 10 y permite comparar indicadores distintos. El valor está en la unidad original, por ejemplo un porcentaje o un monto en soles.
+
+En el puntaje, un número mayor siempre corresponde a una mejor situación. En el valor depende del indicador. Una región con más anemia tiene un valor más alto y un puntaje más bajo. Esto ocurre en 12 de los 42 indicadores:
+
+```{r}
+#| echo: false
+invertidos <- c("LAB3", "LAB4", "LAB6", "LAB7", "INF5", "SAL1", "SAL2",
+                "SAL4", "SAL6", "INS3", "INS5", "INS6")
+catalogo <- catalogo_indicadores()
+catalogo <- catalogo[catalogo$codigo %in% invertidos,
+                     c("codigo", "etiqueta", "pilar_nom")]
+knitr::kable(catalogo, col.names = c("Código", "Indicador", "Pilar"),
+             caption = "Indicadores en los que un valor más alto recibe un puntaje más bajo")
+```
+
+### Lectura de la base
+
+`leer_incore()` devuelve los puntajes. `leer_total()` devuelve los puntajes y los valores.
+
+```{r}
+leer_incore(edicion = 2025, pilar = "SAL", region = "Cusco", verbose = FALSE)
+```
+
+```{r}
+leer_total(edicion = 2025, indicador = "SAL2", region = "Cusco", verbose = FALSE) |>
+  dplyr::select(edicion, anio, indicador, unidad, valor)
+```
+
+### Cálculo del puntaje
+
+El puntaje general es el promedio simple de los seis pilares, y el de cada pilar es el promedio simple de sus indicadores. El valor de cada indicador se convierte en puntaje con una escala lineal que asigna 0 a un límite y 10 al otro. `escala_indicadores()` muestra esos límites.
+
+```{r}
+escala_indicadores(2025) |>
+  dplyr::filter(codigo %in% c("SAL1", "SAL2", "SAL3")) |>
+  dplyr::select(indicador, puntaje_0, puntaje_10, sentido)
+```
+
+Los límites se mantienen entre ediciones, por lo que los puntajes de distintos años se pueden comparar. La excepción es el logro en lectura (EDU2) de las ediciones 2017 y 2025, que tiene otra escala en la base. `verificar_base()` identifica estos casos.
+
+```{r}
+verificar_base() |>
+  dplyr::count(edicion, nivel, codigo, name = "regiones")
+```
+
+En 2025, el puntaje general publicado coincide con la escala habitual, mientras que los puntajes de EDU2 y del pilar Educación usan la otra. Por eso conviene revisar con el IPE esos dos datos antes de comparar Educación entre 2024 y 2025.
+
+### Año de la edición y año del dato
+
+La columna `edicion` es el año de publicación del índice y `anio` es el año del dato, que suele ser el anterior.
+
+### Cambio de base
+
+La base inicial es la del INCORE 2025, con las ediciones de 2016 a 2025. `incore_base()` permite usar un archivo descargado del [banco de datos del IPE](https://incoreperu.pe/recursos/banco-datos). El cambio se aplica a todas las funciones hasta cerrar la sesión.
+
+``` r
+incore_base("datos/INCORE_2026.xlsx")
+incore_base("inicial")   # vuelve a la base inicial
+incore_actualizar()      # borra la copia guardada
+```
+
+## Selección de indicadores y regiones
+
+### Catálogos
+
+```{r}
+catalogo_pilar()
+```
+
+`catalogo_indicadores()` reúne el código, el nombre y el pilar de cada indicador.
+
+```{r}
+#| echo: false
+todos <- catalogo_indicadores()
+todos <- todos[todos$codigo != "GEN", c("codigo", "etiqueta", "pilar_nom")]
+knitr::kable(todos, col.names = c("Código", "Indicador", "Pilar"),
+             caption = "Indicadores del INCORE")
+```
+
+`buscar_indicador()` encuentra los indicadores que contienen una palabra, sin distinguir tildes ni mayúsculas.
+
+```{r}
+buscar_indicador("brecha")
+```
+
+Un indicador se puede escribir por código (`"SAL2"`), por número (`"4.2"`) o por nombre (`"Anemia infantil"`). También hay catálogos de regiones, `catalogo_region()`, y de ediciones, `catalogo_anio()`.
+
+### Regiones y grupos
+
+El argumento `regiones` acepta nombres, códigos y grupos. Un guion delante excluye la región o el grupo.
+
+```{r}
+resolver_regiones_grupos(c("gr_costa", "-Lima*", "CUS"))
+```
+
+El paquete trae los grupos `gr_costa`, `gr_sierra`, `gr_selva`, `gr_norte` y `gr_sur`. Una región puede estar en más de uno, como Áncash, que figura en costa, sierra y norte. `incorer_get_region_groups()` muestra su composición e `incorer_set_region_groups()` permite crear otros.
+
+```{r}
+incorer_set_region_groups(list(gr_altiplano = c("Puno", "Cusco")))
+resolver_regiones_grupos("gr_altiplano")
+```
+
+Lima se divide en `Lima*`, que reúne Lima Metropolitana y Callao, y `Lima Provincias`. La fila `Perú` es el dato nacional que publica el IPE y aparece solo con `incluir_peru = TRUE`.
+
+## Índice general y pilares
+
+### Tablas
+
+`general_tabla()` compara el puntaje general entre ediciones.
+
+```{r}
+general_tabla(2023:2025, regiones = "gr_selva")
+```
+
+Con `gt = TRUE` la tabla sale con formato, lista para un informe.
+
+```{r}
+ind_tabla(2025, regiones = "gr_sur", modo = "pilares", gt = TRUE)
+```
+
+### Barras
+
+`general_barras()` ordena las regiones por su puntaje. Con `pilar` se elige uno de los seis pilares.
+
+```{r}
+#| fig-cap: "Puntaje general por región, INCORE 2025"
+general_barras(2025, resaltar = c("Arequipa", "Cusco"))
+```
+
+```{r}
+#| fig-cap: "Puntaje del pilar Salud en las regiones de la sierra, INCORE 2025"
+#| fig-height: 4.4
+general_barras(2025, pilar = "SAL", regiones = "gr_sierra")
+```
+
+### Diferencia con el promedio
+
+`general_media()` compara cada región con el promedio simple de las regiones elegidas. Con `promedio_nacional = TRUE` la comparación es con las 25 regiones.
+
+```{r}
+#| fig-cap: "Regiones del sur frente al promedio de las 25 regiones, INCORE 2025"
+#| fig-height: 4.2
+general_media(2025, regiones = "gr_sur", promedio_nacional = TRUE)
+```
+
+### Mapa
+
+```{r}
+#| fig-cap: "Puntaje general por región, INCORE 2025"
+#| fig-height: 7
+general_mapa(2025, etiquetas = "region")
+```
+
+Con `zoom = TRUE` el mapa se ajusta a las regiones elegidas.
+
+```{r}
+#| fig-cap: "Puntaje del pilar Infraestructura en las regiones del sur, INCORE 2025"
+#| fig-height: 6.4
+general_mapa(2025, regiones = "gr_sur", pilar = "INF", zoom = TRUE,
+             etiquetas = "region")
+```
+
+### Series
+
+`general_largo()` muestra la evolución del puntaje. Con más de siete regiones destaca la primera y la última de la edición más reciente. `resaltar` permite elegir otras.
+
+```{r}
+#| fig-cap: "Puntaje general, ediciones 2016 a 2025"
+general_largo(2016:2025, resaltar = c("Cusco", "Puno", "Tacna"))
+```
+
+```{r}
+#| fig-cap: "Puntaje por pilar en Arequipa y Cusco, ediciones 2020 a 2025"
+general_largo(2020:2025, regiones = c("AQP", "CUS"), modo = "pilares")
+```
+
+Algunas ediciones repiten el dato de un año anterior porque no hubo una medición nueva. La columna `nota` de `leer_total()` lo indica para cada indicador, y conviene revisarla antes de interpretar un tramo sin cambios.
+
+### Puestos
+
+`general_puestos()` muestra el puesto de cada región. Si no se indican regiones, destaca la que más puestos subió y la que más bajó.
+
+```{r}
+#| fig-cap: "Puesto de las regiones en el puntaje general, ediciones 2016 a 2025"
+#| fig-height: 6.8
+general_puestos(2016:2025)
+```
+
+### Cambio entre dos ediciones
+
+```{r}
+#| fig-cap: "Cambio del puntaje general entre las ediciones 2021 y 2025"
+#| fig-height: 6.4
+general_cambio(2021, 2025)
+```
+
+### Mapa de calor
+
+```{r}
+#| fig-cap: "Puntaje general por región y edición"
+#| fig-height: 6.6
+general_heatmap(2016:2025, ordenar = "por_ultimo", anotar = TRUE)
+```
+
+### Radar
+
+`general_radar()` compara los seis pilares de unas pocas regiones. Si no se indican, elige la de mayor promedio, la central y la de menor promedio.
+
+```{r}
+#| fig-cap: "Puntaje por pilar en tres regiones, INCORE 2025"
+#| fig-height: 6.4
+general_radar(2025, regiones = c("Moquegua", "Cusco", "Loreto"))
+```
+
+### Dispersión por pilar
+
+Cada punto es una región y el rombo es el promedio.
+
+```{r}
+#| fig-cap: "Puntaje de las regiones en cada pilar, INCORE 2025"
+general_dispersion_pilares(2025, resaltar = c("Lima*", "Loreto"))
+```
+
+### Distribución
+
+```{r}
+#| fig-cap: "Distribución del puntaje de las regiones en cada pilar, INCORE 2025"
+general_distribucion(2025, jitter = TRUE)
+```
+
+La caja contiene la mitad central de las regiones y la línea que la divide es la mediana. Con `tipo = "violin"` se dibuja la densidad, y con `modo = "general"`, solo el índice general.
+
+## Puntaje de los indicadores
+
+Las funciones `indc_` usan el puntaje de 0 a 10. Las que comparan varios indicadores piden el pilar.
+
+### Tabla
+
+```{r}
+indc_tabla(2025, "EDU", indicadores = c("EDU1", "EDU2", "EDU3"),
+           regiones = "gr_norte")
+```
+
+Con `largo = TRUE` la tabla tiene una fila por dato, el formato que usa ggplot2.
+
+### Barras y promedio
+
+```{r}
+#| fig-cap: "Puntaje de acceso a saneamiento, INCORE 2025"
+indc_barras(2025, indicador = "INF2")
+```
+
+```{r}
+#| fig-cap: "Puntaje de acceso a saneamiento frente al promedio, INCORE 2025"
+indc_media(2025, "INF2")
+```
+
+### Mapa
+
+```{r}
+#| fig-cap: "Puntaje de uso de internet, INCORE 2025"
+#| fig-height: 7
+indc_mapa(2025, "INF7")
+```
+
+### Series
+
+```{r}
+#| fig-cap: "Puntaje de los indicadores de Educación en Arequipa y Cusco, ediciones 2020 a 2025"
+#| fig-height: 7
+indc_largo(2020:2025, "EDU", regiones = c("AQP", "CUS"))
+```
+
+### Mapa de calor
+
+`indc_heatmap()` tiene dos modos. El primero cruza las regiones con los indicadores de un pilar. El segundo cruza las regiones con las ediciones para un solo indicador.
+
+```{r}
+#| fig-cap: "Puntaje de los indicadores de Educación, INCORE 2025"
+#| fig-height: 6.6
+indc_heatmap("indicadores", pilar = "EDU", edicion = 2025)
+```
+
+```{r}
+#| fig-cap: "Puntaje de vacunación por edición"
+#| fig-height: 6.6
+indc_heatmap("tiempo", indicador = "SAL3", ediciones = 2019:2025)
+```
+
+### Radar
+
+```{r}
+#| fig-cap: "Puntaje de los indicadores laborales en tres regiones, INCORE 2025"
+#| fig-height: 6.4
+indc_radar(2025, "LAB", regiones = c("Ica", "Piura", "Puno"),
+           etiquetas_indicadores = "nombre")
+```
+
+### Dispersión y distribución
+
+```{r}
+#| fig-cap: "Puntaje de las regiones en los indicadores de Salud, INCORE 2025"
+indc_dispersion(2025, "SAL")
+```
+
+```{r}
+#| fig-cap: "Distribución del puntaje en los indicadores de Salud, INCORE 2025"
+indc_distribucion(2025, "SAL")
+```
+
+## Valor de los indicadores
+
+Las funciones `valor_` usan la unidad original de cada indicador. La unidad aparece en el gráfico y la fuente, al pie. Cuando hay varios indicadores, cada uno tiene su panel y su escala, porque un porcentaje y un monto en soles no se pueden comparar en el mismo eje.
+
+### Tabla
+
+```{r}
+valor_tabla(2025, "SAL", indicadores = c("SAL1", "SAL2"), regiones = "gr_sierra")
+```
+
+### Barras
+
+```{r}
+#| fig-cap: "Porcentaje de niños con anemia por región, INCORE 2025"
+valor_barras(2025, indicador = "SAL2", incluir_peru = TRUE, resaltar = "Perú")
+```
+
+### Mapa
+
+```{r}
+#| fig-cap: "Porcentaje de niños con anemia por región, INCORE 2025"
+#| fig-height: 7
+valor_mapa(2025, "SAL2", etiquetas = "region")
+```
+
+### Series
+
+```{r}
+#| fig-cap: "Indicadores de Educación en Arequipa y Cusco, ediciones 2020 a 2025"
+#| fig-height: 7
+valor_largo(2020:2025, "EDU", regiones = c("AQP", "CUS"))
+```
+
+### Cambio entre dos ediciones
+
+En `valor_cambio()`, el color considera el sentido del indicador. Una reducción de la anemia es una mejora.
+
+```{r}
+#| fig-cap: "Cambio de la anemia infantil entre las ediciones 2021 y 2025"
+#| fig-height: 6.4
+valor_cambio(2021, 2025, "SAL2")
+```
+
+### Dispersión y distribución
+
+```{r}
+#| fig-cap: "Valor de los indicadores de Educación en las regiones, INCORE 2025"
+#| fig-height: 7
+valor_dispersion(2025, "EDU", resaltar = "Loreto")
+```
+
+```{r}
+#| fig-cap: "Distribución de dos indicadores laborales, INCORE 2025"
+#| fig-height: 3.6
+valor_distribucion(2025, "LAB", indicadores = c("LAB2", "LAB4"))
+```
+
+`valor_ridgeline()` muestra cómo cambia la distribución de un indicador entre ediciones.
+
+```{r}
+#| fig-cap: "Distribución regional del logro en lectura por edición"
+valor_ridgeline("EDU2", 2017:2025)
+```
+
+## Relación entre indicadores
+
+### Dispersión
+
+`bivalor_dispersion()` coloca un indicador en cada eje. Cada punto es una región.
+
+```{r}
+#| fig-cap: "Uso de internet y formalidad laboral por región, INCORE 2025"
+bivalor_dispersion(2025, "INF7", "LAB2")
+```
+
+```{r}
+#| fig-cap: "Regiones de la selva en la relación entre uso de internet y formalidad laboral"
+bivalor_dispersion(2025, "INF7", "LAB2", highlight_regiones = "gr_selva")
+```
+
+### Correlaciones
+
+```{r}
+#| fig-cap: "Correlación de Spearman entre cuatro indicadores, INCORE 2025"
+#| fig-height: 6.4
+bivalor_correlaciones(2025, c("INF2", "INF7", "SAL1", "EDU2"))
+```
+
+El coeficiente se calcula con 25 regiones. Mide si los indicadores varían juntos y no permite concluir que uno cause el otro. Por defecto es el de Spearman, y con `metodo = "pearson"` se obtiene el de Pearson.
+
+### Series de dos indicadores
+
+`bivalor_largo()` muestra el promedio simple de las regiones elegidas, con un panel para cada indicador.
+
+```{r}
+#| fig-cap: "Tenencia de cuentas y billeteras digitales, promedio de las regiones"
+bivalor_largo(2020:2025, "ECO5", "ECO7")
+```
+
+## Análisis de una región
+
+### Ficha
+
+`ficha_region()` reúne el puntaje y el puesto en cada pilar, la evolución frente al promedio y los indicadores en los que la región ocupa los primeros y los últimos puestos.
+
+```{r}
+#| fig-cap: "Ficha de Cusco, INCORE 2025"
+#| fig-width: 10
+#| fig-height: 8
+ficha_region("Cusco", 2025)
+```
+
+### Informe
+
+`informe_region()` genera un documento con la ficha, el detalle de los 42 indicadores y las regiones con un perfil similar. La extensión del archivo define el formato.
+
+``` r
+informe_region("Cusco", 2025, "cusco.html")
+informe_region("Cusco", 2025, "cusco.docx")
+```
+
+### Regiones con un perfil similar
+
+`regiones_similares()` ordena las regiones según la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
+
+```{r}
+regiones_similares("Cusco", 2025, n = 4)
+```
+
+### Simulación
+
+`simular_puntaje()` calcula el puntaje que tendría una región si cambiara el valor de uno o más indicadores. Los nuevos valores van en la unidad original. El ejemplo supone que en Puno la anemia baja a 35 % y el acceso a saneamiento sube a 70 %.
+
+```{r}
+simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
+  dplyr::select(nombre, puntaje_actual, puntaje_simulado,
+                puesto_actual, puesto_simulado)
+```
+
+Todo lo demás se mantiene igual, también en las otras regiones. El resultado describe un escenario y no predice lo que ocurrirá.
+
+## Explorador interactivo
+
+`explorar_incore()` abre en el navegador una página para consultar el índice sin escribir código.
+
+``` r
+explorar_incore()
+```
+
+| Pantalla | Contenido |
+| --- | --- |
+| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador |
+| Región | Pilares, indicadores, puestos por edición y regiones similares |
+| Comparación | Hasta cinco regiones por pilar, por edición y por indicador |
+| Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
+| Simulador | Puntaje y puesto de una región si cambian sus indicadores |
+| Datos | Tabla ordenable y descarga en CSV |
+
+![Pantalla Panorama del explorador](explorador.png)
+
+![Pantalla Simulador del explorador](explorador-simulador.png)
+
+El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
+
+La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
+
+``` r
+explorar_incore("explorador-incore.html")
+```
+
+El archivo contiene la base del IPE y está sujeto a sus condiciones de uso.
+
+## Personalización
+
+### Colores
+
+Con la paleta por defecto, el color distingue solo lo que se destaca. Las paletas `"ipe"`, `"okabe_ito"` y `"viridis"` asignan un color a cada región. En los mapas y mapas de calor se puede elegir entre `"blues"`, `"greens"`, `"viridis"`, `"cividis"`, `"magma"` y `"divergente"`.
+
+```{r}
+#| fig-cap: "Mapa con la paleta viridis"
+#| fig-height: 7
+valor_mapa(2025, "INF7", paleta = "viridis")
+```
+
+### Cambios con ggplot2
+
+Los gráficos son objetos de ggplot2 y se modifican con sus funciones. `tema_incore()` aplica el estilo del paquete a otros gráficos.
+
+```{r}
+#| fig-cap: "Gráfico con título propio"
+#| fig-height: 4.4
+library(ggplot2)
+
+general_barras(2025, regiones = "gr_norte") +
+  labs(title = "Competitividad en el norte del Perú")
+```
+
+La letra se define una sola vez por sesión con `options(incorer.letra = "Inter")`, siempre que esté instalada en el equipo.
+
+### Exportación
+
+``` r
+grafico <- general_barras(2025)
+ggsave("ranking.png", grafico, width = 8, height = 6, dpi = 300)
+
+tabla <- general_tabla(2023:2025, gt = TRUE)
+gt::gtsave(tabla, "ranking.docx")
+```
+
+## Fuentes y condiciones de uso
+
+El INCORE es elaborado por el Instituto Peruano de Economía, que prohíbe su reproducción, modificación o distribución con fines comerciales sin autorización. En los trabajos que usen estos datos corresponde citar al IPE y la edición.
+
+Los límites regionales provienen de [GADM](https://gadm.org/license.html), que permite el uso académico y no comercial. El código del paquete tiene licencia MIT.
