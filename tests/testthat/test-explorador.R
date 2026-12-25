@@ -7,7 +7,7 @@ test_that("el explorador se genera en un solo archivo", {
   # Todas las partes de la plantilla se reemplazaron.
   expect_no_match(texto, "\\{\\{[A-Z]+\\}\\}")
   # La página no depende de archivos externos.
-  expect_no_match(texto, "(src|href)=\"https?://")
+  expect_no_match(texto, "src=\"https?://|<link[^>]+href=\"https?://")
   expect_no_match(texto, "@import|url\\([\"']?https?://")
   datos <- sub("</script>.*", "",
                sub(".*<script type=\"application/json\" id=\"datos\">", "",

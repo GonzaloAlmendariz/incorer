@@ -1,6 +1,6 @@
 // Estado, navegación y eventos ---------------------------------------------------------
 
-const VISTAS = { panorama, region, comparacion, relacion, simulador, datos };
+const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, relacion, simulador, datos };
 const app = document.getElementById("app"), globo = document.getElementById("globo"), aviso = document.getElementById("aviso");
 const ATAJO = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i].c).join(",");
@@ -9,7 +9,7 @@ const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i]
 function leerDireccion() {
   const [ruta, consulta = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const q = { ...INICIAL, ...Object.fromEntries(new URLSearchParams(consulta)) };
-  q.p = VISTAS[ruta] ? ruta : "panorama";
+  q.p = VISTAS[ruta] ? ruta : "inicio";
   if (!D.ediciones.includes(Number(q.e))) q.e = INICIAL.e;
   const dato = (c, inicial) => (I.nombre(c) ? c : inicial);
   q.d = dato(q.d, "GEN");
@@ -68,19 +68,20 @@ function graficos() {
 // Marco común --------------------------------------------------------------------------
 
 function marco() {
+  if (Q.p === "muestra") return `<main id="contenido" class="muestra" data-k="muestra"><h1 class="oculto">IncoreR Web</h1>${muestra()}</main>`;
   const { p, e } = Q, k = I.edicion(e), pantalla = PANTALLAS.find((x) => x.id === p);
-  const destino = (x, breve) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}>${icono(x.id)}<span>${breve ?? x.n}</span></a>`;
+  const destino = (x, breve) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}>${icono(x.id)}<span>${breve ?? x.breve ?? x.n}</span></a>`;
   const paso = (n, nombre, i) => { const otra = D.ediciones[k + i]; return `<button type="button" class="boton es-icono es-plano" ${otra ? `data-h="${esc(aqui({ e: otra }))}" data-reemplazar aria-label="Edición ${otra}"` : `disabled aria-label="${nombre}" title="${i < 0 ? "Es la primera edición" : "Es la edición más reciente"}"`}>${icono(n, 18)}</button>`; };
-  const [barraInferior, resto] = [["panorama", "region", "comparacion", "simulador"], ["relacion", "datos"]];
+  const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "relacion", "datos", "acerca"]];
   const pasos = RECORRIDOS[p];
-  return `<nav class="lateral" aria-label="Pantallas"><a class="marca" href="#/panorama" aria-label="Explorador del INCORE">${huella([5, 7.500, 10, 8.500, 6, 9], { alto: 26, barra: 4 })}<span><b>INCORE</b><small>Explorador</small></span></a>${PANTALLAS.map((x) => destino(x)).join("")}<p class="version">incorer ${D.version}</p></nav>
+  return `<nav class="lateral" aria-label="Pantallas"><a class="marca" href="#/inicio" aria-label="IncoreR Web, inicio">${huella([5, 7.500, 10, 8.500, 6, 9], { alto: 26, barra: 4 })}<span><b>IncoreR</b><small>Web</small></span></a>${PANTALLAS.map((x) => destino(x)).join("")}<a class="externo" href="${SITIO}" target="_blank" rel="noopener">${icono("salir", 18)}<span>La Datáfora</span></a></nav>
     <div class="cuerpo"><header class="encabezado"><h1>${pantalla.n}</h1>
       <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar">${icono("buscar", 18)}<span>Buscar</span><kbd>${ATAJO}</kbd></button>
         <div class="edicion">${paso("atras", "Edición anterior", -1)}<label><span>Edición</span><select data-q="e" data-reemplazar>${opciones(D.ediciones.map((x) => [String(x), String(x)]).reverse(), e)}</select></label>${paso("adelante", "Edición siguiente", 1)}</div>
         <button type="button" class="boton es-codigo" data-accion="codigo" data-ayuda="codigo" aria-label="Código de R">${icono("codigo", 18)}<span>Código de R</span></button>
         ${pasos ? `<button type="button" class="boton es-ayuda" data-recorrido="${p}" data-pasos="${pasos.filter((x) => x.en !== "codigo").length}" aria-label="Ver cómo funciona">${icono("ayuda", 18)}<span>Ver cómo funciona</span></button>` : ""}</div></header>
       <main id="contenido" tabindex="-1" class="pantalla es-${p}" data-k="${p}">${VISTAS[p]()}</main></div>
-    <nav class="inferior" aria-label="Pantallas">${barraInferior.map((id) => destino(PANTALLAS.find((x) => x.id === id), id === "comparacion" ? "Comparar" : null)).join("")}<button type="button" data-accion="mas"${resto.includes(p) ? ' aria-current="page"' : ""}>${icono("menu")}<span>Más</span></button></nav>`;
+    <nav class="inferior" aria-label="Pantallas">${barraInferior.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}<button type="button" data-accion="mas"${resto.includes(p) ? ' aria-current="page"' : ""}>${icono("menu")}<span>Más</span></button></nav>`;
 }
 
 let pantallaPintada = null;
@@ -90,9 +91,9 @@ function pintar() {
   ocultarGlobo();
   hijos(app, desdeTexto(marco()));
   graficos();
-  const pantalla = PANTALLAS.find((x) => x.id === Q.p).n;
-  document.title = `${Q.p === "region" ? regionDe(Q.r).n : pantalla}, Explorador del INCORE`;
-  if (pantallaPintada && pantallaPintada !== Q.p) scrollTo(0, 0);
+  const pantalla = PANTALLAS.find((x) => x.id === Q.p)?.n ?? "";
+  document.title = ["inicio", "muestra"].includes(Q.p) ? "IncoreR Web" : `${Q.p === "region" ? regionDe(Q.r).n : pantalla}, IncoreR Web`;
+  if (pantallaPintada && pantallaPintada !== Q.p) { scrollTo(0, 0); detenerRecorrido(); }
   pantallaPintada = Q.p;
 }
 addEventListener("hashchange", () => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); pintar(); });
@@ -170,10 +171,12 @@ async function copiar(texto) {
   }
 }
 
+function detenerRecorrido() { clearTimeout(reproduccion.reloj); reproduccion.activa = false; }
+
 const ACCIONES = {
   buscar: abrirBuscador,
   mas() {
-    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["relacion", "datos"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
+    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "relacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
       .querySelector("[data-ver-codigo]").addEventListener("click", (ev) => { ev.target.closest("dialog").close(); ACCIONES.codigo(); });
   },
   codigo() {
@@ -191,6 +194,18 @@ const ACCIONES = {
     avisar(`Archivo descargado: ${nombre}`);
   },
   imprimir: () => print(),
+  reproducir() {
+    if (reproduccion.activa) { detenerRecorrido(); return pintar(); }
+    reproduccion.activa = true;
+    const avanzar = (e) => {
+      ir(aqui({ e }), { reemplazar: true });
+      const sigue = D.ediciones[I.edicion(e) + 1];
+      if (!sigue) { detenerRecorrido(); return pintar(); }
+      reproduccion.reloj = setTimeout(() => avanzar(sigue), 1100);
+    };
+    pintar();
+    avanzar(D.ediciones[0]);
+  },
 };
 
 function abrirBuscador() {
@@ -227,6 +242,7 @@ function abrirBuscador() {
 
 document.addEventListener("click", (ev) => {
   const t = ev.target;
+  if (reproduccion.activa && t.closest("[data-h], a")) detenerRecorrido();
   const destino = t.closest("[data-h]");
   if (destino && !destino.disabled) return ir(destino.dataset.h, { reemplazar: "reemplazar" in destino.dataset });
   const accion = t.closest("[data-accion]");
@@ -236,7 +252,7 @@ document.addEventListener("click", (ev) => {
   const quitar = t.closest("[data-quitar]");
   if (quitar) { const c = leerCambios(Q.s); delete c[quitar.dataset.quitar]; return ir(aqui({ s: escribirCambios(c) }), { reemplazar: true }); }
   const r = t.closest("svg [data-r]");
-  if (r) ir(aqui({ r: r.dataset.r }), { reemplazar: true });
+  if (r && !t.closest(".acceso")) ir(aqui({ r: r.dataset.r }), { reemplazar: true });
 });
 document.addEventListener("change", (ev) => {
   const t = ev.target;

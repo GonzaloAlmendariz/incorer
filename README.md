@@ -82,7 +82,7 @@ simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
 #> 5 Índice de Compe…          4.21              4.38            23              20
 ```
 
-### Explorador interactivo
+### IncoreR Web
 
 ``` r
 explorar_incore()
@@ -92,10 +92,10 @@ Abre en el navegador una página con el mapa, los puestos y la evolución de cad
 dato, el perfil de cada región, comparaciones, el simulador y la descarga de datos.
 Cada pantalla muestra el código de R que produce el mismo resultado.
 
-![Pantalla Panorama del explorador](man/figures/explorador.png)
+![Pantalla de inicio de IncoreR Web](man/figures/explorador.png)
 
 La página es un solo archivo HTML y funciona sin conexión. Se puede guardar con
-`explorar_incore("explorador.html")`.
+`explorar_incore("incorer-web.html")`.
 
 ## Funciones
 
