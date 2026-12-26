@@ -104,6 +104,30 @@ makeContent.incore_panel_grob <- function(x) {
   grid::setChildren(x, grid::gList(texto))
 }
 
+# Los rótulos de un mapa se ubican en proporción a su tamaño. Si el mapa se
+# dibuja en menos de 4.3 pulgadas, la letra se reduce con él.
+.g_texto_mapa <- function(...) {
+  capa <- .g_texto(...)
+  capa$geom <- ggplot2::ggproto(
+    NULL, ggplot2::GeomText,
+    draw_panel = function(...) {
+      texto <- ggplot2::GeomText$draw_panel(...)
+      grid::gTree(texto = texto, cl = "incore_mapa_grob")
+    }
+  )
+  capa
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.incore_mapa_grob <- function(x) {
+  alto <- .puntos(grid::unit(1, "npc"), "alto")
+  ancho <- .puntos(grid::unit(1, "npc"))
+  escala <- max(alto, 0.7 * ancho) / (4.3 * 72.27)
+  texto <- x$texto
+  texto$gp$fontsize <- texto$gp$fontsize * min(1, max(escala, 0.7))
+  grid::setChildren(x, grid::gList(texto))
+}
+
 # Conserva los renglones que ya caben. Si alguno no cabe, reparte todo el texto.
 .en_renglones <- function(texto, ancho, gp) {
   renglones <- strsplit(texto, "\n", fixed = TRUE)[[1]]

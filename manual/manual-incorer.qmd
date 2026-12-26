@@ -799,6 +799,8 @@ tabla <- general_tabla(2023:2025, gt = TRUE)
 gt::gtsave(tabla, "ranking.docx")
 ```
 
+Los textos de cada gráfico se ajustan al tamaño del archivo o del panel de RStudio. El título y la fuente se reparten en renglones, y los nombres de las regiones se reducen si no hay espacio. Con las 25 regiones conviene un alto de 6 pulgadas o más. La ficha está diseñada para 10 × 8.6 pulgadas y en un espacio menor se reduce completa.
+
 # Referencia
 
 ## Índice de funciones

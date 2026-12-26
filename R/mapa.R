@@ -262,7 +262,7 @@ mapa_peru <- function(path = NULL,
   dentro <- rotulos[rotulos$dentro, ]
   if (nrow(dentro)) {
     dentro$texto <- paste0(dentro$nombre, "\n", dentro$texto)
-    capas <- c(capas, list(.g_texto(
+    capas <- c(capas, list(.g_texto_mapa(
       data = dentro, ggplot2::aes(.data$x, .data$y, label = .data$texto),
       size = 2.8, lineheight = 0.9, colour = tono[rotulos$dentro]
     )))
@@ -291,7 +291,7 @@ mapa_peru <- function(path = NULL,
         data = fuera, ggplot2::aes(.data$x, .data$y), size = 1.5,
         shape = 21, fill = "white", colour = .color[["tinta2"]], stroke = 0.4
       ),
-      .g_texto(
+      .g_texto_mapa(
         data = fuera, ggplot2::aes(.data$x_rotulo, .data$y_rotulo,
                                    label = .data$texto),
         size = 3.1, hjust = 1, colour = .color[["tinta"]]

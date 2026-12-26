@@ -49,3 +49,14 @@ test_that("un mapa acercado no sale de su recuadro", {
   expect_identical(recorte(zoom = TRUE), "on")
   expect_identical(recorte(zoom = FALSE), "off")
 })
+
+test_that("los rótulos del mapa se reducen con él", {
+  usar_base_sintetica()
+  g <- general_mapa(2025)
+  cuerpo <- function(ancho, alto) {
+    x <- .en_archivo(g, ancho, alto)
+    x$cuerpo[grepl("^Tumbes", x$texto)][1]
+  }
+  expect_lt(cuerpo(6, 4), cuerpo(9, 7))
+  expect_equal(cuerpo(9, 7), cuerpo(12, 10))
+})
