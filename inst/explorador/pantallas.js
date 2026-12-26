@@ -275,12 +275,13 @@ function panorama() {
       ${pilar === "GEN" ? "" : `${selector("Indicador", "d", `<option value="${pilar}">Puntaje del pilar</option>${opciones(I.indicadoresDe(pilar).map((i) => [i.c, i.n]), d)}`, "es-ancho")}`}
       ${ind ? segmentado("Medida", "m", m, [["puntaje", "Puntaje"], ["valor", "Valor"]]) : ""}
     </div>
+    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(ind.u)}. ${sentidoDe(d, e)}.</p>` : ""}
     ${avisoEscala(d)}
     <dl class="tarjeta cifras" data-ayuda="cifras">
       ${cifra(g ? `Promedio de ${conValor.length} regiones` : `Promedio de regiones`, formato(promedioAhora), conDato(promedioAntes) && hay ? `${diferencia(d, m, promedioAhora - promedioAntes, true)} desde ${previa}` : "Sin edición anterior")}
       ${cifra("Puntaje más alto", hay ? esc(D.regiones[primero].n) : "s. d.", hay ? formato(valores[primero]) : "")}
       ${cifra("Puntaje más bajo", hay ? esc(D.regiones[ultima].n) : "s. d.", hay ? formato(valores[ultima]) : "")}
-      ${cifra("Diferencia entre ambas", hay ? diferencia(d, m, Math.abs(valores[primero] - valores[ultima])) : "s. d.", m === "puntaje" ? "Escala de 0 a 10" : I.sentido(d, e) < 0 ? "Un valor menor da más puntaje" : "Un valor mayor da más puntaje")}
+      ${cifra("Diferencia entre ambas", hay ? diferencia(d, m, Math.abs(valores[primero] - valores[ultima])) : "s. d.", m === "puntaje" ? "Escala de 0 a 10" : `Edición ${e}`)}
     </dl>
     <div class="rejilla-panorama">
       <section class="tarjeta" data-ayuda="mapa"><header><h2>Mapa</h2><div class="al-lado">${escalaColor(limites, formato)}${hay ? botonImagen("mapa", titulo, `${m === "valor" ? ind.u : "Puntaje de 0 a 10"}, edición ${e}`) : ""}</div></header>
@@ -314,16 +315,23 @@ const escalaColor = (limites, formato) => `<div class="escala"><span>${formato(l
 const indicadoresPorPuesto = (e, j) =>
   D.indicadores.map((i) => ({ ...i, v: I.fila(i.c, "valor", e)[j], q: I.fila(i.c, "puntaje", e)[j], k: I.puestosDe(i.c, e)[j] }))
     .filter((i) => conDato(i.q)).sort((a, b) => a.k - b.k || b.q - a.q);
-const listaBreve = (lista, enlace) =>
-  `<ol class="lista-breve">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"><span class="nombre">${esc(i.n)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>`;
+// En el teléfono, una lista larga muestra los primeros y un botón para ver el resto
+const VISIBLES = 5;
+const listaBreve = (lista, enlace, elegido = "") =>
+  `<ol class="lista-breve${lista.length > VISIBLES + 3 ? " es-larga" : ""}">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"${elegido ? ` aria-pressed="${i.c === elegido}"` : ""}><span class="nombre">${esc(i.n)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>${lista.length > VISIBLES + 3 ? `<button type="button" class="boton ver-resto" data-accion="resto">Ver ${lista.length - VISIBLES} más</button>` : ""}`;
+const sentidoDe = (codigo, e) => (I.sentido(codigo, e) < 0 ? "Un valor menor da más puntaje" : "Un valor mayor da más puntaje");
 
 function panelRegion(r, j, { d, m, formato, valores, puestos }) {
-  const { e } = Q;
+  const { e } = Q, ind = I.indicador(d), pilar = I.pilarDe(d);
+  // Con un indicador elegido, el panel muestra su valor y los demás indicadores del pilar
+  const otra = m === "valor" ? "puntaje" : "valor", previa = edicionPrevia(), previo = previa ? I.fila(d, "valor", previa)[j] : null, valor = ind ? I.fila(d, "valor", e) : [];
+  const nota = conDato(previo) && conDato(valor[j]) ? `${diferencia(d, "valor", valor[j] - previo, true)} desde ${previa}` : "";
+  const detalle = ind ? `<dl class="par">${cifra(otra === "valor" ? "Valor" : "Puntaje", formatoDe(d, otra)(I.fila(d, otra, e)[j]), otra === "valor" ? nota : "")}${cifra("Promedio", formatoDe(d, otra)(I.promedio(I.fila(d, otra, e))))}</dl>` : "";
   return `<aside class="tarjeta panel-region" data-ayuda="panel"><div class="resumen"><h2>${esc(D.regiones[j].n)}</h2>
-    <dl class="par">${cifra(d === "GEN" ? "Puntaje general" : m === "valor" ? "Valor" : "Puntaje", formato(valores[j]), "", "es-principal")}${cifra("Puesto", conDato(puestos[j]) ? `${puestos[j]}<small> de ${TOTAL}</small>` : "s. d.", "", "es-principal")}</dl></div>
+    <dl class="par">${cifra(d === "GEN" ? "Puntaje general" : m === "valor" ? "Valor" : "Puntaje", formato(valores[j]), "", "es-principal")}${cifra("Puesto", conDato(puestos[j]) ? `${puestos[j]}<small> de ${TOTAL}</small>` : "s. d.", "", "es-principal")}</dl>${detalle}</div>
     <div><h3>Puntaje por pilar</h3>
     <ul class="pilares-breves">${I.pilares.map((p) => { const v = I.fila(p, "puntaje", e)[j]; return `<li><button type="button" data-h="${esc(aqui({ d: p }))}" aria-pressed="${I.pilarDe(d) === p}">${icono(p, 18)}<span class="nombre">${I.nombre(p)}</span><span class="valor">${numero(v, 2)}</span><span class="barra-dato es-fina"><i style="width:${v * 10}%"></i></span></button></li>`; }).join("")}</ul></div>
-    <div>${["mejor", "peor"].map((x) => { const l = indicadoresPorPuesto(e, j); return `<h3>Indicadores con ${x} puesto</h3>${listaBreve(x === "mejor" ? l.slice(0, 3) : l.slice(-3).reverse(), aqui)}`; }).join("")}</div>
+    <div>${ind ? `<h3>Indicadores de ${I.nombre(pilar)}</h3>${listaBreve(indicadoresPorPuesto(e, j).filter((i) => i.p === pilar), aqui, d)}` : ["mejor", "peor"].map((x) => { const l = indicadoresPorPuesto(e, j); return `<h3>Indicadores con ${x} puesto</h3>${listaBreve(x === "mejor" ? l.slice(0, 3) : l.slice(-3).reverse(), aqui)}`; }).join("")}</div>
     <div class="acciones"><a class="boton es-principal" href="${esc(direccion("region"))}">Ver la región</a><a class="boton" href="${esc(direccion("comparacion", { rs: agregar(Q.rs, r) }))}">Comparar</a></div></aside>`;
 }
 

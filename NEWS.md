@@ -60,6 +60,14 @@ Gráficos por indicador:
 * Las unidades que la base termina con un punto se muestran sin él.
 * Si falta un argumento, el mensaje dice cuál y da un ejemplo.
 
+IncoreR Web, al elegir un indicador en "Panorama":
+
+* Qué mide y en qué sentido da más puntaje aparece debajo de los filtros.
+* El panel de la región muestra su valor, el cambio desde la edición anterior y los
+  demás indicadores del pilar.
+* En el teléfono, las listas largas de "Región" muestran cinco indicadores y un botón
+  para ver el resto.
+
 # incorer 0.7.0
 
 Peso de los pilares:

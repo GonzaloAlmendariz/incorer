@@ -195,6 +195,11 @@ function descargar(archivo, nombre) {
 
 const ACCIONES = {
   buscar: abrirBuscador,
+  resto(boton) {
+    const lista = boton.previousElementSibling, primero = lista.children[VISIBLES];
+    lista.classList.add("es-abierta");
+    primero?.querySelector("button").focus();
+  },
   mas() {
     dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
       .querySelector("[data-ver-codigo]").addEventListener("click", (ev) => { ev.target.closest("dialog").close(); ACCIONES.codigo(); });
