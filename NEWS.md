@@ -84,6 +84,12 @@ Gráficos por indicador:
 * Las unidades que la base termina con un punto se muestran sin él.
 * Si falta un argumento, el mensaje dice cuál y da un ejemplo.
 
+Navegación en IncoreR Web:
+
+* "Ir al contenido" lleva al contenido de la pantalla. Antes abría Inicio.
+* Al volver atrás o recargar, la página queda en el mismo lugar.
+* Después de buscar una región, el teclado sigue desde su contenido y no desde el menú.
+
 IncoreR Web, al elegir un indicador en "Panorama":
 
 * Qué mide y en qué sentido da más puntaje aparece debajo de los filtros.

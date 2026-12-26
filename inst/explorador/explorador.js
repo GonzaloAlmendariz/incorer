@@ -27,7 +27,7 @@ function leerDireccion() {
 
 function ir(hash, { reemplazar = false } = {}) {
   if (hash === location.hash) return;
-  if (reemplazar) { history.replaceState(null, "", hash); pintar(); } else location.hash = hash;
+  if (reemplazar) { history.replaceState(history.state, "", hash); pintar(); } else location.hash = hash;
 }
 
 // Actualización ------------------------------------------------------------------------
@@ -91,6 +91,8 @@ function marco() {
     <nav class="inferior" aria-label="Pantallas">${barraInferior.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}<button type="button" data-accion="mas"${resto.includes(p) ? ' aria-current="page"' : ""}>${icono("menu")}<span>Más</span></button></nav>`;
 }
 
+const irAlContenido = () => document.querySelector("#contenido")?.focus({ preventScroll: true });
+
 function pintar() {
   leerDireccion();
   for (const n of Object.keys(G)) delete G[n];
@@ -105,9 +107,18 @@ function pintar() {
   if (cambia) animarEntrada();
   const pantalla = PANTALLAS.find((x) => x.id === Q.p)?.n ?? "";
   document.title = ["inicio", "muestra"].includes(Q.p) ? "IncoreR Web" : `${Q.p === "region" ? regionDe(Q.r).n : pantalla}, IncoreR Web`;
-  if (pantallaPintada && pantallaPintada !== Q.p) scrollTo(0, 0);
+  // Al cambiar de pantalla, el teclado y el lector de pantalla siguen desde el contenido
+  if (cambia) { scrollTo(0, history.state?.y ?? 0); if (pantallaPintada) irAlContenido(); }
   pantallaPintada = Q.p;
 }
+// Cada página del historial guarda su lugar: "Atrás" y recargar vuelven a él
+history.scrollRestoration = "manual";
+let guardarLugar;
+addEventListener("scroll", () => {
+  clearTimeout(guardarLugar);
+  const hash = location.hash;
+  guardarLugar = setTimeout(() => { if (hash === location.hash) history.replaceState({ y: Math.round(scrollY) }, ""); }, 150);
+}, { passive: true });
 addEventListener("hashchange", () => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); pintar(); });
 new ResizeObserver(() => graficos()).observe(app);
 document.fonts?.ready.then(() => graficos());
@@ -280,6 +291,7 @@ document.addEventListener("click", (ev) => {
     if (lineas) return globoDeLineas(lineas, ev);
     if (punto) { const [a, b, c] = punto.dataset.tip.split("|"); return mostrarGlobo([a, `${b}|${c}`], ev.clientX, ev.clientY); }
   }
+  if (t.closest(".salto")) { ev.preventDefault(); return irAlContenido(); } // la dirección después de # es la de la pantalla
   const destino = t.closest("[data-h]");
   if (destino && !destino.disabled) return ir(destino.dataset.h, { reemplazar: "reemplazar" in destino.dataset });
   const accion = t.closest("[data-accion]");
