@@ -133,6 +133,15 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
   df <- df[!is.na(df$brecha), ]
   extremo <- df[df$edicion %in% range(ediciones), ]
   extremo$lado <- ifelse(extremo$edicion == min(ediciones), 0, 1)
+  # Cada número se escribe por fuera de la franja, también si la línea sube o baja
+  # hacia la edición vecina.
+  vecina <- c(ediciones[2], ediciones[length(ediciones) - 1])
+  otro <- match(
+    paste(extremo$codigo, ifelse(extremo$lado == 0, vecina[1], vecina[2])),
+    paste(df$codigo, df$edicion)
+  )
+  extremo$y_superior <- pmax(extremo$superior, df$superior[otro], na.rm = TRUE)
+  extremo$y_inferior <- pmin(extremo$inferior, df$inferior[otro], na.rm = TRUE)
   cambio <- vapply(split(extremo, extremo$codigo), function(x) {
     x <- x[order(x$edicion), ]
     paste0("Brecha: ", paste(sprintf("%.2f", x$brecha), "en", x$edicion,
@@ -155,7 +164,7 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
   numero <- function(columna, ajuste) {
     .g_texto(
       data = extremo,
-      ggplot2::aes(.data$edicion, .data[[columna]],
+      ggplot2::aes(.data$edicion, .data[[paste0("y_", columna)]],
                    label = sprintf("%.1f", .data[[columna]]),
                    hjust = .data$lado), vjust = ajuste,
       size = 3, colour = .color[["tinta"]]
