@@ -1,17 +1,83 @@
-# Colores y tema --------------------------------------------------------------
+# Colores, letras y tema -------------------------------------------------------
 
+# Los mismos colores de IncoreR Web (inst/explorador/explorador.css).
 .color <- c(
   azul     = "#7486EE",  # color principal
   magenta  = "#A0134F",  # dato que se destaca
-  ocre     = "#D99A2B",
+  ocre     = "#B87A14",
   verde    = "#4FA070",
   petroleo = "#0B5E90",
   lila     = "#9A6BB0",
   terracota = "#C8684A",
-  gris     = "#BDB4B8",  # datos de contexto
+  gris     = "#958B90",  # puntos de contexto
+  tenue    = "#CFC6CA",  # líneas de contexto
+  claro    = "#C9D1F9",  # áreas de contexto
+  franja   = "#CFD6FC",
+  oscuro   = "#3D4EB0",
   suave    = "#ECE7E9",  # cuadrícula
-  tinta    = "#331723"   # textos y líneas de referencia
+  tinta    = "#2B1420",  # textos y líneas de referencia
+  tinta2   = "#5E4651",  # ejes y subtítulos
+  tinta3   = "#745F69"   # notas
 )
+
+.letra <- function() getOption("incorer.letra", "")
+.letra_titulo <- function() getOption("incorer.letra_titulo", .letra())
+
+# Rótulos dentro del gráfico, con la misma letra que el tema.
+.g_texto <- function(..., family = .letra()) {
+  ggplot2::geom_text(..., family = family)
+}
+.g_repel <- function(..., family = .letra()) {
+  ggrepel::geom_text_repel(..., family = family)
+}
+
+#' Letras de los gráficos
+#'
+#' Los gráficos usan la letra del sistema, que está disponible en cualquier
+#' equipo. `letras_incore()` activa hasta cerrar la sesión las letras de IncoreR
+#' Web, Inter y Literata, que vienen con el paquete y no hay que instalar.
+#'
+#' Las letras se ven en los dispositivos gráficos del paquete ragg.
+#' [ggplot2::ggsave()] lo usa para los archivos PNG si está instalado. En RStudio
+#' se elige en las opciones globales, en "General", "Graphics", con el valor AGG.
+#' En un documento de Quarto o R Markdown se indica con `dev = "ragg_png"`. El
+#' dispositivo [grDevices::pdf()] no las admite.
+#'
+#' @param activar Con `FALSE` se vuelve a la letra del sistema.
+#' @return `TRUE` si las letras quedan activas, de forma invisible.
+#' @examples
+#' \dontrun{
+#' letras_incore()
+#' grafico <- general_barras(2025)
+#' ggplot2::ggsave("puntajes.png", grafico, width = 8, height = 6)
+#' letras_incore(FALSE)
+#' }
+#' @export
+letras_incore <- function(activar = TRUE) {
+  if (!isTRUE(activar)) {
+    options(incorer.letra = NULL, incorer.letra_titulo = NULL)
+    return(invisible(FALSE))
+  }
+  .requiere("systemfonts", "usar las letras del paquete")
+  .requiere("ragg", "dibujar con las letras del paquete")
+  letras <- c(texto = "Inter incorer", titulo = "Literata incorer")
+  # Una letra solo se puede registrar una vez por sesión.
+  faltan <- !letras %in% systemfonts::registry_fonts()$family
+  archivo <- function(x) system.file("letras", x, package = "incorer")
+  if (faltan[1]) {
+    systemfonts::register_font(letras[["texto"]],
+                               plain = archivo("Inter-Regular.ttf"),
+                               bold = archivo("Inter-SemiBold.ttf"))
+  }
+  if (faltan[2]) {
+    systemfonts::register_font(letras[["titulo"]],
+                               plain = archivo("Literata-SemiBold.ttf"),
+                               bold = archivo("Literata-SemiBold.ttf"))
+  }
+  options(incorer.letra = letras[["texto"]],
+          incorer.letra_titulo = letras[["titulo"]])
+  invisible(TRUE)
+}
 
 #' Tema de los gráficos del paquete
 #'
@@ -20,45 +86,61 @@
 #'
 #' @param base_size Tamaño de letra, en puntos.
 #' @param base_family Tipo de letra. Se puede fijar para toda la sesión con
-#'   `options(incorer.letra = "Inter")`.
+#'   `options(incorer.letra = "Inter")` o activar las del paquete con
+#'   [letras_incore()].
+#' @param titulo_family Tipo de letra del título.
 #' @return Un tema de ggplot2.
 #' @examples
 #' library(ggplot2)
 #' ggplot(mtcars, aes(wt, mpg)) + geom_point() + tema_incore()
 #' @export
 tema_incore <- function(base_size = 12,
-                        base_family = getOption("incorer.letra", "")) {
+                        base_family = getOption("incorer.letra", ""),
+                        titulo_family = getOption("incorer.letra_titulo",
+                                                  base_family)) {
   tinta <- .color[["tinta"]]
+  tinta2 <- .color[["tinta2"]]
   ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
     ggplot2::theme(
       text = ggplot2::element_text(colour = tinta),
+      plot.background = ggplot2::element_rect(fill = "white", colour = NA),
       axis.text = ggplot2::element_text(colour = tinta,
                                         size = ggplot2::rel(0.85)),
-      axis.title = ggplot2::element_text(size = ggplot2::rel(0.9)),
-      plot.title = ggplot2::element_text(face = "bold",
-                                         size = ggplot2::rel(1.25)),
+      axis.title = ggplot2::element_text(colour = tinta2,
+                                         size = ggplot2::rel(0.85)),
+      axis.title.x = ggplot2::element_text(
+        margin = ggplot2::margin(t = 6)
+      ),
+      plot.title = ggplot2::element_text(family = titulo_family, face = "bold",
+                                         size = ggplot2::rel(1.5),
+                                         margin = ggplot2::margin(b = 5)),
       plot.subtitle = ggplot2::element_text(
-        margin = ggplot2::margin(b = 10)
+        colour = tinta2, lineheight = 1.15, margin = ggplot2::margin(b = 12)
       ),
       plot.title.position = "plot",
       plot.caption = ggplot2::element_text(
-        size = ggplot2::rel(0.75), hjust = 0,
-        margin = ggplot2::margin(t = 10)
+        colour = .color[["tinta2"]], size = ggplot2::rel(0.8), hjust = 0,
+        lineheight = 1.2, margin = ggplot2::margin(t = 12)
       ),
       plot.caption.position = "plot",
-      plot.margin = ggplot2::margin(12, 16, 10, 12),
+      plot.margin = ggplot2::margin(16, 18, 12, 16),
       panel.grid.minor = ggplot2::element_blank(),
       panel.grid.major = ggplot2::element_line(colour = .color[["suave"]],
-                                               linewidth = 0.4),
+                                               linewidth = 0.35),
       panel.spacing.x = ggplot2::unit(24, "pt"),
-      panel.spacing.y = ggplot2::unit(14, "pt"),
+      panel.spacing.y = ggplot2::unit(16, "pt"),
       strip.clip = "off",
       strip.text = ggplot2::element_text(face = "bold", hjust = 0,
-                                         size = ggplot2::rel(0.85)),
+                                         size = ggplot2::rel(0.88),
+                                         margin = ggplot2::margin(4, 0, 6, 0)),
       legend.position = "top",
       legend.justification = "left",
-      legend.title = ggplot2::element_text(size = ggplot2::rel(0.85)),
-      legend.text = ggplot2::element_text(size = ggplot2::rel(0.85)),
+      # La leyenda empieza donde empieza el título.
+      legend.location = "plot",
+      legend.margin = ggplot2::margin(0, 0, 4, 0),
+      legend.title = ggplot2::element_text(colour = tinta2,
+                                           size = ggplot2::rel(0.8)),
+      legend.text = ggplot2::element_text(size = ggplot2::rel(0.88)),
       legend.key.size = ggplot2::unit(12, "pt")
     )
 }
@@ -94,8 +176,7 @@ tema_incore <- function(base_size = 12,
 .colores_continuos <- function(paleta) {
   switch(
     paleta,
-    incorer = c("#F3F4FD", "#D5DBFA", "#A9B5F5", "#7486EE", "#3D4EB0",
-                "#1F2560"),
+    incorer = c("#E4E8FC", "#A9B5F5", "#7486EE", "#3D4EB0", "#1F2560"),
     blues = c("#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#3182BD",
               "#08519C"),
     greens = c("#F7FCF5", "#E5F5E0", "#C7E9C0", "#A1D99B", "#74C476", "#31A354",
@@ -107,14 +188,25 @@ tema_incore <- function(base_size = 12,
   )
 }
 
+# Posición de cada tono en la escala. Casi todos los puntajes generales están
+# entre 3 y 8: ahí se concentra el cambio de color, sin mover los límites 0 y 10.
+.posicion_tonos <- function(paleta, limites) {
+  if (paleta == "incorer" && identical(limites, c(0, 10))) {
+    c(0, 0.35, 0.5, 0.65, 1)
+  } else {
+    NULL
+  }
+}
+
 .escala_continua <- function(paleta, limites, titulo) {
   ggplot2::scale_fill_gradientn(
     colours = .colores_continuos(paleta), limits = limites, name = titulo,
-    na.value = "#E9E5E7",
+    values = .posicion_tonos(paleta, limites),
+    na.value = "#EDE8EA",
     breaks = if (identical(limites, c(0, 10))) seq(0, 10, 2) else ggplot2::waiver(),
     guide = ggplot2::guide_colourbar(
       theme = ggplot2::theme(
-        legend.key.width = ggplot2::unit(110, "pt"),
+        legend.key.width = ggplot2::unit(120, "pt"),
         legend.key.height = ggplot2::unit(8, "pt"),
         legend.title.position = "top"
       )
@@ -124,12 +216,19 @@ tema_incore <- function(base_size = 12,
 
 # Texto claro u oscuro según la luminosidad del color de fondo.
 .texto_sobre <- function(valor, paleta, limites) {
-  fondo <- scales::gradient_n_pal(.colores_continuos(paleta))(
-    scales::rescale(valor, from = limites)
-  )
+  fondo <- scales::gradient_n_pal(
+    .colores_continuos(paleta), .posicion_tonos(paleta, limites)
+  )(scales::rescale(valor, from = limites))
   fondo[is.na(fondo)] <- "#FFFFFF"
-  luz <- colSums(grDevices::col2rgb(fondo) * c(0.299, 0.587, 0.114))
-  ifelse(luz > 140, .color[["tinta"]], "#FFFFFF")
+  .tinta_sobre(fondo)
+}
+
+# Tinta con más contraste sobre cada fondo, según su luminancia relativa.
+.tinta_sobre <- function(fondo) {
+  x <- grDevices::col2rgb(fondo) / 255
+  lineal <- ifelse(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055)^2.4)
+  luz <- colSums(lineal * c(0.2126, 0.7152, 0.0722))
+  ifelse(luz > 0.2, .color[["tinta"]], "#FFFFFF")
 }
 
 .limites_valor <- function(x) {
@@ -139,7 +238,7 @@ tema_incore <- function(base_size = 12,
 
 # Títulos y notas ---------------------------------------------------------------
 
-.cortar <- function(x, ancho = 68) {
+.cortar <- function(x, ancho = 82) {
   # El espacio duro evita que el año de la edición quede solo en una línea.
   x <- gsub("INCORE (\\d{4})", "INCORE\u00a0\\1", x)
   stringr::str_wrap(x, ancho)
@@ -153,18 +252,18 @@ tema_incore <- function(base_size = 12,
   }
 }
 
-.fuente_ipe <- "Fuente: INCORE, Instituto Peruano de Economía (IPE)."
+# La fuente es la base en uso, que se identifica por su edición más reciente.
+.fuente_ipe <- function() citar_incore(formato = "nota")
 
-# Fuente original de cada indicador y año al que corresponde el dato.
+# Fuente, instituciones que producen el dato y año al que corresponde.
 .nota_fuente <- function(df, tipo = "valor") {
-  if (tipo == "puntaje") return(.fuente_ipe)
+  if (tipo == "puntaje") return(.fuente_ipe())
   fuentes <- unique(sub("\\.$", "", df$fuente[!is.na(df$fuente)]))
-  nota <- if (!length(fuentes)) {
-    .fuente_ipe
-  } else {
-    fuentes <- unique(trimws(sub("\\.?\\s*Cálculos IPE$", "", fuentes)))
-    paste0(if (length(fuentes) > 1) "Fuentes: " else "Fuente: ",
-           paste(fuentes, collapse = "; "), ". Cálculos del IPE.")
+  fuentes <- unique(trimws(sub("\\.?\\s*Cálculos IPE$", "", fuentes)))
+  nota <- .fuente_ipe()
+  if (length(fuentes)) {
+    nota <- paste0(sub("\\.$", "", nota), ", con datos de ",
+                   paste(fuentes, collapse = "; "), ".")
   }
   anios <- sort(unique(df$anio[!is.na(df$anio) & !is.na(df$valor)]))
   if (length(unique(df$edicion)) == 1 && length(anios)) {

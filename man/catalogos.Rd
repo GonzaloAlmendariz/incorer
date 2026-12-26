@@ -31,7 +31,8 @@ ediciones disponibles en la base en uso si ya está cargada.
 }
 \details{
 \code{catalogo_indicador()} conserva el nombre exacto que figura en la base del
-IPE. \code{catalogo_indicadores()} agrega el pilar, el número y una etiqueta sin
+IPE. Si la base en uso ya se leyó, se toma el nombre de su edición más
+reciente. \code{catalogo_indicadores()} agrega el pilar, el número y una etiqueta sin
 numeración, que es la que usan los gráficos.
 }
 \examples{

@@ -82,13 +82,17 @@ bivalor_dispersion <- function(edicion,
       .color[["azul"]]
     }
     p <- p +
-      ggplot2::geom_point(data = df[!df$frente, ], size = 2.6,
-                          colour = .color[["gris"]]) +
-      ggplot2::geom_point(data = df[df$frente, ], size = 3, colour = color) +
-      ggrepel::geom_text_repel(
+      ggplot2::geom_point(data = df[!df$frente, ], size = 3,
+                          colour = .color[["tenue"]]) +
+      ggplot2::geom_point(data = df[df$frente, ], size = 3.8, shape = 21,
+                          fill = color, colour = "white", stroke = 0.8) +
+      .g_repel(
         data = df[df$frente, ], ggplot2::aes(label = .data$region),
-        size = 3.2, seed = 1, colour = .color[["tinta"]],
-        segment.colour = .color[["gris"]], max.overlaps = Inf
+        size = 3.2, seed = 4, colour = .color[["tinta"]], bg.colour = "white",
+        bg.r = 0.12, box.padding = 0.35, point.padding = 0.15,
+        min.segment.length = 0.3, segment.size = 0.3,
+        segment.colour = .color[["gris"]], max.overlaps = Inf,
+        max.time = 2, max.iter = 20000
       )
   } else {
     niveles <- sort(unique(df$region))
@@ -162,9 +166,9 @@ bivalor_largo <- function(ediciones,
 
   ggplot2::ggplot(medias, ggplot2::aes(.data$edicion, .data$valor,
                                        colour = .data$panel)) +
-    ggplot2::geom_line(linewidth = 1) +
-    ggplot2::geom_point(size = 2.2) +
-    ggrepel::geom_text_repel(
+    ggplot2::geom_line(linewidth = 1.1) +
+    ggplot2::geom_point(size = 2.6) +
+    .g_repel(
       ggplot2::aes(label = .data$texto), size = 3.1, seed = 1,
       direction = "y", nudge_y = 0.001, box.padding = 0.45,
       colour = .color[["tinta"]], bg.colour = "white", bg.r = 0.15,
@@ -259,14 +263,14 @@ bivalor_correlaciones <- function(edicion,
                                      method = metodo))
     fondo <- if (is.na(r)) "#FFFFFF" else
       scales::gradient_n_pal(colores)((r + 1) / 2)
-    luz <- sum(grDevices::col2rgb(fondo) * c(0.299, 0.587, 0.114))
     ggplot2::ggplot() +
       ggplot2::annotate("rect", xmin = 0, xmax = 1, ymin = 0, ymax = 1,
                         fill = fondo) +
       ggplot2::annotate(
         "text", x = 0.5, y = 0.5, size = 5, fontface = "bold",
+        family = .letra(),
         label = if (is.na(r)) "s. d." else sprintf("%.2f", r),
-        colour = if (luz > 140) .color[["tinta"]] else "#FFFFFF"
+        colour = .tinta_sobre(fondo)
       ) +
       ggplot2::theme_void()
   }
@@ -279,7 +283,7 @@ bivalor_correlaciones <- function(edicion,
     )),
     lower = list(continuous = coeficiente),
     diag = list(continuous = GGally::wrap(
-      "densityDiag", fill = "#C9D1F9", colour = .color[["tinta"]]
+      "densityDiag", fill = "#DDE2FC", colour = .color[["oscuro"]]
     )),
     columnLabels = .cortar(.nombre_indicador(names(datos)), 17)
   ) +

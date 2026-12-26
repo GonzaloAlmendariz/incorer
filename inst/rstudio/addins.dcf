@@ -1,0 +1,4 @@
+Name: IncoreR Web
+Description: Abre en el navegador la página para consultar el INCORE
+Binding: explorar_incore
+Interactive: false

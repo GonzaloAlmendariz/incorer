@@ -29,8 +29,9 @@ la carpeta de trabajo con el nombre de la región y la edición.}
 La ruta del documento, de forma invisible.
 }
 \description{
-Genera un documento con la ficha de la región, su puntaje y puesto en cada
-pilar, el detalle de los 42 indicadores y las regiones con un perfil similar.
+Genera un documento con las cifras principales de la región, su puntaje y
+puesto en cada pilar, el detalle de los 42 indicadores y las regiones con un
+perfil similar.
 }
 \examples{
 \dontrun{

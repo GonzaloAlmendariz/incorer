@@ -56,7 +56,7 @@ general_barras <- function(edicion,
                incluir_peru)
   df$texto <- .formato_valor(df$valor, .puntaje)
   txt <- .titulo_general(pilar, edicion)
-  .g_barras(df, txt$titulo, txt$subtitulo, .fuente_ipe, paleta,
+  .g_barras(df, txt$titulo, txt$subtitulo, .fuente_ipe(), paleta,
             mostrar_leyenda, resaltar, usar_codigos, limites = c(0, 10),
             eje = "Puntaje (0 a 10)")
 }
@@ -135,8 +135,8 @@ general_media <- function(edicion,
 #'   no se simplifican.
 #' @param zoom Si es `TRUE`, acerca el mapa a las regiones seleccionadas.
 #' @param expand_zoom Margen alrededor de las regiones, como proporción.
-#' @param etiquetas Rótulos: `"repel"` muestra el dato sin superposiciones,
-#'   `"texto"` lo ubica dentro de cada región, `"region"` agrega el nombre y
+#' @param etiquetas Rótulos: `"region"` muestra el nombre y el dato, `"repel"`
+#'   solo el dato sin superposiciones, `"texto"` el dato dentro de cada región y
 #'   `"ninguna"` los omite.
 #' @return Un gráfico de ggplot2.
 #' @examples
@@ -154,7 +154,7 @@ general_mapa <- function(edicion,
                          simplificar = 0,
                          zoom = FALSE,
                          expand_zoom = 0.04,
-                         etiquetas = c("repel", "texto", "region", "ninguna"),
+                         etiquetas = c("region", "repel", "texto", "ninguna"),
                          pilar = NULL) {
   edicion <- .una_edicion(edicion)
   paleta <- .elegir(paleta, .paletas_continuas)
@@ -162,7 +162,7 @@ general_mapa <- function(edicion,
   pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
   df <- .datos("puntaje", edicion, pilar, "GEN", regiones, usar_codigos)
   txt <- .titulo_general(pilar, edicion)
-  .g_mapa(df, txt$titulo, txt$subtitulo, .fuente_ipe, paleta, c(0, 10),
+  .g_mapa(df, txt$titulo, txt$subtitulo, .fuente_ipe(), paleta, c(0, 10),
           "Puntaje (0 a 10)", .puntaje, mapa_sf, simplificar, zoom,
           expand_zoom, etiquetas)
 }
@@ -251,7 +251,7 @@ general_largo <- function(ediciones,
     que <- "Puntaje por pilar"
   }
   .g_largo(df, ediciones, "Índice de Competitividad Regional",
-           paste0(que, ", ", .con_edicion(ediciones)), .fuente_ipe, paleta,
+           paste0(que, ", ", .con_edicion(ediciones)), .fuente_ipe(), paleta,
            mostrar_puntos, resaltar, usar_codigos, eje = "Puntaje (0 a 10)")
 }
 
@@ -341,7 +341,7 @@ general_dispersion_pilares <- function(edicion,
   if (isTRUE(mostrar_promedio)) {
     subtitulo <- paste0(subtitulo, ". Rombo: promedio de las regiones")
   }
-  .g_puntos(df, "Índice de Competitividad Regional", subtitulo, .fuente_ipe,
+  .g_puntos(df, "Índice de Competitividad Regional", subtitulo, .fuente_ipe(),
             paleta, resaltar, usar_codigos,
             if (isTRUE(mostrar_promedio)) {
               list(shape = promedio_shape, size = promedio_size,
@@ -387,6 +387,6 @@ general_distribucion <- function(edicion,
     df, "Índice de Competitividad Regional",
     paste0(if (general) "Puntaje general" else "Puntaje por pilar",
            ", INCORE ", edicion),
-    .fuente_ipe, tipo, jitter, paleta, linea_promedio, mostrar_leyenda
+    .fuente_ipe(), tipo, jitter, paleta, linea_promedio, mostrar_leyenda
   )
 }

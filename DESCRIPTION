@@ -1,7 +1,7 @@
 Package: incorer
 Type: Package
 Title: Datos y Gráficos del Índice de Competitividad Regional (INCORE)
-Version: 0.5.0
+Version: 0.6.0
 Authors@R: 
     person("Gonzalo", "Almendariz Villanueva",
            email = "gonzaloalmendariz@gmail.com",
@@ -44,7 +44,9 @@ Suggests:
     gt,
     knitr,
     patchwork,
+    ragg,
     rmarkdown,
+    systemfonts,
     testthat (>= 3.2.0),
     withr,
     writexl

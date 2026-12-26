@@ -75,6 +75,27 @@ incore_actualizar <- function() {
 .olvidar_base <- function() {
   .incorer$clave <- NULL
   .incorer$tabla <- NULL
+  .incorer$nombres <- NULL
+}
+
+.guardar_base <- function(clave, tabla) {
+  .incorer$clave <- clave
+  .incorer$tabla <- tabla
+  .incorer$nombres <- .nombres_recientes(tabla)
+}
+
+# Nombre de cada indicador en la edición más reciente de la base. Un indicador
+# puede cambiar de nombre, como los de agua clorada y comisarías en 2026.
+.nombres_recientes <- function(tabla) {
+  df <- tabla[!is.na(tabla$ind_cod) & tabla$ind_cod != "GEN", ]
+  df <- df[order(-df$edicion), c("ind_cod", "indicador")]
+  df <- df[!duplicated(df$ind_cod), ]
+  numero <- .catalogo_2025()
+  numero <- stringr::str_extract(numero$nombre[match(df$ind_cod, numero$codigo)],
+                                 "^\\d+\\.\\d+")
+  con_numero <- grepl("^\\d+\\.\\d+", df$indicador)
+  stats::setNames(ifelse(con_numero, df$indicador, paste(numero, df$indicador)),
+                  df$ind_cod)
 }
 
 .carpeta_cache <- function() {
@@ -131,10 +152,7 @@ incore_actualizar <- function() {
     en_uso <- identical(ruta, .incorer$base)
     if (en_uso && identical(.incorer$clave, "tabla")) return(.incorer$tabla)
     tabla <- .normalizar_base(ruta)
-    if (en_uso) {
-      .incorer$clave <- "tabla"
-      .incorer$tabla <- tabla
-    }
+    if (en_uso) .guardar_base("tabla", tabla)
     return(tabla)
   }
   .validar_ruta(ruta)
@@ -150,8 +168,7 @@ incore_actualizar <- function() {
   tabla <- .normalizar_base(
     readxl::read_excel(archivo, sheet = hoja, guess_max = 5000)
   )
-  .incorer$clave <- clave
-  .incorer$tabla <- tabla
+  .guardar_base(clave, tabla)
   tabla
 }
 

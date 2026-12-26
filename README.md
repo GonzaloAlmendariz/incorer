@@ -3,14 +3,25 @@
 
 # incorer
 
-incorer lee en R la base abierta del Índice de Competitividad Regional
-(INCORE) del Instituto Peruano de Economía (IPE) y genera tablas,
-rankings, mapas, radares y series de las 25 regiones del Perú.
+incorer lee en R la base abierta del Índice de Competitividad Regional (INCORE)
+del Instituto Peruano de Economía (IPE) y genera tablas, rankings, mapas, radares
+y series de las 25 regiones del Perú.
 
-El INCORE resume 42 indicadores en seis pilares: entorno económico,
-laboral, infraestructura, salud, educación e instituciones. Cada región
-recibe un puntaje de 0 a 10. El paquete trabaja con esos puntajes y
-también con el valor de cada indicador en su unidad original.
+El INCORE resume 42 indicadores en seis pilares: entorno económico, laboral,
+infraestructura, salud, educación e instituciones. Cada región recibe un puntaje
+de 0 a 10. El paquete trabaja con esos puntajes y también con el valor de cada
+indicador en su unidad original.
+
+## Fuente de los datos
+
+Los datos son del Instituto Peruano de Economía, que elabora el INCORE. En todo
+trabajo que los use corresponde citar esta fuente:
+
+> Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
+> 2025 \[Base de datos\]. <https://incoreperu.pe>
+
+`citar_incore()` devuelve la cita de cada edición, también en BibTeX. Los gráficos,
+las tablas con formato, la ficha y los informes incluyen la fuente.
 
 ## Instalación
 
@@ -19,13 +30,15 @@ también con el valor de cada indicador en su unidad original.
 remotes::install_github("GonzaloAlmendariz/incorer", dependencies = TRUE)
 ```
 
-La base se descarga del sitio del IPE la primera vez que se usa y queda
-guardada en el equipo.
+La base se descarga del sitio del IPE la primera vez que se usa y queda guardada
+en el equipo.
 
 ## Uso
 
 ``` r
 library(incorer)
+#> Los datos del INCORE son del Instituto Peruano de Economía (IPE).
+#> La cita se obtiene con citar_incore().
 
 general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 ```
@@ -33,7 +46,7 @@ general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 <img src="man/figures/README-barras-1.png" alt="" width="100%" />
 
 ``` r
-valor_mapa(2025, "SAL2", etiquetas = "region")
+valor_mapa(2025, "SAL2")
 ```
 
 <img src="man/figures/README-mapa-1.png" alt="" width="100%" />
@@ -52,6 +65,9 @@ general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
 #> 7 Tacna            6.27         6.29         6.43
 ```
 
+Los gráficos de esta página usan las letras del paquete, que se activan con
+`letras_incore()`.
+
 ### Ficha de una región
 
 ``` r
@@ -60,13 +76,13 @@ ficha_region("Cusco", 2025)
 
 <img src="man/figures/README-ficha-1.png" alt="" width="100%" />
 
-`informe_region("Cusco", 2025)` genera un documento HTML o de Word con
-el detalle de los 42 indicadores.
+`informe_region("Cusco", 2025)` genera un documento HTML o de Word con el detalle
+de los 42 indicadores.
 
 ### Simulación
 
-Puntaje y puesto de Puno si la anemia bajara a 35 % y el acceso a
-saneamiento subiera a 70 %, con todo lo demás igual:
+Puntaje y puesto de Puno si la anemia bajara a 35 % y el acceso a saneamiento
+subiera a 70 %, con todo lo demás igual:
 
 ``` r
 simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
@@ -108,22 +124,25 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `*_cambio`, `general_puestos` | Comparación entre ediciones |
 | `ficha_region`, `informe_region` | Resumen y detalle de una región |
 | `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
+| `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |
+| `fuentes_indicadores`, `citar_incore` | Fuentes, notas del IPE y cita de los datos |
 | `catalogo_*` | Códigos de pilares, indicadores y regiones |
 
-Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o
-grupo (`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los
-indicadores se buscan con `catalogo_indicadores()`.
+Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o grupo
+(`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los indicadores se
+buscan con `catalogo_indicadores()`.
 
 El manual, con un ejemplo de cada función, está en
 [manual/manual-incorer.qmd](manual/manual-incorer.qmd).
 
 ## Otras ediciones
 
-La base por defecto es la del INCORE 2025, con las ediciones de 2016 a
-2025. Para usar otra, descarga el archivo desde el [banco de datos del
-IPE](https://incoreperu.pe/recursos/banco-datos) e indica su ruta:
+La base por defecto es la del INCORE 2025, con las ediciones de 2016 a 2025. Para
+usar otra, descarga el archivo desde el
+[banco de datos del IPE](https://incoreperu.pe/recursos/banco-datos) e indica su
+ruta:
 
 ``` r
 incore_base("ruta/del/archivo.xlsx")
@@ -131,9 +150,12 @@ incore_base("ruta/del/archivo.xlsx")
 
 ## Fuentes y condiciones de uso
 
-El INCORE es elaborado por el IPE, que prohíbe su reproducción,
-modificación o distribución con fines comerciales sin autorización. El
-paquete es independiente del IPE y no incluye la base.
+El INCORE es elaborado por el IPE. Sus
+[términos](https://incoreperu.pe/terminos-y-politica-de-privacidad) admiten el uso
+con fines informativos y educativos, y prohíben la reproducción, modificación o
+distribución con fines comerciales sin autorización. El paquete es independiente
+del IPE y no incluye la base. `citar_incore()` devuelve la referencia de los datos
+y `fuentes_indicadores()`, las notas del IPE sobre cada indicador.
 
-El mapa proviene de [GADM](https://gadm.org/license.html), que permite
-el uso académico y no comercial. El código tiene licencia MIT.
+El mapa proviene de [GADM](https://gadm.org/license.html), que permite el uso
+académico y no comercial. El código tiene licencia MIT.

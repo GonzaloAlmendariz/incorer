@@ -1,6 +1,6 @@
 # Explorador interactivo -----------------------------------------------------------
 
-#' Explorador interactivo
+#' IncoreR Web, la página para consultar el índice
 #'
 #' Genera IncoreR Web, una página para consultar el índice sin escribir código, y
 #' la abre en el navegador. Parte de una pantalla de inicio y tiene
@@ -13,22 +13,34 @@
 #'
 #' La página es un solo archivo HTML con la base elegida con [incore_base()]
 #' incluida. Funciona sin conexión y sin una sesión de R abierta, por lo que se
-#' puede guardar o enviar. El IPE prohíbe redistribuir su base con fines
+#' puede guardar o enviar. En RStudio también se abre desde el menú "Addins". El IPE prohíbe redistribuir su base con fines
 #' comerciales sin autorización.
 #'
 #' @param archivo Ruta del archivo HTML. Con `NULL` se usa uno temporal, que se
 #'   borra al cerrar la sesión.
 #' @param abrir Si es `TRUE`, abre la página en el navegador.
+#' @param region Región elegida al abrir la página, por código o nombre.
+#' @param indicador Indicador o pilar elegido al abrir la página.
+#' @param edicion Edición elegida al abrir la página. Con `NULL` es la más
+#'   reciente.
+#' @param pantalla Pantalla inicial: `"inicio"`, `"panorama"`, `"region"`,
+#'   `"comparacion"`, `"matriz"`, `"relacion"`, `"simulador"`, `"datos"` o
+#'   `"acerca"`. Con `NULL` es "panorama" si se indica un indicador, "region" si
+#'   se indica solo una región e "inicio" en los demás casos.
 #' @return La ruta del archivo, de forma invisible.
 #' @examples
 #' \dontrun{
 #' explorar_incore()
+#' explorar_incore(region = "Cusco")
+#' explorar_incore(indicador = "SAL2", edicion = 2024)
 #'
 #' # Copia para guardar o compartir
 #' explorar_incore("incorer-web.html")
 #' }
 #' @export
-explorar_incore <- function(archivo = NULL, abrir = interactive()) {
+explorar_incore <- function(archivo = NULL, abrir = interactive(),
+                            region = NULL, indicador = NULL, edicion = NULL,
+                            pantalla = NULL) {
   if (is.null(archivo)) {
     archivo <- file.path(tempdir(), "incorer-web.html")
   }
@@ -39,15 +51,52 @@ explorar_incore <- function(archivo = NULL, abrir = interactive()) {
   if (!dir.exists(dirname(archivo))) {
     stop("No existe la carpeta ", dirname(archivo), ".", call. = FALSE)
   }
-  writeLines(.explorador_html(), archivo, useBytes = TRUE)
+  inicio <- .explorador_inicio(region, indicador, edicion, pantalla)
+  writeLines(.explorador_html(inicio), archivo, useBytes = TRUE)
   archivo <- normalizePath(archivo, winslash = "/")
   if (isTRUE(abrir)) utils::browseURL(paste0("file://", archivo))
   invisible(archivo)
 }
 
+# Dirección con la que se abre la página, con los mismos parámetros que usa al
+# navegar.
+.explorador_inicio <- function(region = NULL, indicador = NULL, edicion = NULL,
+                               pantalla = NULL) {
+  pantallas <- c("inicio", "panorama", "region", "comparacion", "matriz",
+                 "relacion", "simulador", "datos", "acerca")
+  if (is.null(pantalla)) {
+    pantalla <- if (!is.null(indicador)) "panorama" else
+      if (!is.null(region)) "region" else "inicio"
+  }
+  pantalla <- .simplificar(pantalla)
+  if (length(pantalla) != 1L || !pantalla %in% pantallas) {
+    stop("`pantalla` debe ser una de estas: ", paste(pantallas, collapse = ", "),
+         ".", call. = FALSE)
+  }
+  partes <- c(
+    if (!is.null(edicion)) paste0("e=", .una_edicion(edicion)),
+    if (!is.null(indicador)) paste0("d=", .un_dato(indicador)),
+    if (!is.null(region)) {
+      dic <- catalogo_region()
+      paste0("r=", dic$codigo[match(.una_region(region), dic$nombre)])
+    }
+  )
+  paste0("#/", pantalla,
+         if (length(partes)) paste0("?", paste(partes, collapse = "&")))
+}
+
+# Un pilar o un indicador.
+.un_dato <- function(x) {
+  if (length(x) == 1L && (!is.na(.buscar_pilar(x)) ||
+        .desde_siglas_ipe(toupper(trimws(x))) %in% catalogo_pilar()$codigo)) {
+    return(.codigo_pilar(x))
+  }
+  .un_indicador(x)
+}
+
 # La página reúne en un archivo la plantilla, los estilos, el código, las letras
 # y los datos.
-.explorador_html <- function() {
+.explorador_html <- function(inicio = "#/inicio") {
   carpeta <- system.file("explorador", package = "incorer", mustWork = TRUE)
   leer <- function(archivo) {
     paste(readLines(file.path(carpeta, archivo), encoding = "UTF-8",
@@ -67,7 +116,7 @@ explorar_incore <- function(archivo = NULL, abrir = interactive()) {
       letra("Literata", "literata-latin-wght-normal.woff2", "200 900"),
       leer("explorador.css"), sep = "\n"
     ),
-    DATOS = gsub("</", "<\\/", .explorador_json(), fixed = TRUE),
+    DATOS = gsub("</", "<\\/", .explorador_json(inicio), fixed = TRUE),
     CODIGO = paste(leer("calculos.js"), leer("graficos.js"),
                    leer("ayuda.js"),
                    leer("pantallas.js"), leer("pelicula.js"),
@@ -82,8 +131,9 @@ explorar_incore <- function(archivo = NULL, abrir = interactive()) {
   pagina
 }
 
-.explorador_json <- function() {
-  jsonlite::toJSON(.explorador_datos(), auto_unbox = TRUE, digits = NA,
+.explorador_json <- function(inicio = "#/inicio") {
+  jsonlite::toJSON(c(.explorador_datos(), inicio = inicio),
+                   auto_unbox = TRUE, digits = NA,
                    na = "null", null = "null")
 }
 
@@ -130,6 +180,9 @@ explorar_incore <- function(archivo = NULL, abrir = interactive()) {
   }
 
   list(
+    cita = citar_incore(max(ediciones)),
+    bibtex = citar_incore(max(ediciones), "bibtex"),
+    fuente = citar_incore(max(ediciones), "nota"),
     version = as.character(utils::packageVersion("incorer")),
     ediciones = I(ediciones),
     regiones = data.frame(c = regiones$codigo, n = regiones$nombre),
@@ -138,6 +191,7 @@ explorar_incore <- function(archivo = NULL, abrir = interactive()) {
       c = indicadores$codigo, p = indicadores$pilar_cod,
       n = indicadores$etiqueta, u = texto(ficha$unidad),
       f = texto(ficha$fuente),
+      t = texto(.limpiar_nota(ficha$nota)),
       a = I(lapply(indicadores$codigo, function(i) {
         valores$anio[fila(valores, i)]
       }))

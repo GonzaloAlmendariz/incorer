@@ -2,15 +2,34 @@
 % Please edit documentation in R/explorar.R
 \name{explorar_incore}
 \alias{explorar_incore}
-\title{Explorador interactivo}
+\title{IncoreR Web, la página para consultar el índice}
 \usage{
-explorar_incore(archivo = NULL, abrir = interactive())
+explorar_incore(
+  archivo = NULL,
+  abrir = interactive(),
+  region = NULL,
+  indicador = NULL,
+  edicion = NULL,
+  pantalla = NULL
+)
 }
 \arguments{
 \item{archivo}{Ruta del archivo HTML. Con \code{NULL} se usa uno temporal, que se
 borra al cerrar la sesión.}
 
 \item{abrir}{Si es \code{TRUE}, abre la página en el navegador.}
+
+\item{region}{Región elegida al abrir la página, por código o nombre.}
+
+\item{indicador}{Indicador o pilar elegido al abrir la página.}
+
+\item{edicion}{Edición elegida al abrir la página. Con \code{NULL} es la más
+reciente.}
+
+\item{pantalla}{Pantalla inicial: \code{"inicio"}, \code{"panorama"}, \code{"region"},
+\code{"comparacion"}, \code{"matriz"}, \code{"relacion"}, \code{"simulador"}, \code{"datos"} o
+\code{"acerca"}. Con \code{NULL} es "panorama" si se indica un indicador, "region" si
+se indica solo una región e "inicio" en los demás casos.}
 }
 \value{
 La ruta del archivo, de forma invisible.
@@ -28,12 +47,14 @@ insertarla en otra página con un \code{iframe}.
 
 La página es un solo archivo HTML con la base elegida con \code{\link[=incore_base]{incore_base()}}
 incluida. Funciona sin conexión y sin una sesión de R abierta, por lo que se
-puede guardar o enviar. El IPE prohíbe redistribuir su base con fines
+puede guardar o enviar. En RStudio también se abre desde el menú "Addins". El IPE prohíbe redistribuir su base con fines
 comerciales sin autorización.
 }
 \examples{
 \dontrun{
 explorar_incore()
+explorar_incore(region = "Cusco")
+explorar_incore(indicador = "SAL2", edicion = 2024)
 
 # Copia para guardar o compartir
 explorar_incore("incorer-web.html")

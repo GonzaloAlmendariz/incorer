@@ -26,6 +26,9 @@
                                               "centavos", "horas")) 1 else 2
   tabla$texto <- sprintf(paste0("%+.", decimales, "f"), tabla$cambio)
   tabla$texto <- sub("^[+-](0\\.?0*)$", "\\1", tabla$texto)
+  if (!is.null(limites)) {
+    limites <- .limites_puntaje(c(tabla$inicio, tabla$fin), aire = 0.2)
+  }
   tabla$borde <- pmax(tabla$inicio, tabla$fin)
   colores <- c(Mejora = .color[["petroleo"]], Retroceso = .color[["magenta"]])
 
@@ -33,27 +36,28 @@
                                       colour = .data$efecto)) +
     ggplot2::geom_segment(
       ggplot2::aes(x = .data$inicio, xend = .data$fin, yend = .data$region),
-      linewidth = 0.9
+      linewidth = 1.1
     ) +
-    ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.5, shape = 21,
-                        fill = "white", stroke = 0.9) +
-    ggplot2::geom_point(ggplot2::aes(.data$fin), size = 2.9) +
-    ggplot2::geom_text(
-      ggplot2::aes(.data$borde, label = .data$texto), hjust = -0.35,
-      size = 3.1, show.legend = FALSE
+    ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.6, shape = 21,
+                        fill = "white", stroke = 1) +
+    ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4) +
+    .g_texto(
+      ggplot2::aes(.data$borde, label = .data$texto), hjust = -0.4,
+      size = 3.2, colour = .color[["tinta"]], show.legend = FALSE
     ) +
     ggplot2::scale_colour_manual(values = colores, name = NULL,
                                  drop = TRUE) +
     ggplot2::scale_x_continuous(
       limits = limites,
-      breaks = if (is.null(limites)) ggplot2::waiver() else seq(0, 10, 2),
+      breaks = if (is.null(limites)) ggplot2::waiver() else
+        .marcas_puntaje(limites),
       expand = ggplot2::expansion(mult = c(0.03, 0.1))
     ) +
     ggplot2::labs(
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(
-        subtitulo, ". Círculo vacío: ", ediciones[1], ". Círculo lleno: ",
-        ediciones[2]
+        subtitulo, ". Círculo\u00a0vacío:\u00a0", ediciones[1],
+        ". Círculo\u00a0lleno:\u00a0", ediciones[2]
       )),
       x = eje, y = NULL, caption = nota
     ) +
@@ -106,7 +110,7 @@ general_cambio <- function(desde, hasta, pilar = NULL, regiones = "ALL",
   general <- pilar == "GEN"
   .g_cambio(df, ediciones, .nombre_pilar(pilar),
             if (general) "Puntaje general" else "Puntaje del pilar",
-            .fuente_ipe, "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
+            .fuente_ipe(), "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
 }
 
 #' @rdname cambio
@@ -119,7 +123,7 @@ indc_cambio <- function(desde, hasta, indicador, regiones = "ALL",
   df <- .datos("puntaje", ediciones, .pilares, ind, regiones, usar_codigos,
                incluir_peru)
   .g_cambio(df, ediciones, .nombre_indicador(ind), "Puntaje del indicador",
-            .fuente_ipe, "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
+            .fuente_ipe(), "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
 }
 
 #' @rdname cambio
@@ -176,29 +180,28 @@ general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
   df <- df[order(df$frente), ]
   df$region <- factor(df$region, unique(df$region))
   lado <- function(edicion) df[df$edicion == edicion, ]
-  rotulos <- function(datos, mover, ajuste) {
-    ggplot2::geom_text(
+  rotulos <- function(datos, columna, mover, ajuste) {
+    datos$rotulo <- datos[[columna]]
+    .g_texto(
       data = datos,
-      ggplot2::aes(label = if (ajuste == 1) {
-        .data$puesto
-      } else {
-        paste(.data$puesto, .data$region, sep = "  ")
-      }, fontface = ifelse(.data$frente, "bold", "plain")),
-      nudge_x = mover, hjust = ajuste, size = 3.1, colour = .color[["tinta"]]
+      ggplot2::aes(label = .data$rotulo,
+                   fontface = ifelse(.data$frente, "bold", "plain")),
+      nudge_x = mover, hjust = ajuste, size = 3.2, colour = .color[["tinta"]]
     )
   }
-  paso <- diff(range(ediciones)) * 0.02
+  paso <- diff(range(ediciones)) * 0.022
   ggplot2::ggplot(df, ggplot2::aes(.data$edicion, .data$puesto,
                                    colour = .data$region,
                                    group = .data$region)) +
     ggplot2::geom_line(ggplot2::aes(linewidth = .data$frente)) +
     ggplot2::geom_point(ggplot2::aes(size = .data$frente)) +
-    rotulos(lado(min(ediciones)), -paso, 1) +
-    rotulos(lado(max(ediciones)), paso, 0) +
+    rotulos(lado(min(ediciones)), "puesto", -paso, 1) +
+    rotulos(lado(max(ediciones)), "puesto", 2 * paso, 1) +
+    rotulos(lado(max(ediciones)), "region", 2.7 * paso, 0) +
     ggplot2::scale_colour_manual(values = colores, guide = "none") +
-    ggplot2::scale_linewidth_manual(values = c(`FALSE` = 0.45, `TRUE` = 1.3),
+    ggplot2::scale_linewidth_manual(values = c(`FALSE` = 0.45, `TRUE` = 1.5),
                                     guide = "none") +
-    ggplot2::scale_size_manual(values = c(`FALSE` = 1.1, `TRUE` = 2.5),
+    ggplot2::scale_size_manual(values = c(`FALSE` = 0.9, `TRUE` = 3),
                                guide = "none") +
     ggplot2::scale_y_reverse(breaks = NULL) +
     ggplot2::scale_x_continuous(breaks = ediciones, position = "top",
@@ -210,7 +213,7 @@ general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
           "Puesto en el puntaje del pilar",
         ", ", .con_edicion(ediciones)
       ),
-      x = NULL, y = NULL, caption = .fuente_ipe
+      x = NULL, y = NULL, caption = .fuente_ipe()
     ) +
     tema_incore() +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())

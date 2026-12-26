@@ -47,7 +47,7 @@ indc_barras <- function(edicion,
                incluir_peru)
   df$texto <- .formato_valor(df$valor, .puntaje)
   .g_barras(df, .nombre_indicador(ind),
-            paste0("Puntaje del indicador, INCORE ", edicion), .fuente_ipe,
+            paste0("Puntaje del indicador, INCORE ", edicion), .fuente_ipe(),
             paleta, mostrar_leyenda, resaltar, usar_codigos,
             limites = c(0, 10), eje = "Puntaje (0 a 10)")
 }
@@ -106,7 +106,7 @@ indc_mapa <- function(edicion,
                       simplificar = 0,
                       zoom = FALSE,
                       expand_zoom = 0.04,
-                      etiquetas = c("repel", "texto", "region", "ninguna"),
+                      etiquetas = c("region", "repel", "texto", "ninguna"),
                       subtitulo_nombre = TRUE) {
   if (missing(indicador)) indicador <- NULL
   .mapa_indicador("puntaje", .una_edicion(edicion), indicador, pilar, regiones,
@@ -127,7 +127,7 @@ valor_mapa <- function(edicion,
                        simplificar = 0,
                        zoom = FALSE,
                        expand_zoom = 0.04,
-                       etiquetas = c("repel", "texto", "region", "ninguna"),
+                       etiquetas = c("region", "repel", "texto", "ninguna"),
                        subtitulo_nombre = TRUE) {
   if (missing(indicador)) indicador <- NULL
   .mapa_indicador("valor", .una_edicion(edicion), indicador, pilar, regiones,
@@ -391,6 +391,8 @@ valor_largo <- function(ediciones,
   if (!uno && !juntos) {
     if (valor) {
       cortas <- .unidad_corta(df$unidad[match(codigos, df$ind_cod)])
+      # Con porcentajes en todos los paneles, el eje ya lleva el signo.
+      if (identical(unidades, "Porcentaje")) cortas[] <- ""
       # La unidad se agrega cuando cabe; la descripción completa está en la base.
       cortas[nchar(cortas) > 40 | is.na(cortas)] <- ""
       nombres <- ifelse(nzchar(cortas), paste0(nombres, " (", tolower(cortas), ")"),
@@ -466,7 +468,7 @@ indc_dispersion <- function(edicion,
   if (isTRUE(mostrar_promedio)) {
     subtitulo <- paste0(subtitulo, ". Rombo: promedio de las regiones")
   }
-  .g_puntos(df, .nombre_pilar(pilar), subtitulo, .fuente_ipe, paleta, resaltar,
+  .g_puntos(df, .nombre_pilar(pilar), subtitulo, .fuente_ipe(), paleta, resaltar,
             usar_codigos,
             if (isTRUE(mostrar_promedio)) {
               list(shape = promedio_shape, size = promedio_size,
@@ -504,9 +506,9 @@ valor_dispersion <- function(edicion,
 .paneles_valor <- function(df, codigos) {
   codigos <- codigos[codigos %in% df$ind_cod]
   unidad <- df$unidad[match(codigos, df$ind_cod)]
-  rotulos <- paste0(.cortar(.nombre_indicador(codigos), 40), "\n",
-                    .cortar(paste0("(", unidad, ")"), 44))
+  rotulos <- .cortar(.nombre_indicador(codigos), 42)
   df$panel <- factor(rotulos[match(df$ind_cod, codigos)], rotulos)
+  df$unidad_txt <- .cortar(unidad, 52)[match(df$ind_cod, codigos)]
   df$categoria <- df$ind_cod
   df
 }
@@ -630,7 +632,7 @@ valor_ridgeline <- function(indicador,
   df$edicion_f <- factor(df$edicion)
   niveles <- levels(df$edicion_f)
   colores <- if (paleta == "incorer") {
-    c(rep("#C9D1F9", length(niveles) - 1), .color[["azul"]])
+    c(rep("#DDE2FC", length(niveles) - 1), .color[["azul"]])
   } else {
     .colores_discretos(length(niveles), paleta)
   }
@@ -639,7 +641,7 @@ valor_ridgeline <- function(indicador,
                                    fill = .data$edicion_f)) +
     ggridges::geom_density_ridges(
       scale = scale, rel_min_height = rel_min_height,
-      colour = .color[["tinta"]], linewidth = 0.4, alpha = 0.9
+      colour = .color[["oscuro"]], linewidth = 0.5, alpha = 0.92
     ) +
     ggplot2::scale_fill_manual(values = stats::setNames(colores, niveles),
                                name = "Edición") +
