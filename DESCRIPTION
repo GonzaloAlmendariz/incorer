@@ -14,7 +14,8 @@ Description: Lee la base abierta del Índice de Competitividad Regional
     una página web interactiva para consultar el índice sin escribir código. El
     paquete es independiente del IPE.
 License: MIT + file LICENSE
-URL: https://github.com/GonzaloAlmendariz/incorer
+URL: https://github.com/GonzaloAlmendariz/incorer,
+    https://gonzaloalmendariz.github.io/ladatafora/incorer.html
 BugReports: https://github.com/GonzaloAlmendariz/incorer/issues
 Encoding: UTF-8
 Language: es

@@ -12,6 +12,11 @@ infraestructura, salud, educación e instituciones. Cada región recibe un punta
 de 0 a 10. El paquete trabaja con esos puntajes y también con el valor de cada
 indicador en su unidad original.
 
+IncoreR Web permite consultar los mismos datos
+[en el navegador](https://gonzaloalmendariz.github.io/ladatafora/incorer-web.html),
+sin instalar R. El [manual](https://gonzaloalmendariz.github.io/ladatafora/manual-incorer.html)
+contiene un ejemplo de cada función.
+
 ## Fuente de los datos
 
 Los datos son del Instituto Peruano de Economía, que elabora el INCORE. En todo
@@ -113,13 +118,14 @@ general_ponderacion(2025, resaltar = "Madre de Dios")
 ### Brecha entre regiones
 
 La franja va del puntaje promedio de las cinco regiones más bajas al de las cinco más
-altas. De 2016 a 2025 la brecha se redujo en Infraestructura y aumentó en Salud:
+altas. De 2016 a 2025 la brecha se redujo en Infraestructura y aumentó en Salud. La
+línea discontinua es una región, en este caso Puno:
 
 ``` r
-general_brechas(2016:2025)
+general_brechas(2016:2025, region = "Puno")
 ```
 
-<img src="man/figures/README-brechas-1.png" alt="Evolución de la brecha entre las cinco regiones más altas y las cinco más bajas, en el índice y en cada pilar, de 2016 a 2025." width="100%" />
+<img src="man/figures/README-brechas-1.png" alt="Evolución de la brecha entre las cinco regiones más altas y las cinco más bajas en cada pilar, de 2016 a 2025, con la posición de Puno." width="100%" />
 
 ### IncoreR Web
 
@@ -128,8 +134,9 @@ explorar_incore()
 ```
 
 Abre en el navegador una página con el mapa, los puestos y la evolución de cada
-dato, el perfil de cada región, comparaciones, las
-brechas, el simulador, el peso de los pilares y la descarga de datos. Cada pantalla muestra el código de R que produce el mismo resultado.
+dato, el perfil de cada región, comparaciones, las brechas, el simulador, el peso de
+los pilares y la descarga de datos. Cada pantalla muestra el código de R que produce
+el mismo resultado.
 
 ![Pantalla de inicio de IncoreR Web](man/figures/explorador.png)
 
@@ -160,8 +167,7 @@ Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o grupo
 (`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los indicadores se
 buscan con `catalogo_indicadores()`.
 
-El manual, con un ejemplo de cada función, está en
-[manual/manual-incorer.qmd](manual/manual-incorer.qmd).
+El código del manual está en [manual/manual-incorer.qmd](manual/manual-incorer.qmd).
 
 ## Otras ediciones
 
