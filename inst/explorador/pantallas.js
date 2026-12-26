@@ -141,7 +141,7 @@ function inicio() {
   const cambios = previa ? D.regiones.map((x, i) => ({ r: x.c, n: x.n, d: puntajes[i] - I.fila("GEN", "puntaje", previa)[i] })).sort((a, b) => b.d - a.d) : [];
   const primeras = orden.slice(0, 3).map((i, k) => ({ r: D.regiones[i].c, color: COLORES[k] }));
   const cor = I.relacion(I.fila(Q.x, medidaRelacion(Q.x), e), I.fila(Q.y, medidaRelacion(Q.y), e));
-  globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `Puntaje general|${numero(puntajes[i], 2)}`, `Puesto|${puestos[i]} de ${TOTAL}`]; };
+  globoDeRegion = globoDelCuadro;
   const acceso = (id, texto, muestra) => `<a class="tarjeta acceso" data-k="${id}" href="${esc(direccion(id))}"><span class="acceso-muestra" aria-hidden="true">${muestra}</span><span class="acceso-nombre">${PANTALLAS.find((x) => x.id === id).n}</span><span class="nota">${texto}</span></a>`;
   const fila = (c) => `<li><button type="button" data-h="${esc(direccion("region", { r: c.r }))}" data-r="${c.r}"><span class="nombre">${esc(c.n)}</span><span class="cifra-puesto ${c.d >= 0 ? "es-alza" : "es-baja"}">${conSigno(c.d, 2)}</span></button></li>`;
 
@@ -189,7 +189,7 @@ function carrera() {
 // Vista breve, sin menú, para mostrarla dentro de otra página
 function muestra() {
   const { e, r } = Q, puntajes = I.fila("GEN", "puntaje", e), puestos = I.puestosDe("GEN", e), limites = limitesDe("GEN", "puntaje"), j = I.region(r);
-  globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `Puntaje general|${numero(puntajes[i], 2)}`, `Puesto|${puestos[i]} de ${TOTAL}`]; };
+  globoDeRegion = globoDelCuadro;
   return `<div class="muestra-mapa">${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa, codigos: c.w > 300 }), `Mapa del puntaje general, edición ${e}`)}<b class="anio es-grande" aria-hidden="true">${e}</b></div>
     <div class="portada-carrera">${carrera()}</div>
     <div class="muestra-datos"><p class="nota">Puntaje general, edición <span class="anio">${e}</span></p><h2>${esc(D.regiones[j].n)}</h2>

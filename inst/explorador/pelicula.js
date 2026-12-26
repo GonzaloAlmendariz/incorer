@@ -3,7 +3,7 @@
 // la posición entre ediciones: 0 es la primera y 1.5 está a medio camino entre la segunda y la tercera.
 
 const POR_EDICION = 480; // milisegundos
-const pelicula = { t: 0, hasta: null, cuadro: 0 };
+const pelicula = { t: 0, hasta: null, cuadro: 0, valores: null };
 const enPelicula = () => ["inicio", "muestra"].includes(Q.p);
 const mezcla = (a, b, f) => (conDato(a) && conDato(b) ? a + (b - a) * f : b ?? a);
 
@@ -20,6 +20,7 @@ function dibujarCuadro(t) {
   const k = Math.floor(t), f = t - k, g = Math.max(0, Math.min(1, (f - 0.25) / 0.5)), suave = g * g * (3 - 2 * g), ultima = D.ediciones.length - 1;
   const lugar = lugares[k].map((a, i) => mezcla(a, lugares[Math.min(ultima, k + 1)][i], suave));
   const puestos = f ? lugar.map((l) => Math.round(l) + 1) : I.puestos(puntajes); // entre dos ediciones, el lugar que ocupa la fila
+  pelicula.valores = { puntajes, puestos, anio: D.ediciones[Math.round(t)] };
   const uno = (s, usar) => { const n = app.querySelector(s); if (n) usar(n); };
   D.regiones.forEach((x, i) => {
     const color = tono(puntajes[i], limites);
@@ -46,7 +47,14 @@ function dibujarCuadro(t) {
   });
   const corte = t >= ultima ? "" : `inset(-12px ${((1 - t / ultima) * 100).toFixed(2)}% -12px -12px)`;
   app.querySelectorAll(".g-trayectoria .linea").forEach((n) => { n.style.clipPath = corte; });
+  if (!globo.hidden && sobre) mostrarGlobo(globoDelCuadro(sobre), ...puntero);
 }
+
+// El globo de una región usa los valores del cuadro que se está viendo
+const globoDelCuadro = (c) => {
+  const i = I.region(c), { puntajes, puestos, anio } = pelicula.valores;
+  return [D.regiones[i].n, `Edición|${anio}`, `Puntaje general|${numero(puntajes[i], 2)}`, `Puesto|${puestos[i]} de ${TOTAL}`];
+};
 
 function rodar(desde, hasta) {
   if (hasta === pelicula.hasta) return dibujarCuadro(pelicula.t); // la pantalla cambió, pero el destino es el mismo

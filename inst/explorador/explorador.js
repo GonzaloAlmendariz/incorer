@@ -97,7 +97,7 @@ function pintar() {
   graficos();
   moverFilas(filas);
   if (Q.p === "muestra") mirilla.observe(app);
-  if (enPelicula()) { if (Q.p === "muestra" && !pelicula.vista) pelicula.t = I.edicion(Q.e); else rodar(cambia ? 0 : pelicula.t, I.edicion(Q.e)); }
+  if (enPelicula()) { if (Q.p === "muestra" && !pelicula.vista) dibujarCuadro(pelicula.t = I.edicion(Q.e)); else rodar(cambia ? 0 : pelicula.t, I.edicion(Q.e)); }
   if (cambia) animarEntrada();
   const pantalla = PANTALLAS.find((x) => x.id === Q.p)?.n ?? "";
   document.title = ["inicio", "muestra"].includes(Q.p) ? "IncoreR Web" : `${Q.p === "region" ? regionDe(Q.r).n : pantalla}, IncoreR Web`;
@@ -110,7 +110,7 @@ document.fonts?.ready.then(() => graficos());
 
 // Globo y resalte compartido entre mapa, lista y gráficos --------------------------------
 
-let sobre = null;
+let sobre = null, puntero = [0, 0]; // región y posición del cursor
 function resaltar(r) {
   if (r === sobre) return;
   sobre = r;
@@ -142,6 +142,7 @@ function globoDeLineas(marco, ev) {
 }
 document.addEventListener("pointermove", (ev) => {
   if (ev.pointerType === "touch" || ev.buttons) return;
+  puntero = [ev.clientX, ev.clientY];
   const t = ev.target.closest?.("[data-tip], [data-celda], [data-orden], [data-r], .g-evolucion, .g-puestos");
   if (!t) return globo.hidden && !sobre ? undefined : ocultarGlobo();
   if (t.dataset.tip) return mostrarGlobo(((x) => [x[0], `${x[1]}|${x[2]}`])(t.dataset.tip.split("|")), ev.clientX, ev.clientY);
