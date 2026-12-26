@@ -7,7 +7,8 @@
 #' ediciones disponibles en la base en uso si ya está cargada.
 #'
 #' `catalogo_indicador()` conserva el nombre exacto que figura en la base del
-#' IPE. `catalogo_indicadores()` agrega el pilar, el número y una etiqueta sin
+#' IPE. Si la base en uso ya se leyó, se toma el nombre de su edición más
+#' reciente. `catalogo_indicadores()` agrega el pilar, el número y una etiqueta sin
 #' numeración, que es la que usan los gráficos.
 #'
 #' @return Un tibble. Todos los catálogos tienen las columnas `codigo` y
@@ -41,6 +42,13 @@ catalogo_pilar <- function() {
 #' @rdname catalogos
 #' @export
 catalogo_indicador <- function() {
+  df <- .catalogo_2025()
+  propios <- .incorer$nombres[df$codigo]
+  if (!is.null(propios)) df$nombre <- dplyr::coalesce(unname(propios), df$nombre)
+  df
+}
+
+.catalogo_2025 <- function() {
   tibble::tibble(
     codigo = c(
       "GEN","ECO1","ECO2","ECO3","ECO4","ECO5","ECO6","ECO7",
@@ -195,11 +203,15 @@ traducir_codigo <- function(x, dic) {
   numero <- stringr::str_match(x, "^\\s*(\\d+\\.\\d+)")[, 2]
   salida <- dic$codigo[match(numero, dic$numero)]
   salida[is.na(numero)] <- NA_character_
+  # Sin número se compara el nombre con el de la base en uso y con el de 2025.
   sin_numero <- is.na(salida)
-  salida[sin_numero] <- dic$codigo[match(
-    .simplificar(.etiqueta_indicador(x[sin_numero])),
-    .simplificar(dic$etiqueta)
-  )]
+  buscado <- .simplificar(.etiqueta_indicador(x[sin_numero]))
+  inicial <- .catalogo_2025()
+  salida[sin_numero] <- dplyr::coalesce(
+    dic$codigo[match(buscado, .simplificar(dic$etiqueta))],
+    inicial$codigo[match(buscado,
+                         .simplificar(.etiqueta_indicador(inicial$nombre)))]
+  )
   salida[.simplificar(x) == "general"] <- "GEN"
   salida
 }
@@ -219,12 +231,23 @@ traducir_codigo <- function(x, dic) {
        sugerencia, call. = FALSE)
 }
 
+# El IPE identifica los pilares con dos letras en sus publicaciones: "EE1" es
+# el indicador ECO1.
+.siglas_ipe <- c(EE = "ECO", LA = "LAB", IF = "INF", SA = "SAL", ED = "EDU",
+                 IS = "INS")
+.desde_siglas_ipe <- function(x) {
+  partes <- stringr::str_match(x, "^(EE|LA|IF|SA|ED|IS)([1-9]?)$")
+  ifelse(is.na(partes[, 1]), x,
+         paste0(.siglas_ipe[partes[, 2]], partes[, 3]))
+}
+
 .codigo_pilar <- function(x, usar_codigos = TRUE) {
   x <- as.character(x)
   dic <- catalogo_pilar()
   salida <- .buscar_pilar(x)
   if (isTRUE(usar_codigos)) {
-    por_codigo <- dic$codigo[match(toupper(trimws(x)), dic$codigo)]
+    por_codigo <- dic$codigo[match(.desde_siglas_ipe(toupper(trimws(x))),
+                                   dic$codigo)]
     salida <- dplyr::coalesce(por_codigo, salida)
   }
   if (anyNA(salida)) {
@@ -241,7 +264,7 @@ traducir_codigo <- function(x, dic) {
   dic <- catalogo_indicadores()
   salida <- .codigo_desde_nombre(x)
   if (isTRUE(usar_codigos)) {
-    limpio <- toupper(gsub("\\s+", "", x))
+    limpio <- .desde_siglas_ipe(toupper(gsub("\\s+", "", x)))
     por_codigo <- dic$codigo[match(limpio, dic$codigo)]
     # Dentro de un pilar, "3" equivale al tercer indicador.
     if (!is.null(pilar)) {

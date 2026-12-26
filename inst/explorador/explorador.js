@@ -213,6 +213,10 @@ const ACCIONES = {
     await copiar(`${resumenRegion(Q.e, Q.r).join(" ")}\n\nFuente: INCORE ${Q.e}, Instituto Peruano de Economía.`);
     avisar("Resumen copiado");
   },
+  async cita() {
+    await copiar(D.cita);
+    avisar("Cita copiada");
+  },
   async imagen(boton) {
     const { de, titulo, detalle } = boton.dataset, nombre = `incore-${de}-${sinTildes(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`;
     try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen en este navegador"); }
@@ -300,4 +304,6 @@ document.addEventListener("pointerover", (ev) => { // arrastrar sobre la línea 
 });
 addEventListener("beforeprint", () => { entrada.disconnect(); terminarPelicula(); graficos(); document.getAnimations().forEach((a) => a.finish()); });
 
+// Pantalla elegida con explorar_incore(). Una dirección con estado tiene prioridad.
+if (!location.hash && D.inicio) history.replaceState(null, "", D.inicio);
 pintar();

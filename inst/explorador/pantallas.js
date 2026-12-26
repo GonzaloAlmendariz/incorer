@@ -44,7 +44,7 @@ const PANTALLAS = [
   { id: "relacion", n: "Relación", alias: "dispersión correlación" },
   { id: "simulador", n: "Simulador", alias: "escenario simular puntaje" },
   { id: "datos", n: "Datos", alias: "tabla descargar csv" },
-  { id: "acerca", n: "Acerca del índice", breve: "Acerca de", alias: "metodología cálculo fuentes autor licencia" },
+  { id: "acerca", n: "Acerca del índice", breve: "Acerca de", alias: "metodología cálculo fuentes autor licencia citar cita condiciones usos" },
 ];
 
 // Dirección: solo se escribe lo que difiere del valor inicial
@@ -219,13 +219,22 @@ function acerca() {
       <li><b>Puntaje general.</b> Promedio simple de los ${D.pilares.length} pilares.</li></ol>
       <p>El puesto 1 corresponde al puntaje más alto y los empates comparten puesto. El simulador aplica estas mismas reglas.</p>
       ${otra.map((i) => `<p class="advertencia">"${esc(i.n)}" usa otra escala en las ediciones ${I.otraEscala(i.c).join(" y ")}. Sus puntajes no son comparables con los de las demás.</p>`).join("")}</section>
+    <section class="tarjeta"><h2>Usos del índice</h2><p>El IPE presenta el puntaje como una medida para tres comparaciones:</p>
+      <ul class="usos">
+        <li><a href="${esc(direccion("panorama", { d: "GEN" }))}">Regiones en una misma edición</a><span>Mapa, puestos y diferencia entre regiones</span></li>
+        <li><a href="${esc(direccion("region"))}">Una región en el tiempo</a><span>Evolución y aporte de cada pilar al cambio</span></li>
+        <li><a href="${esc(direccion("comparacion"))}">Varias regiones en el tiempo</a><span>Hasta ${COLORES.length} regiones por pilar y por edición</span></li></ul>
+      <p>Algunos indicadores repiten el dato de un año anterior o cambian de cobertura. Las notas del IPE aparecen en Panorama, al elegir un indicador.</p></section>
     <section class="tarjeta"><h2>Regiones</h2><p>Son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de regiones es simple, sin ponderar por población.</p></section>
     <section class="tarjeta"><h2>Paquete de R</h2><p>IncoreR Web forma parte del paquete incorer, versión ${D.version}. El botón "Código de R" de cada pantalla muestra la instrucción que produce el mismo resultado.</p>
       <pre tabindex="0"><code>remotes::install_github("GonzaloAlmendariz/incorer")
 incorer::explorar_incore()</code></pre>
       <div class="acciones"><a class="boton" href="https://github.com/GonzaloAlmendariz/incorer" target="_blank" rel="noopener">Repositorio en GitHub</a><a class="boton" href="${SITIO}manual-incorer.html" target="_blank" rel="noopener">Manual del paquete</a></div></section>
     <section class="tarjeta"><h2>Autoría y fuentes</h2><p>Desarrollado por ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del Instituto Peruano de Economía.</p>
-      <dl class="ficha"><div class="es-ancha"><dt>Datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía. Se prohíbe su uso con fines comerciales sin autorización del IPE.</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>GADM 4.1, para uso académico y no comercial.</dd></div></dl></section>
+      <dl class="ficha"><div class="es-ancha"><dt>Datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>GADM 4.1, para uso académico y no comercial</dd></div></dl></section>
+    <section class="tarjeta"><h2>Condiciones de uso y cita</h2><p>Los ${externo("https://incoreperu.pe/terminos-y-politica-de-privacidad", "términos del IPE")} admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
+      <blockquote class="cita">${esc(D.cita)}</blockquote>
+      <div class="acciones"><button type="button" class="boton" data-accion="cita">${icono("copiar", 18)}Copiar cita</button></div></section>
   </div>`;
 }
 const SITIO = "https://gonzaloalmendariz.github.io/ladatafora/";
@@ -309,10 +318,14 @@ function panelRegion(r, j, { d, m, formato, valores, puestos }) {
 }
 
 function fichaIndicador(ind) {
-  const { e } = Q, s = I.escala(ind.c, e), f = formatoDe(ind.c, "valor"), a = ind.a[I.edicion(e)];
+  const { e } = Q, s = I.escala(ind.c, e), f = formatoDe(ind.c, "valor"), a = ind.a[I.edicion(e)], previa = edicionPrevia();
+  // Todas las regiones con el mismo valor que en la edición anterior
+  const antes = previa ? I.fila(ind.c, "valor", previa) : [], pares = I.fila(ind.c, "valor", e).map((v, i) => [v, antes[i]]).filter(([v, w]) => conDato(v) && conDato(w));
+  const repite = pares.length > 0 && pares.every(([v, w]) => Math.abs(v - w) < 1e-6);
   return `<section class="tarjeta"><header><h2>Indicador</h2><p class="nota">${ind.c}</p></header><dl class="ficha">
-    <div class="es-ancha"><dt>Unidad</dt><dd>${esc(ind.u)}</dd></div><div><dt>Fuente</dt><dd>${esc(ind.f || "s. d.")}</dd></div><div><dt>Año del dato</dt><dd>${a ?? "s. d."}</dd></div>
-    ${s ? `<div><dt>Puntaje 0</dt><dd>${f(s.cero)} ${s.pendiente < 0 ? "o más" : "o menos"}</dd></div><div><dt>Puntaje 10</dt><dd>${f(s.diez)} ${s.pendiente < 0 ? "o menos" : "o más"}</dd></div>` : ""}</dl></section>`;
+    <div class="es-ancha"><dt>Unidad</dt><dd>${esc(ind.u)}</dd></div><div><dt>Fuente</dt><dd>${esc(ind.f || "s. d.")}</dd></div><div><dt>Año del dato</dt><dd>${a ?? "s. d."}${repite ? `. Todas las regiones repiten el valor de la edición ${previa}` : ""}</dd></div>
+    ${s ? `<div><dt>Puntaje 0</dt><dd>${f(s.cero)} ${s.pendiente < 0 ? "o más" : "o menos"}</dd></div><div><dt>Puntaje 10</dt><dd>${f(s.diez)} ${s.pendiente < 0 ? "o menos" : "o más"}</dd></div>` : ""}
+    ${ind.t ? `<div class="es-todo"><dt>Nota del IPE</dt><dd>${esc(ind.t)}.</dd></div>` : ""}</dl></section>`;
 }
 
 // Región --------------------------------------------------------------------------
@@ -592,7 +605,7 @@ function codigoR() {
     return [`${f}_mapa(${e}, "${d}"${regiones})`, `${f}_barras(${e}, indicador = "${d}"${regiones})`, `${f}_largo(${periodo}, pilar = "${pilar}", indicadores = "${d}", regiones = ${n(r)})`];
   }
   if (p === "matriz") return pilar === "GEN" ? [`general_tabla(${e})`, `general_heatmap(${periodo})`] : [`indc_heatmap(pilar = "${pilar}", edicion = ${e})`, `indc_tabla(${e}, "${pilar}")`];
-  if (p === "acerca") return ["catalogo_indicadores()", `escala_indicadores(${e})`, "verificar_base()"];
+  if (p === "acerca") return ["catalogo_indicadores()", `fuentes_indicadores(ediciones = ${e})`, `escala_indicadores(${e})`, `citar_incore(${EDICION})`];
   if (p === "region") return [`ficha_region(${n(r)}, ${e})`, `informe_region(${n(r)}, ${e})`, `regiones_similares(${n(r)}, ${e})`];
   if (p === "comparacion") {
     const rs = `c(${Q.rs.split(",").filter(Boolean).map(n).join(", ")})`;

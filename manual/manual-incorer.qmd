@@ -123,13 +123,43 @@ verificar_base() |>
 
 En 2025, el puntaje general publicado coincide con la escala habitual, mientras que los puntajes de EDU2 y del pilar Educación usan la otra. Por eso conviene revisar con el IPE esos dos datos antes de comparar Educación entre 2024 y 2025.
 
+### Usos del índice
+
+El IPE presenta el puntaje como una medida para comparar las regiones en una misma edición, una región en el tiempo y varias regiones en el tiempo.
+
+| Comparación | Funciones |
+| --- | --- |
+| Regiones en una misma edición | `general_barras()`, `general_mapa()`, `indc_barras()`, `valor_barras()` |
+| Una región en el tiempo | `ficha_region()`, `informe_region()`, `general_puestos()` |
+| Varias regiones en el tiempo | `general_largo()`, `general_heatmap()`, `general_cambio()` |
+
+: Funciones por tipo de comparación
+
+### Fuentes y notas de los indicadores
+
+`fuentes_indicadores()` reúne lo que el IPE informa sobre cada indicador en la base.
+
+```{r}
+fuentes_indicadores(c("SAL2", "INS7")) |>
+  dplyr::select(codigo, fuente, anio, nota) |>
+  knitr::kable()
+```
+
+Algunos indicadores repiten el dato de un año anterior. La columna `repite_anterior` identifica las ediciones en las que todas las regiones tienen el mismo valor que en la edición previa. En ellas, el cambio es cero porque no hay un dato nuevo.
+
+```{r}
+fuentes_indicadores(ediciones = 2017:2025) |>
+  dplyr::filter(repite_anterior) |>
+  dplyr::select(edicion, codigo, indicador)
+```
+
 ### Año de la edición y año del dato
 
 La columna `edicion` es el año de publicación del índice y `anio` es el año del dato, que suele ser el anterior.
 
 ### Cambio de base
 
-La base inicial es la del INCORE 2025, con las ediciones de 2016 a 2025. `incore_base()` permite usar un archivo descargado del [banco de datos del IPE](https://incoreperu.pe/recursos/banco-datos). El cambio se aplica a todas las funciones hasta cerrar la sesión.
+La base inicial es la del INCORE 2025, con las ediciones de 2016 a 2025. `incore_base()` permite usar un archivo descargado del [banco de datos del IPE](https://incoreperu.pe/recursos/banco-datos), como el de la edición 2026. Los nombres de los indicadores se toman de su edición más reciente. El cambio se aplica a todas las funciones hasta cerrar la sesión.
 
 ``` r
 incore_base("datos/INCORE_2026.xlsx")
@@ -536,7 +566,11 @@ Todo lo demás se mantiene igual, también en las otras regiones. El resultado d
 
 ``` r
 explorar_incore()
+explorar_incore(region = "Cusco")
+explorar_incore(indicador = "SAL2", edicion = 2024)
 ```
+
+Los argumentos eligen lo que se muestra al abrir la página. En RStudio también está en el menú "Addins".
 
 | Pantalla | Contenido |
 | --- | --- |
@@ -548,7 +582,7 @@ explorar_incore()
 | Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
 | Datos | Tabla ordenable y descarga en CSV |
-| Acerca del índice | Cálculo, regiones, fuentes y condiciones de uso |
+| Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
 ![Pantalla de inicio de IncoreR Web](explorador.png)
 
@@ -619,6 +653,13 @@ gt::gtsave(tabla, "ranking.docx")
 
 ## Fuentes y condiciones de uso
 
-El INCORE es elaborado por el Instituto Peruano de Economía, que prohíbe su reproducción, modificación o distribución con fines comerciales sin autorización. En los trabajos que usen estos datos corresponde citar al IPE y la edición.
+El INCORE es elaborado por el Instituto Peruano de Economía. Los [términos de su sitio](https://incoreperu.pe/terminos-y-politica-de-privacidad) admiten el uso con fines informativos y educativos, y prohíben la reproducción, modificación o distribución con fines comerciales sin autorización.
+
+En los trabajos que usen estos datos corresponde citar al IPE y la edición. `citar_incore()` devuelve la referencia:
+
+```{r}
+writeLines(strwrap(citar_incore(2025), 80))
+cat(citar_incore(2025, formato = "bibtex"))
+```
 
 Los límites regionales provienen de [GADM](https://gadm.org/license.html), que permite el uso académico y no comercial. El código del paquete tiene licencia MIT.

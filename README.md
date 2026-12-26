@@ -114,6 +114,7 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |
+| `fuentes_indicadores`, `citar_incore` | Fuentes, notas del IPE y cita de los datos |
 | `catalogo_*` | Códigos de pilares, indicadores y regiones |
 
 Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o grupo
@@ -136,9 +137,12 @@ incore_base("ruta/del/archivo.xlsx")
 
 ## Fuentes y condiciones de uso
 
-El INCORE es elaborado por el IPE, que prohíbe su reproducción, modificación o
+El INCORE es elaborado por el IPE. Sus
+[términos](https://incoreperu.pe/terminos-y-politica-de-privacidad) admiten el uso
+con fines informativos y educativos, y prohíben la reproducción, modificación o
 distribución con fines comerciales sin autorización. El paquete es independiente
-del IPE y no incluye la base.
+del IPE y no incluye la base. `citar_incore()` devuelve la referencia de los datos
+y `fuentes_indicadores()`, las notas del IPE sobre cada indicador.
 
 El mapa proviene de [GADM](https://gadm.org/license.html), que permite el uso
 académico y no comercial. El código tiene licencia MIT.

@@ -166,6 +166,8 @@ h3 { margin: var(--e-5) 0 var(--e-2); font-size: var(--t-apoyo); font-weight: 60
 .ficha dt { color: var(--tinta-3); }
 .ficha dd { font-weight: 500; }
 .ficha .es-ancha { grid-column: span 2; }
+.ficha .es-todo { grid-column: 1 / -1; }
+.ficha .es-todo dd { max-width: 90ch; font-weight: 400; line-height: 1.5; }
 
 /* Mapa y gráficos */
 svg text { font: 500 12px var(--letra); }
@@ -324,6 +326,12 @@ svg text { font: 500 12px var(--letra); }
 .lectura .ficha .es-ancha { grid-column: auto; }
 .pasos { display: grid; gap: var(--e-2); padding-left: var(--e-5); list-style: decimal; }
 .pasos b { font-weight: 600; }
+.usos { display: grid; }
+.usos li { display: grid; gap: 2px; padding: var(--e-3) 0; border-top: 1px solid var(--linea); }
+.usos li:last-child { border-bottom: 1px solid var(--linea); }
+.usos a { display: flex; align-items: center; justify-self: start; min-height: var(--alto-compacto); font-weight: 600; text-underline-offset: 3px; }
+.usos span { color: var(--tinta-3); font-size: var(--t-apoyo); }
+.cita { max-width: 68ch; margin: 0; padding: var(--e-4); border-radius: var(--r-2); background: var(--superficie-2); font-size: var(--t-apoyo); line-height: 1.6; overflow-wrap: anywhere; }
 .lista-pilares-texto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-2) var(--e-6); }
 .lista-pilares-texto li { display: flex; align-items: center; gap: var(--e-3); min-height: var(--alto-compacto); }
 .lista-pilares-texto a { display: flex; align-items: center; min-height: var(--alto-compacto); min-width: 44px; text-underline-offset: 3px; }
