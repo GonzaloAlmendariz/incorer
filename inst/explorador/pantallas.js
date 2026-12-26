@@ -137,6 +137,8 @@ function evolucionPuestos(codigo, r) {
   };
 }
 
+// Indicadores con dato en la última edición. Los retirados siguen en las anteriores.
+const VIGENTES = D.indicadores.filter((i) => I.fila(i.c, "puntaje", EDICION).some(conDato));
 const PIE = `<p class="pie"><b>${esc(D.fuente)}</b> "Lima*" reúne la provincia de Lima y el Callao. "s. d." significa sin dato.</p>`;
 
 // Inicio ------------------------------------------------------------------------
@@ -152,7 +154,7 @@ function inicio() {
 
   return `<section class="portada-inicio">
       <div class="portada-texto"><h2>Índice de Competitividad Regional del Perú</h2>
-        <p>Puntaje de 0 a 10 de ${TOTAL} regiones en ${D.pilares.length} pilares y ${D.indicadores.length} indicadores. Ediciones ${D.ediciones[0]} a ${EDICION}.</p>
+        <p>Puntaje de 0 a 10 de ${TOTAL} regiones en ${D.pilares.length} pilares y ${VIGENTES.length} indicadores. Ediciones ${D.ediciones[0]} a ${EDICION}.</p>
         <button type="button" class="buscador-grande" data-accion="buscar">${icono("buscar")}<span>Buscar una región o un indicador</span><kbd>${ATAJO}</kbd></button></div>
       <div class="elegida"><div class="elegida-cabeza"><div class="elegida-nombre"><b>${esc(D.regiones[j].n)}</b><span class="nota">Edición <span class="anio">${e}</span></span></div>
           <dl class="par">${cifra("Puntaje", `<span class="vivo-puntaje">${numero(puntajes[j], 2)}</span>`, "", "es-principal")}${cifra("Puesto", `<span class="vivo-puesto">${puestos[j]}</span><small> de ${TOTAL}</small>`, "", "es-principal")}</dl></div>
@@ -167,7 +169,7 @@ function inicio() {
       ${acceso("panorama", "Mapa, puestos y evolución de cada dato", `<span class="mini-lista">${orden.slice(0, 5).map((i) => `<i style="width:${(puntajes[i] / puntajes[orden[0]]) * 100}%;background:${tono(puntajes[i], limites)}"></i>`).join("")}</span>`)}
       ${acceso("region", "Pilares, indicadores y puestos de una región", huella(I.pilares.map((p) => I.fila(p, "puntaje", e)[j]), { alto: 64, barra: 14, hueco: 6 }))}
       ${acceso("comparacion", "Hasta cinco regiones, por pilar y edición", figura("mini-lineas", (c) => miniLineas(c, primeras.map((x) => ({ v: I.serie("GEN", "puntaje", x.r), color: x.color }))), ""))}
-      ${acceso("matriz", `Las ${TOTAL} regiones y los ${D.indicadores.length} indicadores`, `<span class="mini-tabla es-densa">${orden.slice(0, 7).flatMap((i) => D.indicadores.slice(0, 20).map((c) => `<i style="background:${tono(I.fila(c.c, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
+      ${acceso("matriz", `Las ${TOTAL} regiones y los ${VIGENTES.length} indicadores`, `<span class="mini-tabla es-densa">${orden.slice(0, 7).flatMap((i) => D.indicadores.slice(0, 20).map((c) => `<i style="background:${tono(I.fila(c.c, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
       ${acceso("relacion", "Asociación entre dos indicadores", figura("mini-puntos", (c) => miniPuntos(c, I.fila(Q.x, medidaRelacion(Q.x), e), I.fila(Q.y, medidaRelacion(Q.y), e), cor), ""))}
       ${acceso("brechas", "Distancia entre las regiones más altas y las más bajas", figura("mini-brecha", (c) => miniBrecha(c, brechasDe(D.ediciones[0], EDICION).de.GEN.niveles), ""))}
       ${acceso("simulador", "Puntaje si cambia el valor de un indicador", figura("mini-eje", (c) => dibujarEje(c, { puntajes, j, luego: puntajes[j] + 0.6, marcas: false }), ""))}
@@ -218,9 +220,9 @@ function acerca() {
   const externo = (url, texto) => `<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
   return `<div class="lectura">
     <section class="tarjeta es-franja"><div><h2>Índice de Competitividad Regional</h2>
-      <p>El ${externo("https://incoreperu.pe", "Instituto Peruano de Economía")} (IPE) elabora el INCORE cada año. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${D.indicadores.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
+      <p>El ${externo("https://incoreperu.pe", "Instituto Peruano de Economía")} (IPE) elabora el INCORE cada año. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${VIGENTES.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
       <p>Las regiones son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de regiones es simple, sin ponderar por población.</p></div>
-      <div><h3>Pilares</h3><ul class="lista-pilares-texto">${D.pilares.map((p) => `<li>${icono(p.c)}<a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}</a><span>${I.indicadoresDe(p.c).length} indicadores</span></li>`).join("")}</ul></div></section>
+      <div><h3>Pilares</h3><ul class="lista-pilares-texto">${D.pilares.map((p) => `<li>${icono(p.c)}<a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}</a><span>${VIGENTES.filter((i) => i.p === p.c).length} indicadores</span></li>`).join("")}</ul></div></section>
     <section class="tarjeta es-media"><h2>Fuente, cita y condiciones de uso</h2><p><b>${esc(D.fuente)}</b></p><p>Los ${externo("https://incoreperu.pe/terminos-y-politica-de-privacidad", "términos del IPE")} admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
       <blockquote class="cita">${esc(D.cita)}</blockquote>
       <div class="acciones"><button type="button" class="boton" data-accion="cita">${icono("copiar", 18)}Copiar cita</button></div></section>
@@ -304,7 +306,8 @@ function panorama() {
 
 const sinDatos = (d, e) => {
   const con = D.ediciones.filter((x) => I.fila(d, "puntaje", x).some(conDato));
-  return `<div class="vacio"><p>"${I.nombre(d)}" no tiene datos en la edición ${e}.</p>${con.length ? `<button type="button" class="boton" data-h="${esc(aqui({ e: con[0] }))}">Ver la edición ${con[0]}</button>` : ""}</div>`;
+  const cerca = [...con].sort((a, b) => Math.abs(a - e) - Math.abs(b - e))[0];
+  return `<div class="vacio"><p>"${I.nombre(d)}" no tiene datos en la edición ${e}.</p>${con.length ? `<button type="button" class="boton" data-h="${esc(aqui({ e: cerca }))}">Ver la edición ${cerca}</button>` : ""}</div>`;
 };
 const escalaColor = (limites, formato) => `<div class="escala"><span>${formato(limites[0]).replace(/\.0+(?= |$)/, "")}</span><i style="background:linear-gradient(90deg,${TONOS.join(",")})"></i><span>${formato(limites[1]).replace(/\.0+(?= |$)/, "")}</span></div>`;
 

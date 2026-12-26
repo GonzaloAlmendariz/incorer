@@ -21,6 +21,11 @@ la base abierta del INCORE 2025, que contiene las ediciones de 2016 a 2025.
 un archivo de Excel guardado en el equipo o por una tabla ya cargada en R.
 }
 \details{
+La base se lee en el momento. Si trae indicadores que no estaban en el INCORE
+2025, que cambiaron de nombre o que ya no tienen dato, un mensaje los enumera.
+Cada indicador se reconoce por su nombre, aunque el IPE cambie su número. Uno
+nuevo recibe el código siguiente de su pilar, por ejemplo \code{LAB8}.
+
 El cambio dura hasta que se cierra la sesión. Para volver a la base inicial
 se usa \code{incore_base("inicial")}.
 }

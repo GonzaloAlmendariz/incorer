@@ -9,6 +9,18 @@ Brecha entre regiones:
 * IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
   grupo y el cambio por pilar o indicador.
 
+Ediciones nuevas del INCORE:
+
+* Los indicadores se reconocen por su nombre. Antes valía el número, y si el IPE
+  retiraba uno y renumeraba el resto, el paquete comparaba indicadores distintos.
+* Un indicador nuevo recibe el código siguiente de su pilar, por ejemplo `LAB8`, y
+  aparece en las tablas, los gráficos, el informe e IncoreR Web.
+* `incore_base()` lee la base en el momento e informa qué indicadores son nuevos,
+  cambiaron de nombre o ya no tienen dato. Un archivo que no es del INCORE no
+  reemplaza la base en uso.
+* La lectura admite otros encabezados, títulos sobre la tabla, los datos en otra
+  hoja y números con coma decimal.
+
 Informe en Word:
 
 * Las tablas ya no se dividen entre páginas ni se separan de su título.

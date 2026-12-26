@@ -14,6 +14,11 @@
 #' `incore_base()` permite cambiarla por otra edición publicada por el IPE, por
 #' un archivo de Excel guardado en el equipo o por una tabla ya cargada en R.
 #'
+#' La base se lee en el momento. Si trae indicadores que no estaban en el INCORE
+#' 2025, que cambiaron de nombre o que ya no tienen dato, un mensaje los enumera.
+#' Cada indicador se reconoce por su nombre, aunque el IPE cambie su número. Uno
+#' nuevo recibe el código siguiente de su pilar, por ejemplo `LAB8`.
+#'
 #' El cambio dura hasta que se cierra la sesión. Para volver a la base inicial
 #' se usa `incore_base("inicial")`.
 #'
@@ -39,7 +44,6 @@ incore_base <- function(base = NULL) {
   if (identical(base, "inicial")) {
     nueva <- NULL
   } else if (is.data.frame(base)) {
-    .normalizar_base(base)
     nueva <- base
   } else {
     .validar_ruta(base)
@@ -48,8 +52,17 @@ incore_base <- function(base = NULL) {
     }
     nueva <- base
   }
+  anterior <- .incorer$base
   .incorer$base <- nueva
   .olvidar_base()
+  # La base se lee de inmediato porque los catálogos dependen de ella. Si no es
+  # del INCORE, se conserva la anterior.
+  if (!is.null(nueva)) {
+    tryCatch(.leer_base(), error = function(e) {
+      .incorer$base <- anterior
+      stop(conditionMessage(e), call. = FALSE)
+    })
+  }
   invisible(incore_base())
 }
 
@@ -75,27 +88,53 @@ incore_actualizar <- function() {
 .olvidar_base <- function() {
   .incorer$clave <- NULL
   .incorer$tabla <- NULL
-  .incorer$nombres <- NULL
+  .incorer$indicadores <- NULL
 }
 
 .guardar_base <- function(clave, tabla) {
   .incorer$clave <- clave
   .incorer$tabla <- tabla
-  .incorer$nombres <- .nombres_recientes(tabla)
+  .incorer$indicadores <- .indicadores_base(tabla)
+  .avisar_cambios(.incorer$indicadores)
 }
 
-# Nombre de cada indicador en la edición más reciente de la base. Un indicador
-# puede cambiar de nombre, como los de agua clorada y comisarías en 2026.
-.nombres_recientes <- function(tabla) {
+# Nombre de cada indicador en la edición más reciente que lo incluye. `vigente`
+# indica si está en la última edición de la base.
+.indicadores_base <- function(tabla) {
   df <- tabla[!is.na(tabla$ind_cod) & tabla$ind_cod != "GEN", ]
-  df <- df[order(-df$edicion), c("ind_cod", "indicador")]
+  df <- df[order(-df$edicion), c("ind_cod", "indicador", "edicion")]
   df <- df[!duplicated(df$ind_cod), ]
-  numero <- .catalogo_2025()
-  numero <- stringr::str_extract(numero$nombre[match(df$ind_cod, numero$codigo)],
-                                 "^\\d+\\.\\d+")
+  inicial <- .catalogo_2025()
+  antes <- inicial$nombre[match(df$ind_cod, inicial$codigo)]
   con_numero <- grepl("^\\d+\\.\\d+", df$indicador)
-  stats::setNames(ifelse(con_numero, df$indicador, paste(numero, df$indicador)),
-                  df$ind_cod)
+  numero <- stringr::str_extract(antes, "^\\d+\\.\\d+")
+  tibble::tibble(
+    codigo = df$ind_cod,
+    nombre = ifelse(con_numero | is.na(numero), df$indicador,
+                    paste(numero, df$indicador)),
+    vigente = df$edicion == max(tabla$edicion, na.rm = TRUE),
+    antes = antes
+  )
+}
+
+# Informa los indicadores que no coinciden con los de la edición 2025.
+.avisar_cambios <- function(x) {
+  lista <- function(texto, filas) {
+    if (any(filas)) {
+      paste0(texto, ": ", paste0(.etiqueta_indicador(x$nombre[filas]), " (",
+                                 x$codigo[filas], ")", collapse = "; "), ".")
+    }
+  }
+  nuevo <- is.na(x$antes)
+  otro_nombre <- !nuevo & .simplificar(.etiqueta_indicador(x$nombre)) !=
+    .simplificar(.etiqueta_indicador(x$antes))
+  avisos <- c(
+    lista("Indicadores que no estaban en el INCORE 2025", nuevo),
+    lista("Indicadores con otro nombre", otro_nombre),
+    lista("Indicadores sin dato en la última edición", !x$vigente)
+  )
+  if (length(avisos)) message(paste(avisos, collapse = "\n"))
+  invisible(avisos)
 }
 
 .carpeta_cache <- function() {
@@ -165,34 +204,94 @@ incore_actualizar <- function() {
   if (identical(clave, .incorer$clave)) return(.incorer$tabla)
 
   if (verbose) message("Leyendo la base del INCORE.")
-  tabla <- .normalizar_base(
-    readxl::read_excel(archivo, sheet = hoja, guess_max = 5000)
-  )
+  tabla <- .normalizar_base(.leer_excel(archivo, hoja))
   .guardar_base(clave, tabla)
   tabla
 }
 
+# "Año" pierde la virgulilla al simplificarse y queda como "ano".
+.alias_columnas <- list(
+  edicion   = c("edicion", "ano_edicion", "ano_de_edicion", "ano_de_la_edicion"),
+  pilar     = c("pilar", "nom_pilar", "nombre_del_pilar"),
+  indicador = c("indicador", "nom_indicador", "nombre_del_indicador"),
+  unidad    = c("unidad", "unidad_de_medida", "unidades"),
+  fuente    = c("fuente", "fuentes"),
+  nota      = c("nota", "notas"),
+  region    = c("region", "departamento", "regiones"),
+  etiqueta  = c("etiqueta", "codigo", "abreviatura"),
+  valor     = "valor",
+  posicion  = c("posicion", "puesto", "ranking"),
+  anio      = c("anio", "ano", "ano_del_dato", "ano_dato", "periodo")
+)
+.columnas_opcionales <- c("fuente", "nota", "etiqueta", "posicion", "anio")
+
+.ubicar_columnas <- function(nombres) {
+  nombres <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", .simplificar(nombres)))
+  # El orden de los alias da la prioridad.
+  vapply(.alias_columnas, function(a) {
+    unname(stats::na.omit(match(a, nombres))[1])
+  }, integer(1))
+}
+
+.faltan_columnas <- function(nombres) {
+  posicion <- .ubicar_columnas(nombres)
+  setdiff(names(posicion)[is.na(posicion)], .columnas_opcionales)
+}
+
+# La tabla puede estar en otra hoja o debajo de un título. Si la hoja pedida no
+# tiene las columnas en la primera fila, se buscan en las primeras 15 filas y,
+# cuando no se eligió una hoja, también en las demás.
+.leer_excel <- function(archivo, hoja = 1) {
+  leer <- function(h, saltar = 0) {
+    readxl::read_excel(archivo, sheet = h, skip = saltar, guess_max = 5000,
+                       .name_repair = "minimal")
+  }
+  primera <- leer(hoja)
+  if (!length(.faltan_columnas(names(primera)))) return(primera)
+  hojas <- if (identical(as.numeric(hoja), 1)) readxl::excel_sheets(archivo) else hoja
+  for (h in hojas) {
+    inicio <- suppressMessages(readxl::read_excel(
+      archivo, sheet = h, range = readxl::cell_rows(c(1, 15)),
+      col_names = FALSE, col_types = "text"
+    ))
+    for (i in seq_len(nrow(inicio))) {
+      if (!length(.faltan_columnas(unlist(inicio[i, ])))) return(leer(h, i - 1))
+    }
+  }
+  primera
+}
+
+# Números escritos como texto, también con coma decimal.
+.a_numero <- function(x) {
+  if (is.character(x)) x <- sub("^(-?\\d+),(\\d+)$", "\\1.\\2", trimws(x))
+  suppressWarnings(as.numeric(x))
+}
+
+# Escribe las regiones como en el catálogo y avisa si alguna no se reconoce.
+.regiones_base <- function(x) {
+  dic <- catalogo_region()
+  # El asterisco es una llamada a nota y puede faltar.
+  otros <- c("lima" = "Lima*", "lima metropolitana" = "Lima*",
+             "lima metropolitana y callao" = "Lima*",
+             "lima y callao" = "Lima*", "lima region" = "Lima Provincias",
+             "nacional" = "Perú")
+  unicas <- unique(x)
+  simple <- .simplificar(unicas)
+  salida <- dplyr::coalesce(dic$nombre[match(simple, .simplificar(dic$nombre))],
+                            unname(otros[simple]))
+  ajenas <- unicas[is.na(salida) & !is.na(unicas)]
+  if (length(ajenas)) {
+    warning("La base tiene regiones que el paquete no reconoce: ",
+            paste(ajenas, collapse = ", "), ". No se incluyen en los ",
+            "gráficos.", call. = FALSE)
+  }
+  dplyr::coalesce(salida, unicas)[match(x, unicas)]
+}
+
 # Uniforma nombres de columnas, tipos y códigos.
 .normalizar_base <- function(df) {
-  alias <- list(
-    edicion   = c("edicion", "ano_edicion"),
-    pilar     = c("pilar", "nom_pilar"),
-    indicador = c("indicador", "nom_indicador"),
-    unidad    = "unidad",
-    fuente    = "fuente",
-    nota      = "nota",
-    region    = "region",
-    etiqueta  = "etiqueta",
-    valor     = "valor",
-    posicion  = "posicion",
-    anio      = c("anio", "ano")
-  )
-  # "Año" pierde la virgulilla al simplificarse y queda como "ano".
-  nombres <- gsub("[^a-z0-9]+", "_", .simplificar(names(df)))
-  posicion <- vapply(alias, function(a) match(TRUE, nombres %in% a), integer(1))
-
-  faltan <- setdiff(names(alias)[is.na(posicion)],
-                    c("fuente", "nota", "etiqueta", "posicion", "anio"))
+  posicion <- .ubicar_columnas(names(df))
+  faltan <- .faltan_columnas(names(df))
   if (length(faltan)) {
     stop("La base no tiene las columnas esperadas del INCORE. Faltan: ",
          paste(faltan, collapse = ", "), ".", call. = FALSE)
@@ -209,14 +308,15 @@ incore_actualizar <- function() {
   salida[entero] <- lapply(salida[entero], function(x) {
     suppressWarnings(as.integer(x))
   })
-  salida$valor <- suppressWarnings(as.numeric(salida$valor))
+  salida$valor <- .a_numero(salida$valor)
+  salida$region <- .regiones_base(salida$region)
 
   es_puntaje <- .simplificar(salida$unidad) %in%
     c("puntaje del 0 al 10", "puntaje 0 al 10", "puntaje (0 al 10)")
   salida$unidad[es_puntaje] <- .puntaje
 
   salida$pilar_cod <- .buscar_pilar(salida$pilar)
-  salida$ind_cod <- .codigo_desde_nombre(salida$indicador)
+  salida$ind_cod <- .codigos_base(salida)
   salida
 }
 

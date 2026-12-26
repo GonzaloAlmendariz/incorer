@@ -308,7 +308,7 @@ svg text { font: 500 12px var(--letra); }
 .acceso:hover .acceso-nombre { color: var(--marca); }
 .acceso-muestra { display: flex; align-items: flex-end; height: 64px; margin-bottom: var(--e-3); pointer-events: none; }
 .acceso-muestra > * { width: 100%; }
-.acceso-muestra .huella { width: auto; }
+.acceso-muestra .huella { width: auto; max-width: 100%; }
 .acceso-muestra .grafico { height: 64px; }
 .acceso-nombre { font-weight: 600; }
 .mini-lista { display: grid; gap: 5px; align-content: end; }
