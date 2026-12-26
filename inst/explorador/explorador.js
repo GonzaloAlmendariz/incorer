@@ -260,6 +260,7 @@ document.addEventListener("change", (ev) => {
   if ("agregar" in t.dataset && t.value) ir(aqui({ rs: agregar(Q.rs, t.value) }), { reemplazar: true });
 });
 document.addEventListener("input", (ev) => {
+  if ("linea" in ev.target.dataset) return ir(aqui({ e: D.ediciones[ev.target.value] }), { reemplazar: true });
   const c = ev.target.dataset.s;
   if (!c || ev.target.value === "" || !Number.isFinite(ev.target.valueAsNumber)) return;
   const k = control(c), v = ev.target.valueAsNumber, cambios = leerCambios(Q.s);

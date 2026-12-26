@@ -37,12 +37,13 @@ function dibujarCuadro(t) {
   });
   app.querySelectorAll(".anio").forEach((n) => { n.textContent = D.ediciones[Math.round(t)]; });
   uno(".linea-tiempo", (n) => n.style.setProperty("--avance", (t / ultima).toFixed(4)));
+  uno("[data-linea]", (n) => { if (n !== document.activeElement) n.value = Math.round(t); });
   app.querySelectorAll("[data-edicion]").forEach((n, i) => n.classList.toggle("es-actual", i === Math.round(t)));
   uno(".vivo-puntaje", (n) => { n.textContent = numero(puntajes[j], 2); });
   uno(".vivo-puesto", (n) => { n.textContent = puestos[j]; });
   app.querySelectorAll(".huella-nombres li").forEach((n, i) => {
     const v = valoresEn(I.pilares[i], t)[j];
-    n.querySelector("i").style.height = `${v * 10}%`;
+    n.querySelector("i").style.width = `${v * 10}%`;
     n.querySelector("b").textContent = numero(v, 1);
   });
   const corte = t >= ultima ? "" : `inset(-12px ${((1 - t / ultima) * 100).toFixed(2)}% -12px -12px)`;
@@ -94,7 +95,7 @@ const entrada = new IntersectionObserver((lista) => {
     if (!isIntersecting) continue;
     entrada.unobserve(n);
     n.querySelectorAll(".linea").forEach((g) => g.animate([{ clipPath: "inset(-12px 100% -12px -12px)" }, { clipPath: "inset(-12px -12px -12px -12px)" }], { duration: 1100, easing: "cubic-bezier(.45, 0, .2, 1)" }));
-    n.querySelectorAll(".punto, .punto-perfil, .fila-matriz").forEach((g, i) => g.animate([{ opacity: 0 }, { opacity: getComputedStyle(g).opacity }], { duration: 300, delay: Math.min(i * 22, 700), fill: "backwards" }));
+    n.querySelectorAll(".punto, .punto-perfil, .fila-matriz, .cambio-region").forEach((g, i) => g.animate([{ opacity: 0 }, { opacity: getComputedStyle(g).opacity }], { duration: 300, delay: Math.min(i * 22, 700), fill: "backwards" }));
     if (n.matches(".barra-dato")) n.querySelector("i").animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 700, easing: curva });
   }
 }, { threshold: 0.15 });
