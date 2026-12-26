@@ -29,6 +29,11 @@ Ediciones nuevas del INCORE:
 * La lectura admite otros encabezados, títulos sobre la tabla, los datos en otra
   hoja y números con coma decimal.
 
+Manual:
+
+* Pesa la mitad (8 MB en lugar de 17). En el teléfono el código se lee completo y los
+  gráficos se amplían al tocarlos. Todas las imágenes tienen texto alternativo.
+
 Informe en Word:
 
 * Las tablas ya no se dividen entre páginas ni se separan de su título.

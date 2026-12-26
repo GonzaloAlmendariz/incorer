@@ -28,8 +28,7 @@ execute:
   message: false
 knitr:
   opts_chunk:
-    dev: ragg_png
-    dpi: 160
+    fig.ext: webp
     fig.width: 8.4
     fig.height: 5.8
     out.width: "100%"
@@ -37,6 +36,16 @@ knitr:
 
 ```{r}
 #| include: false
+# Los gráficos van en WebP sin pérdida, que pesa cerca de la mitad que PNG.
+dibujar_webp <- function(filename, width, height, ...) {
+  ragg::agg_webp(filename, width, height, units = "in", res = 160)
+}
+knitr::opts_chunk$set(dev = "dibujar_webp")
+# La leyenda es también el texto alternativo de cada gráfico.
+knitr::opts_hooks$set(fig.cap = function(options) {
+  if (is.null(options$fig.alt)) options$fig.alt <- options$fig.cap
+  options
+})
 # Base guardada en el equipo, si se quiere generar el manual sin conexión.
 if (nzchar(Sys.getenv("INCORE_BASE"))) {
   incorer::incore_base(Sys.getenv("INCORE_BASE"))
@@ -53,6 +62,18 @@ En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore
 :::
 
 Este manual muestra un uso básico de cada función y las opciones que más se emplean. La lista completa de argumentos está en la ayuda de R, por ejemplo con `?general_barras`.
+
+::: {.aviso-ampliar}
+Al tocar un gráfico, se amplía.
+:::
+
+```{=html}
+<script>
+document.addEventListener("click", (e) => {
+  if (e.target.matches("figure img") && matchMedia("(max-width: 767px)").matches) e.target.classList.toggle("es-ampliada");
+});
+</script>
+```
 
 # Primeros pasos
 
@@ -115,15 +136,15 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Datos | Tabla ordenable y descarga en CSV |
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
-![Pantalla de inicio de IncoreR Web](explorador.png)
+![Pantalla de inicio de IncoreR Web](explorador.png){fig-alt="Pantalla de inicio de IncoreR Web"}
 
-![Pantalla Comparación de IncoreR Web](explorador-comparacion.png)
+![Pantalla Comparación de IncoreR Web](explorador-comparacion.png){fig-alt="Pantalla Comparación de IncoreR Web"}
 
-![Pantalla Brechas de IncoreR Web](explorador-brechas.png)
+![Pantalla Brechas de IncoreR Web](explorador-brechas.png){fig-alt="Pantalla Brechas de IncoreR Web"}
 
-![Pantalla Simulador de IncoreR Web](explorador-simulador.png)
+![Pantalla Simulador de IncoreR Web](explorador-simulador.png){fig-alt="Pantalla Simulador de IncoreR Web"}
 
-![Pantalla Ponderación de IncoreR Web](explorador-ponderacion.png)
+![Pantalla Ponderación de IncoreR Web](explorador-ponderacion.png){fig-alt="Pantalla Ponderación de IncoreR Web"}
 
 Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
 
