@@ -675,6 +675,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Anchos menores */
 @media (max-width: 1200px) { .es-ayuda span, .es-codigo.boton span { display: none; } .es-ayuda, .boton.es-codigo { width: var(--alto-control); padding: 0; } }
 @media (max-width: 1640px) { .pestanas .icono { display: none; } }
+@media (min-width: 1361px) and (max-width: 1640px) { .accesos { gap: var(--e-3); } .acceso { padding: var(--e-3); } }
 @media (max-width: 1360px) {
   .accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .portada-inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -778,7 +779,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .barra .segmentado button { flex: 1; justify-content: center; }
   .rejilla-panorama, .rejilla-tres, .rejilla-dos, .rejilla-relacion, .rejilla-simulador, .rejilla-ponderacion, .rejilla-brechas, .lista-pilares { grid-template-columns: minmax(0, 1fr); }
   .rejilla-tres > :last-child { grid-column: auto; }
-  .cifras-brecha { gap: var(--e-3) var(--e-5); }
+  .cifras-brecha { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3) var(--e-4); }
   .siguiente { grid-column: auto; }
   .rejilla-simulador > :first-child { grid-row: auto; }
   .g-matriz, .g-matriz-pilar { height: 860px; }

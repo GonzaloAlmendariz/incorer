@@ -8,6 +8,8 @@ Brecha entre regiones:
   dato en todas las ediciones elegidas y una misma escala.
 * IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
   grupo y el cambio por pilar o indicador.
+  También indica cuánto le falta a la región elegida para alcanzar el promedio de las
+  de mayor puntaje. "Región" tiene un acceso directo.
 
 Diferencia entre dos regiones:
 
