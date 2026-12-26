@@ -110,6 +110,8 @@ document.fonts?.ready.then(() => graficos());
 
 // Globo y resalte compartido entre mapa, lista y gráficos --------------------------------
 
+let conDedo = false; // el último toque fue con el dedo
+addEventListener("pointerdown", (ev) => { conDedo = ev.pointerType === "touch"; }, true);
 let sobre = null, puntero = [0, 0]; // región y posición del cursor
 function resaltar(r) {
   if (r === sobre) return;
@@ -123,7 +125,7 @@ function mostrarGlobo(lineas, x, y) {
   globo.hidden = false;
   const { offsetWidth: w, offsetHeight: h } = globo;
   globo.style.left = `${Math.max(8, x + 16 + w > innerWidth - 8 ? x - 16 - w : x + 16)}px`;
-  globo.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, y + 14))}px`;
+  globo.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, conDedo ? y - h - 20 : y + 14))}px`;
 }
 function ocultarGlobo() { globo.hidden = true; resaltar(null); document.querySelectorAll(".cursor, .cursor-punto").forEach((c) => c.classList.remove("es-visible")); }
 
@@ -182,6 +184,12 @@ async function copiar(texto) {
   }
 }
 
+function descargar(archivo, nombre) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(archivo), download: nombre });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
 const ACCIONES = {
   buscar: abrirBuscador,
   mas() {
@@ -197,12 +205,18 @@ const ACCIONES = {
   },
   csv() {
     const pilar = I.pilarDe(Q.d), nombre = `incore-${Q.e}-${pilar === "GEN" ? "pilares" : `${pilar.toLowerCase()}-${Q.m}`}.csv`;
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv()], { type: "text/csv" })), download: nombre });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    descargar(new Blob([csv()], { type: "text/csv" }), nombre);
     avisar(`Archivo descargado: ${nombre}`);
   },
   imprimir: () => print(),
+  async resumen() {
+    await copiar(`${resumenRegion(Q.e, Q.r).join(" ")}\n\nFuente: INCORE ${Q.e}, Instituto Peruano de Economía.`);
+    avisar("Resumen copiado");
+  },
+  async imagen(boton) {
+    const { de, titulo, detalle } = boton.dataset, nombre = `incore-${de}-${sinTildes(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`;
+    try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen en este navegador"); }
+  },
 };
 
 function abrirBuscador() {
@@ -239,10 +253,16 @@ function abrirBuscador() {
 
 document.addEventListener("click", (ev) => {
   const t = ev.target;
+  if (conDedo) {
+    ocultarGlobo();
+    const lineas = t.closest(".g-evolucion, .g-puestos"), punto = t.closest("[data-tip]");
+    if (lineas) return globoDeLineas(lineas, ev);
+    if (punto) { const [a, b, c] = punto.dataset.tip.split("|"); return mostrarGlobo([a, `${b}|${c}`], ev.clientX, ev.clientY); }
+  }
   const destino = t.closest("[data-h]");
   if (destino && !destino.disabled) return ir(destino.dataset.h, { reemplazar: "reemplazar" in destino.dataset });
   const accion = t.closest("[data-accion]");
-  if (accion) return ACCIONES[accion.dataset.accion]();
+  if (accion) return ACCIONES[accion.dataset.accion](accion);
   const recorrido = t.closest("[data-recorrido]");
   if (recorrido) return iniciarRecorrido(RECORRIDOS[recorrido.dataset.recorrido]);
   const quitar = t.closest("[data-quitar]");
@@ -252,7 +272,10 @@ document.addEventListener("click", (ev) => {
   const columna = t.closest("[data-orden]");
   if (columna) return ir(aqui({ o: columna.dataset.orden }), { reemplazar: true });
   const r = t.closest("svg [data-r]");
-  if (r && !t.closest(".acceso")) ir(aqui({ r: r.dataset.r }), { reemplazar: true });
+  if (r && !t.closest(".acceso")) {
+    ir(aqui({ r: r.dataset.r }), { reemplazar: true });
+    if (conDedo && globoDeRegion) { resaltar(r.dataset.r); mostrarGlobo(globoDeRegion(r.dataset.r), ev.clientX, ev.clientY); }
+  }
 });
 document.addEventListener("change", (ev) => {
   const t = ev.target;
