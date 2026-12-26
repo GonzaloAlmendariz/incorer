@@ -186,8 +186,9 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
     ggplot2::geom_line(ggplot2::aes(y = .data$inferior,
                                     colour = "inferior"), linewidth = 1) +
     numero("superior", -0.7) + numero("inferior", 1.6) +
-    .g_texto(data = textos, ggplot2::aes(-Inf, Inf, label = .data$texto),
-             hjust = 0, vjust = -0.5, size = 3.1, colour = .color[["tinta2"]]) +
+    .g_texto_panel(data = textos,
+                   ggplot2::aes(-Inf, Inf, label = .data$texto), hjust = 0,
+                   vjust = -0.5, size = 3.1, colour = .color[["tinta2"]]) +
     ggplot2::facet_wrap(~panel, ncol = 3,
                         labeller = ggplot2::as_labeller(nombres)) +
     ggplot2::scale_colour_manual(
@@ -196,7 +197,7 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
       labels = if (n == 1) {
         c("Región con mayor puntaje", "Región con menor puntaje")
       } else {
-        paste("Promedio de las", n, "regiones con", c("mayor", "menor"), "puntaje")
+        paste("Las", n, "con", c("mayor", "menor"), "puntaje")
       }, name = NULL
     ) +
     ggplot2::scale_x_continuous(breaks = marcas,
@@ -206,7 +207,8 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
     ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = titulo,
-      subtitle = .cortar(paste0("Puntaje de 0 a 10, ",
+      subtitle = .cortar(paste0(if (n == 1) "Puntaje de 0 a 10, " else
+                                  "Puntaje promedio, de 0 a 10, ",
                                 if (length(ediciones) == 2) {
                                   paste("ediciones", ediciones[1], "y", ediciones[2])
                                 } else {

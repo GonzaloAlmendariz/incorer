@@ -196,6 +196,7 @@ bivalor_largo <- function(ediciones,
       labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(0.2, 0.2))
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = .cortar(paste(.nombre_indicador(par$x), "y",
                             .minuscula(.nombre_indicador(par$y))), 60),

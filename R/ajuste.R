@@ -32,7 +32,9 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   }
   tema <- marcar(tema, c("plot.title", "plot.subtitle", "plot.caption"),
                  "incore_parrafo")
-  plot$theme <- marcar(tema, c("axis.text.x", "axis.text.y", "axis.text.x.top"),
+  plot$theme <- marcar(tema, c("axis.text.x", "axis.text.y", "axis.text.x.top",
+                               "axis.title.x", "axis.title.y", "strip.text",
+                               "strip.text.x"),
                        "incore_rotulos")
   ggplot2::ggplot_build(plot)
 }
@@ -69,6 +71,37 @@ element_grob.incore_rotulos <- function(element, ...) {
 
 .ancho_texto <- function(texto, gp) {
   .puntos(grid::grobWidth(grid::textGrob(texto, gp = gp)))
+}
+
+# Reduce la letra hasta que quepa en `libre` puntos. El alto de los renglones no
+# cambia, porque algunos reservan espacio para otro texto.
+.reducir <- function(texto, libre) {
+  largo <- .ancho_texto(texto$label, texto$gp)
+  if (!is.finite(libre) || libre <= 0 || largo <= libre) return(texto)
+  escala <- max(libre / largo, 0.65)
+  alto <- if (is.null(texto$gp$lineheight)) 1.2 else texto$gp$lineheight
+  texto$gp$fontsize <- texto$gp$fontsize * escala
+  texto$gp$lineheight <- alto / escala
+  texto
+}
+
+# Un texto que no pasa del ancho de su panel, como la unidad de cada indicador
+.g_texto_panel <- function(...) {
+  capa <- .g_texto(...)
+  capa$geom <- ggplot2::ggproto(
+    NULL, ggplot2::GeomText,
+    draw_panel = function(...) {
+      texto <- ggplot2::GeomText$draw_panel(...)
+      grid::gTree(texto = texto, cl = "incore_panel_grob")
+    }
+  )
+  capa
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.incore_panel_grob <- function(x) {
+  texto <- .reducir(x$texto, .puntos(grid::unit(1, "npc")))
+  grid::setChildren(x, grid::gList(texto))
 }
 
 # Conserva los renglones que ya caben. Si alguno no cabe, reparte todo el texto.
@@ -131,12 +164,19 @@ makeContent.incore_parrafo_grob <- function(x) {
 makeContent.incore_rotulos_grob <- function(x) {
   texto <- x$children[[1]]
   n <- length(texto$label)
-  if (n < 2 || is.expression(texto$label)) return(x)
+  if (!n || is.expression(texto$label)) return(x)
   gp <- texto$gp
   uno <- function(f) {
     vapply(as.character(texto$label), function(r) f(grid::textGrob(r, gp = gp)), 0)
   }
   cabe <- 1
+  if (n == 1) {
+    # El título de un eje o de un panel, frente al largo de su espacio.
+    vertical <- texto$rot[1] %% 180 == 90
+    libre <- .puntos(grid::unit(1, "npc"), if (vertical) "alto" else "ancho")
+    x$children[[1]] <- .reducir(texto, libre)
+    return(x)
+  }
   alturas <- grid::convertY(texto$y, "pt", valueOnly = TRUE)
   if (length(unique(alturas)) == n) {
     lugar <- alturas

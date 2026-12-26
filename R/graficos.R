@@ -488,11 +488,11 @@
     paste0(unidades$panel, strrep("\n", reserva)), unidades$panel
   )
   list(
-    .g_texto(data = unidades, inherit.aes = FALSE,
-             ggplot2::aes(-Inf, Inf, label = .data$texto,
-                          vjust = -0.45 / .data$reserva), hjust = 0,
-             size = 3.1, lineheight = 1.05,
-             colour = .color[["tinta2"]]),
+    .g_texto_panel(data = unidades, inherit.aes = FALSE,
+                   ggplot2::aes(-Inf, Inf, label = .data$texto,
+                                vjust = -0.45 / .data$reserva), hjust = 0,
+                   size = 3.1, lineheight = 1.05,
+                   colour = .color[["tinta2"]]),
     ggplot2::facet_wrap(~panel, scales = "free", ncol = columnas,
                         labeller = ggplot2::as_labeller(rotulo)),
     ggplot2::coord_cartesian(clip = "off"),

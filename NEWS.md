@@ -56,8 +56,8 @@ Tamaño de los gráficos:
 
 * El título, el subtítulo y la fuente se reparten en renglones según el ancho real.
   Antes se cortaban en un panel pequeño, como el de RStudio.
-* Los nombres de las regiones y los demás rótulos de los ejes se reducen cuando no
-  hay altura suficiente, para que no se superpongan.
+* Los nombres de las regiones y los títulos de ejes y paneles se reducen cuando no
+  hay espacio suficiente, para que no se superpongan.
 
 Gráficos por indicador:
 
