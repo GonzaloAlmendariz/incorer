@@ -1,6 +1,6 @@
 # Explorador interactivo -----------------------------------------------------------
 
-#' Explorador interactivo
+#' IncoreR Web, la página para consultar el índice
 #'
 #' Genera IncoreR Web, una página para consultar el índice sin escribir código, y
 #' la abre en el navegador. Parte de una pantalla de inicio y tiene

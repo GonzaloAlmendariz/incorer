@@ -20,6 +20,14 @@ IncoreR Web:
   edición repite los valores de la anterior.
 * "Acerca del índice" incluye los usos del índice, las condiciones del IPE y la
   cita de los datos, que se puede copiar.
+* El menú agrupa las pantallas en consulta, análisis y referencia.
+* En "Simulador", los indicadores se distribuyen en dos columnas y el resultado
+  queda siempre al lado.
+
+Manual:
+
+* Se organiza en seis partes numeradas, con el contenido a la izquierda y un índice
+  de todas las funciones. En pantallas anchas, el código va al lado de su gráfico.
 
 Gráficos, ficha e informe. Los datos y los cálculos no cambian:
 

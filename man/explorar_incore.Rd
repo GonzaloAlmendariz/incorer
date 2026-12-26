@@ -2,7 +2,7 @@
 % Please edit documentation in R/explorar.R
 \name{explorar_incore}
 \alias{explorar_incore}
-\title{Explorador interactivo}
+\title{IncoreR Web, la página para consultar el índice}
 \usage{
 explorar_incore(
   archivo = NULL,
