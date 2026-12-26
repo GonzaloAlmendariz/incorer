@@ -24,6 +24,10 @@ h3 { margin: 2.2rem 0 .6rem; font-size: 1.2rem; }
 .graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 0; margin: 24px -3.2% 0; }
 .contenido :is(.graficos, .ancho) p { max-width: none; margin: 0; }
 .contenido img { display: block; width: 100%; height: auto; }
+/* El mismo gráfico, con letra más grande para el teléfono */
+.contenido .es-telefono { display: none; }
+.contenido > p:first-of-type { margin-top: 28px; font-size: 1.1rem; color: var(--tinta); }
+a { color: var(--marca); }
 .tabla { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: middle; font-weight: 400; }
@@ -55,5 +59,15 @@ tbody th small { display: block; color: var(--tinta-3); font-size: .8rem; line-h
   .num, .pilares :is(th, td):nth-child(2), .indicadores :is(th, td):nth-child(4) { width: 3.4rem; }
   .indicadores .num:nth-child(2) { width: 3.9rem; }
   .similares { min-width: 540px; }
+  .contenido .ancho { display: none; }
+  .contenido .es-telefono { display: block; }
+  /* El indicador y su unidad van arriba, a todo el ancho, y sus cuatro datos debajo. */
+  .indicadores :is(table, thead, tbody), table.indicadores, .indicadores tr { display: block; width: auto; }
+  .indicadores tr { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--linea); padding: 8px 0; }
+  .indicadores thead tr { border-bottom: 1.5px solid var(--tinta); align-items: end; }
+  .indicadores :is(th, td), .indicadores :is(.num, td, th):nth-child(n) { width: auto; padding: 2px 0; border: 0; }
+  .indicadores tr > :first-child { grid-column: 1 / -1; }
+  .indicadores tbody th { font-size: .88rem; }
+  .indicadores tbody td { font-size: .88rem; }
   .graficos { grid-template-columns: 1fr; margin-inline: -22px; }
 }

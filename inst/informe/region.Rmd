@@ -57,6 +57,8 @@ tabla_word(stats::setNames(as.data.frame(t(grandes)), cifras$rotulo),
            align = "l")
 ```
 
+`r .texto_resumen(region, edicion)`
+
 ```{r, fig.width = 10, fig.height = 4.8, eval = !web, fig.alt = paste("Puntaje de", region, "en cada pilar y evolución de su puntaje general")}
 .g_ficha_pilares_y_serie(datos)
 ```
@@ -129,6 +131,18 @@ En el INCORE los seis pilares pesan lo mismo. `r .texto_rango(region, edicion)` 
 .g_rango_informe(region, edicion)
 ```
 :::
+
+```{r, results = "asis", eval = web}
+cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 7.2, eval = web, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
+.g_rango_informe(region, edicion, ancho = 58)
+```
+
+```{r, results = "asis", eval = web}
+cat("\n\n</div>\n\n")
+```
 
 ## Regiones con un perfil similar
 

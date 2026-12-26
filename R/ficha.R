@@ -530,3 +530,43 @@ informe_region <- function(region, edicion, archivo = NULL,
   tabla[[1]] <- .html(tabla[[1]])
   .html_tabla(tabla, "similares")
 }
+
+# Resumen escrito de una región, con las mismas oraciones que IncoreR Web.
+.texto_resumen <- function(region, edicion) {
+  pilares <- .datos_ficha(region, edicion)$pilares
+  pilares <- pilares[match(.pilares, pilares$pilar_cod), ]
+  unir <- function(puesto) {
+    x <- .nombre_pilar(pilares$pilar_cod[pilares$puesto %in% puesto])
+    if (length(x) < 2) return(x)
+    ultimo <- x[length(x)]
+    paste(paste(x[-length(x)], collapse = ", "),
+          if (startsWith(ultimo, "I")) "e" else "y", ultimo)
+  }
+  mejor <- min(pilares$puesto, na.rm = TRUE)
+  peor <- max(pilares$puesto, na.rm = TRUE)
+  texto <- if (mejor == peor) {
+    paste0("Ocupa el puesto ", mejor, " en todos los pilares.")
+  } else {
+    paste0("Su mejor puesto por pilar es el ", mejor, ", en ", unir(mejor),
+           ", y el más bajo es el ", peor, ", en ", unir(peor), ".")
+  }
+
+  desde <- min(.ediciones_base())
+  if (desde == edicion) return(texto)
+  antes <- .pilares_coherentes(desde)
+  ahora <- .pilares_coherentes(edicion)
+  if (!region %in% rownames(antes$puntajes)) return(texto)
+  aporte <- (ahora$puntajes[region, ] - antes$puntajes[region, ]) /
+    length(.pilares)
+  total <- sum(aporte)
+  if (abs(total) < 0.005) {
+    return(paste0(texto, " Su puntaje general es el mismo que en ", desde, "."))
+  }
+  mayor <- if (total > 0) which.max(aporte) else which.min(aporte)
+  paste0(texto, " Desde ", desde, ", su puntaje general ",
+         if (total > 0) "subió " else "bajó ", sprintf("%.2f", abs(total)),
+         " puntos, y el pilar que más ",
+         if (total > 0) "aportó al aumento" else "influyó en la baja", " fue ",
+         .nombre_pilar(names(aporte)[mayor]), " (",
+         sprintf("%+.2f", aporte[mayor]), ").")
+}

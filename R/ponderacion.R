@@ -223,7 +223,10 @@ general_ponderacion <- function(edicion, variacion = 0.5, resaltar = NULL,
          round(100 * x$conserva), "% de las combinaciones.")
 }
 
-.g_rango_informe <- function(region, edicion) {
-  general_ponderacion(edicion, resaltar = region) +
+.g_rango_informe <- function(region, edicion, ancho = NULL) {
+  g <- general_ponderacion(edicion, resaltar = region) +
     ggplot2::labs(title = NULL, caption = NULL)
+  if (is.null(ancho)) return(g)
+  subtitulo <- sub(" o ", " o\u00a0", gsub("\\s+", " ", g$labels$subtitle))
+  g + ggplot2::labs(subtitle = .cortar(subtitulo, ancho))
 }

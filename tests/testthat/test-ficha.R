@@ -55,3 +55,12 @@ test_that("las tablas del informe protegen los signos de HTML", {
   expect_match(texto, "width:45.0%", fixed = TRUE)
   expect_equal(.html_barra("s. d."), "s. d.")
 })
+
+test_that("el resumen nombra los puestos y el cambio desde la primera edición", {
+  usar_base_sintetica()
+  texto <- .texto_resumen("Cusco", 2025)
+  expect_match(texto, "Su mejor puesto por pilar es el \\d+, en ")
+  expect_match(texto, "Desde 2020, su puntaje general (subió|bajó|es el mismo)")
+  # La primera edición no tiene con qué compararse.
+  expect_no_match(.texto_resumen("Cusco", 2020), "Desde")
+})
