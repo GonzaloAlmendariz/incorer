@@ -490,8 +490,10 @@ informe_region <- function(region, edicion = NULL, archivo = NULL,
 
   # Los gráficos del informe usan siempre las letras del paquete, si se pueden
   # dibujar, sin cambiar las de la sesión.
-  previas <- options("incorer.letra", "incorer.letra_titulo")
+  previas <- options("incorer.letra", "incorer.letra_titulo",
+                     "incorer.tamano_fijo")
   on.exit(options(previas), add = TRUE)
+  options(incorer.tamano_fijo = TRUE)
   con_letras <- requireNamespace("ragg", quietly = TRUE) &&
     requireNamespace("systemfonts", quietly = TRUE)
   letras_incore(con_letras)

@@ -47,13 +47,17 @@ ggplot_build.incore_grafico <- function(plot, ...) {
 }
 
 # En un panel pequeño, como el de RStudio en una laptop, los textos de tamaño fijo
-# dejan poco espacio a los datos. Por debajo de estas pulgadas, la letra, los puntos y
-# las líneas se reducen en la misma proporción.
-.medida_minima <- c(ancho = 5.6, alto = 4.8)
+# dejan poco espacio a los datos. Si el área es menor que la de estas pulgadas, la
+# letra, los puntos y las líneas se reducen en la misma proporción. Un gráfico ancho y
+# bajo con pocas filas no cambia. informe_region() la desactiva, porque sus gráficos ya
+# están hechos para su tamaño.
+.medida_minima <- c(ancho = 5.8, alto = 5.2)
 
 .escala_dispositivo <- function() {
-  if (grDevices::dev.cur() == 1L) return(1)
-  max(0.6, min(1, grDevices::dev.size("in") / .medida_minima))
+  if (grDevices::dev.cur() == 1L || isTRUE(getOption("incorer.tamano_fijo"))) {
+    return(1)
+  }
+  max(0.6, min(1, sqrt(prod(grDevices::dev.size("in")) / prod(.medida_minima))))
 }
 
 .reemplazar_escala <- function(plot, original, escala) {
