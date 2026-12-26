@@ -52,6 +52,13 @@ Mapas:
   mapa, con una línea que los une a ella. Ya no se usan códigos al pie.
 * La escala de color va arriba a la izquierda, donde no tapa los rótulos.
 
+Tamaño de los gráficos:
+
+* El título, el subtítulo y la fuente se reparten en renglones según el ancho real.
+  Antes se cortaban en un panel pequeño, como el de RStudio.
+* Los nombres de las regiones y los demás rótulos de los ejes se reducen cuando no
+  hay altura suficiente, para que no se superpongan.
+
 Gráficos por indicador:
 
 * En `indc_largo()`, `valor_largo()`, `indc_distribucion()`, `valor_distribucion()` e

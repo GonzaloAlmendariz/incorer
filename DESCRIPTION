@@ -26,6 +26,7 @@ Imports:
     ggplot2 (>= 3.5.0),
     ggrepel,
     grDevices,
+    grid,
     jsonlite,
     readxl,
     rlang,

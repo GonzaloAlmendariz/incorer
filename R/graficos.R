@@ -104,6 +104,7 @@
         if (is.null(limites)) 0.14 else 0.05
       ))
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = eje, y = NULL, caption = nota) +
     tema_incore() +
@@ -188,6 +189,7 @@
     escala +
     ggplot2::scale_x_continuous(limits = limites,
                                 breaks = .marcas_puntaje(limites)) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(subtitulo, ". ", texto_promedio, ": ",

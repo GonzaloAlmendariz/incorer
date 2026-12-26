@@ -58,6 +58,7 @@
       labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(0.03, 0.1))
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(

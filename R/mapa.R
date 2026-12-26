@@ -155,7 +155,7 @@ mapa_peru <- function(path = NULL,
 
   p +
     ggplot2::coord_sf(xlim = limites_x, ylim = limites_y, datum = NA,
-                      expand = FALSE) +
+                      expand = FALSE, clip = "off") +
     ggplot2::labs(title = .cortar(titulo, 52), subtitle = .cortar(subtitulo, 75),
                   x = NULL, y = NULL,
                   caption = .cortar(gsub("\n", " ", nota), 85)) +

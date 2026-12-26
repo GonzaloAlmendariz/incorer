@@ -100,7 +100,8 @@ tema_incore <- function(base_size = 12,
                                                   base_family)) {
   tinta <- .color[["tinta"]]
   tinta2 <- .color[["tinta2"]]
-  ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
+  tema <- ggplot2::theme_minimal(base_size = base_size,
+                                 base_family = base_family) +
     ggplot2::theme(
       text = ggplot2::element_text(colour = tinta),
       plot.background = ggplot2::element_rect(fill = "white", colour = NA),
@@ -143,6 +144,8 @@ tema_incore <- function(base_size = 12,
       legend.text = ggplot2::element_text(size = ggplot2::rel(0.88)),
       legend.key.size = ggplot2::unit(12, "pt")
     )
+  class(tema) <- c("incore_tema", class(tema))
+  tema
 }
 
 .paletas_discretas <- c("incorer", "ipe", "okabe_ito", "viridis")
