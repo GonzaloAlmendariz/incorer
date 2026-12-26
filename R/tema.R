@@ -142,7 +142,8 @@ tema_incore <- function(base_size = 12,
       legend.title = ggplot2::element_text(colour = tinta2,
                                            size = ggplot2::rel(0.8)),
       legend.text = ggplot2::element_text(size = ggplot2::rel(0.88)),
-      legend.key.size = ggplot2::unit(12, "pt")
+      legend.key.size = ggplot2::unit(12, "pt"),
+      legend.key.spacing.x = ggplot2::unit(12, "pt")
     )
   class(tema) <- c("incore_tema", class(tema))
   tema

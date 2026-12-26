@@ -59,7 +59,7 @@ ggplot_build.incore_grafico <- function(plot, ...) {
     if (identical(guia, "none") || inherits(guia, "GuideNone")) next
     rotulos <- as.character(unlist(escala$get_labels()))
     if (length(rotulos) < 2) next
-    largo <- sum(nchar(rotulos) * letra * 0.56 + 34)
+    largo <- sum(nchar(rotulos) * letra * 0.56 + 40)
     if (largo <= libre) next
     filas <- min(ceiling(largo / libre), length(rotulos))
     if (inherits(guia, "GuideLegend")) {
