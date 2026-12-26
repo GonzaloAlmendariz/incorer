@@ -22,6 +22,18 @@ Gráficos, ficha e informe. Los datos y los cálculos no cambian:
 * `informe_region()` tiene un diseño nuevo en HTML, que se adapta al teléfono y a
   la impresión, y una plantilla propia en Word.
 
+IncoreR Web:
+
+* Cada gráfico se descarga como imagen PNG, con título, leyenda y fuente.
+* "Región" incluye un resumen escrito que se puede copiar.
+* En el teléfono, al tocar un mapa o una línea aparece el dato de esa región.
+* La portada y el mapa de "Panorama" caben enteros en la pantalla de una laptop.
+* El gráfico de cambios y "Relación" muestran el nombre de todas las regiones.
+* En "Región", con la primera edición elegida, el cambio del puntaje se calcula
+  hacia la edición siguiente.
+* En una tableta, "Panorama" muestra el mapa y el resumen de la región junto a la
+  lista.
+
 # incorer 0.4.0
 
 IncoreR Web:

@@ -554,7 +554,7 @@ explorar_incore()
 
 ![Pantalla Simulador de IncoreR Web](explorador-simulador.png)
 
-Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
+Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
 
 La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
 

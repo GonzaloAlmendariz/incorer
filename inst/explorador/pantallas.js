@@ -91,6 +91,8 @@ const selectorRegion = (rotulo = "Región") => selector(rotulo, "r", opciones(D.
 const segmentado = (rotulo, param, valor, lista) =>
   `<div class="segmentado" role="group" aria-label="${rotulo}">${lista.map(([v, n]) => `<button type="button" data-k="${v}" data-h="${esc(aqui({ [param]: v }))}" aria-pressed="${v === valor}">${n}</button>`).join("")}</div>`;
 const cifra = (rotulo, valor, nota = "", clase = "") => `<div class="cifra-caja ${clase}"><dt>${rotulo}</dt><dd>${valor}</dd>${nota ? `<dd class="nota">${nota}</dd>` : ""}</div>`;
+// Botón que descarga un gráfico. El título y el subtítulo acompañan a la imagen.
+const botonImagen = (de, titulo, detalle) => `<button type="button" class="boton es-icono es-plano es-imagen" data-accion="imagen" data-de="${de}" data-titulo="${esc(titulo)}" data-detalle="${esc(detalle)}" aria-label="Descargar como imagen: ${esc(titulo)}" title="Descargar como imagen">${icono("descargar", 18)}</button>`;
 const figura = (nombre, dibujo, rotulo) => { G[nombre] = dibujo; return `<figure class="grafico g-${nombre}" data-g="${nombre}" role="img" aria-label="${esc(rotulo)}"></figure>`; };
 
 function cambioPuesto(antes, ahora) {
@@ -166,7 +168,7 @@ function inicio() {
       ${acceso("simulador", "Puntaje si cambia el valor de un indicador", figura("mini-eje", (c) => dibujarEje(c, { puntajes, j, luego: puntajes[j] + 0.6, marcas: false }), ""))}
       ${acceso("datos", "Tablas de cada edición en CSV", `<span class="mini-tabla">${orden.slice(0, 4).flatMap((i) => I.pilares.map((p) => `<i style="background:${tono(I.fila(p, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
     </nav>
-    ${previa ? `<section class="tarjeta"><header><h2>Cambio del puntaje general</h2><p class="nota">De ${previa} a ${e}, en puntos</p></header>${figura("cambios", (c) => dibujarCambios(c, { filas: cambios, elegida: r, promedio: I.promedio(cambios.map((x) => x.v)) }), `Cambio del puntaje general de cada región, de ${previa} a ${e}`)}</section>` : ""}${PIE}`;
+    ${previa ? `<section class="tarjeta"><header><h2>Cambio del puntaje general</h2><div class="al-lado"><p class="nota">De ${previa} a ${e}, en puntos</p>${botonImagen("cambios", "Cambio del puntaje general por región", `De ${previa} a ${e}, en puntos`)}</div></header>${figura("cambios", (c) => dibujarCambios(c, { filas: cambios, elegida: r, promedio: I.promedio(cambios.map((x) => x.v)) }), `Cambio del puntaje general de cada región, de ${previa} a ${e}`)}</section>` : ""}${PIE}`;
 }
 
 const medidaRelacion = (c) => (I.esIndicador(c) ? "valor" : "puntaje");
@@ -263,7 +265,7 @@ function panorama() {
       ${cifra("Diferencia entre ambas", hay ? diferencia(d, m, Math.abs(valores[primero] - valores[ultima])) : "s. d.", m === "puntaje" ? "Escala de 0 a 10" : I.sentido(d, e) < 0 ? "Un valor menor da más puntaje" : "Un valor mayor da más puntaje")}
     </dl>
     <div class="rejilla-panorama">
-      <section class="tarjeta" data-ayuda="mapa"><header><h2>Mapa</h2>${escalaColor(limites, formato)}</header>
+      <section class="tarjeta" data-ayuda="mapa"><header><h2>Mapa</h2><div class="al-lado">${escalaColor(limites, formato)}${hay ? botonImagen("mapa", titulo, `${m === "valor" ? ind.u : "Puntaje de 0 a 10"}, edición ${e}`) : ""}</div></header>
         ${hay ? figura("mapa", (c) => dibujarMapa(c, { valores, limites, elegida: r, regiones: D.regiones, mapa: D.mapa, apagadas: grupo ? D.regiones.map((x) => x.c).filter((x) => !grupo.includes(x)) : [] }), `Mapa de ${titulo}, edición ${e}. La lista de regiones contiene los mismos datos.`) : sinDatos(d, e)}
         ${lineaTiempo()}
       </section>
@@ -278,7 +280,7 @@ function panorama() {
       </section>
       ${panelRegion(r, j, { d, m, formato, valores, puestos })}
     </div>
-    <section class="tarjeta" data-ayuda="evolucion"><header class="es-centrado"><div><h2>Evolución</h2><p class="nota">${esc(titulo)}, ${Q.v === "puesto" ? `puesto entre las ${TOTAL} regiones` : m === "valor" ? esc(ind.u.toLowerCase()) : "puntaje de 0 a 10"}</p></div>${segmentado("Dato del gráfico", "v", Q.v, [["", m === "valor" ? "Valor" : "Puntaje"], ["puesto", "Puesto"]])}</header>
+    <section class="tarjeta" data-ayuda="evolucion"><header class="es-centrado"><div><h2>Evolución</h2><p class="nota">${esc(titulo)}, ${Q.v === "puesto" ? `puesto entre las ${TOTAL} regiones` : m === "valor" ? esc(ind.u.toLowerCase()) : "puntaje de 0 a 10"}</p></div><div class="al-lado">${segmentado("Dato del gráfico", "v", Q.v, [["", m === "valor" ? "Valor" : "Puntaje"], ["puesto", "Puesto"]])}${botonImagen("evolucion", titulo, `${Q.v === "puesto" ? `Puesto entre las ${TOTAL} regiones` : m === "valor" ? ind.u : "Puntaje de 0 a 10"}, ediciones ${D.ediciones[0]} a ${EDICION}`)}</div></header>
       ${figura("evolucion", (c) => dibujarLineas(c, Q.v === "puesto" ? evolucionPuestos(d, r) : evolucion(d, m, [{ r, color: COLORES[0] }], { w: c.w })), `Evolución de ${titulo} por región, de ${D.ediciones[0]} a ${EDICION}`)}
     </section>
     ${ind ? fichaIndicador(ind) : ""}${PIE}`;
@@ -332,6 +334,7 @@ function region() {
       <dl class="cifras">${cifra("Puntaje general", numero(general, 2), conDato(antes) ? `${conSigno(general - antes, 2)} desde ${previa}` : "Sin edición anterior", "es-principal")}
         ${cifra("Puesto", `${puesto}<small> de ${TOTAL}</small>`, conDato(puestoAntes) ? (puestoAntes === puesto ? `Mismo puesto que en ${previa}` : `${puestoAntes} en ${previa}`) : "Sin edición anterior", "es-principal")}
         ${cifra("Promedio de regiones", numero(I.promedio(puntajes), 2), `${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos ${general >= I.promedio(puntajes) ? "menos" : "más"} que ${esc(regionDe(r).n)}`, "es-principal")}</dl>
+      <div class="portada-resumen"><p>${esc(resumenRegion(e, r).slice(1).join(" "))}</p><button type="button" class="boton" data-accion="resumen">${icono("copiar", 18)}Copiar resumen</button></div>
     </section>
     <div class="rejilla-region" data-ayuda="pilares">
       <section class="tarjeta"><header><h2>Pilares</h2><p class="nota">La marca vertical es el promedio de regiones</p></header>
@@ -346,7 +349,7 @@ function region() {
         }).join("")}</tbody></table></div>${avisoEscala(pilar)}</section>
     </div>
     <div class="rejilla-dos">
-      <section class="tarjeta"><header><h2>Puesto en el índice general</h2></header>${figura("puestos", (c) => dibujarLineas(c, evolucionPuestos("GEN", r)), `Puesto de ${regionDe(r).n} por edición`)}</section>
+      <section class="tarjeta"><header><h2>Puesto en el índice general</h2>${botonImagen("puestos", `Puesto de ${regionDe(r).n} en el índice general`, `Ediciones ${D.ediciones[0]} a ${EDICION}`)}</header>${figura("puestos", (c) => dibujarLineas(c, evolucionPuestos("GEN", r)), `Puesto de ${regionDe(r).n} por edición`)}</section>
       ${tarjetaCambio(e, r)}
     </div>
     <div class="rejilla-tres">
@@ -357,13 +360,29 @@ function region() {
     </div>${PIE}`;
 }
 
+// Resumen escrito de una región. La primera oración repite las cifras de la pantalla y
+// solo va en el texto que se copia.
+function resumenRegion(e, r) {
+  const n = regionDe(r).n, j = I.region(r), f = I.fila("GEN", "puntaje", e), desde = D.ediciones[0], junta = (l) => l.map((p) => I.nombre(p)).join(" y ").replace(/ y (?=.* y )/g, ", ").replace(/ y (?=I)/, " e ");
+  const pilares = I.pilares.map((p) => ({ p, k: I.puestosDe(p, e)[j] })).filter((x) => conDato(x.k)), [mejor, peor] = extremos(pilares.map((x) => x.k));
+  const en = (k) => junta(pilares.filter((x) => x.k === k).map((x) => x.p));
+  const texto = [`${n === "Lima*" ? "Lima (provincia y Callao)" : n} ocupa el puesto ${I.puestosDe("GEN", e)[j]} de ${TOTAL} en el Índice de Competitividad Regional ${e}, con ${numero(f[j], 2)} puntos de 10. El promedio de las regiones es ${numero(I.promedio(f), 2)}.`,
+    mejor === peor ? `Ocupa el puesto ${mejor} en todos los pilares.` : `Su mejor puesto por pilar es el ${mejor}, en ${en(mejor)}, y el más bajo es el ${peor}, en ${en(peor)}.`];
+  if (String(desde) !== e && conDato(I.fila("GEN", "puntaje", desde)[j])) {
+    const total = f[j] - I.fila("GEN", "puntaje", desde)[j], aportes = [...I.aportes(desde, e, r)].sort((a, b) => (b.aporte - a.aporte) * (total < 0 ? -1 : 1)), mayor = aportes[0];
+    texto.push(Math.abs(total) < 0.005 ? `Su puntaje general es el mismo que en ${desde}.` : `Desde ${desde}, su puntaje general ${total > 0 ? "subió" : "bajó"} ${numero(Math.abs(total), 2)} puntos, y el pilar que más ${total > 0 ? "aportó al aumento" : "influyó en la baja"} fue ${I.nombre(mayor.p)} (${conSigno(mayor.aporte, 2)}).`);
+  }
+  return texto;
+}
+
 // Aporte de cada pilar al cambio del puntaje general entre dos ediciones
 function tarjetaCambio(e, r) {
   const otras = D.ediciones.filter((x) => String(x) !== e), desde = otras.includes(Number(Q.a)) ? Number(Q.a) : otras.find((x) => x < e) ?? otras[0];
-  const filas = I.aportes(desde, e, r), total = filas.reduce((s, f) => s + f.aporte, 0), tope = Math.max(...filas.map((f) => Math.abs(f.aporte)), 0.01);
+  const [antes, luego] = desde < Number(e) ? [desde, e] : [e, desde]; // el cambio va siempre de la edición anterior a la posterior
+  const filas = I.aportes(antes, luego, r), total = filas.reduce((s, f) => s + f.aporte, 0), tope = Math.max(...filas.map((f) => Math.abs(f.aporte)), 0.01);
   const corregidos = filas.filter((f) => f.ajustado).map((f) => `"${I.nombre(f.p)}"`);
-  return `<section class="tarjeta" data-ayuda="cambio"><header class="es-centrado"><h2>Cambio del puntaje general</h2><label class="campo"><span>Desde</span><select data-q="a" data-reemplazar aria-label="Edición inicial">${opciones(otras.map((x) => [String(x), String(x)]), String(desde))}</select></label></header>
-    <p class="cambio-total"><b class="${total >= 0 ? "es-alza" : "es-baja"}">${conSigno(total, 2)}</b><span class="nota">de ${numero(I.fila("GEN", "puntaje", desde)[I.region(r)], 2)} en ${desde} a ${numero(I.fila("GEN", "puntaje", e)[I.region(r)], 2)} en ${e}</span></p>
+  return `<section class="tarjeta" data-ayuda="cambio"><header class="es-centrado"><h2>Cambio del puntaje general</h2><label class="campo"><span>${desde < Number(e) ? "Desde" : "Hasta"}</span><select data-q="a" data-reemplazar aria-label="Edición de comparación">${opciones(otras.map((x) => [String(x), String(x)]), String(desde))}</select></label></header>
+    <p class="cambio-total"><b class="${total >= 0 ? "es-alza" : "es-baja"}">${conSigno(total, 2)}</b><span class="nota">de ${numero(I.fila("GEN", "puntaje", antes)[I.region(r)], 2)} en ${antes} a ${numero(I.fila("GEN", "puntaje", luego)[I.region(r)], 2)} en ${luego}</span></p>
     <ul class="aportes" data-mueve>${[...filas].sort((a, b) => b.aporte - a.aporte).map((f) => `<li data-k="${f.p}"><button type="button" data-h="${esc(direccion("panorama", { d: f.p }))}">${icono(f.p, 18)}<span class="nombre">${I.nombre(f.p)}</span><span class="eje-aporte"><i class="${f.aporte < 0 ? "es-negativo" : ""}" style="width:${(Math.abs(f.aporte) / tope) * 50}%"></i></span><span class="valor">${conSigno(f.aporte, 2)}</span></button></li>`).join("")}</ul>
     <p class="nota">Cada pilar aporta la sexta parte de su propio cambio. ${corregidos.length ? `El aporte de ${corregidos.join(" y ")} se obtiene del puntaje general, porque su puntaje publicado usa otra escala en ${desde === 2025 ? desde : e}.` : ""}</p></section>`;
 }
@@ -379,7 +398,7 @@ function matriz() {
   globoDeRegion = null;
   return `<div class="barra">${pestanas("d", pilar)}${selector("Orden", "o", todos ? opcionesDato(por) : `<option value="${pilar}">Puntaje del pilar</option>${opciones(I.indicadoresDe(pilar).map((i) => [i.c, i.n]), por)}`, "es-ancho al-final")}</div>
     ${avisoEscala(pilar)}
-    <section class="tarjeta" data-ayuda="matriz"><header class="es-centrado"><div><h2>${todos ? "Pilares e indicadores" : esc(I.nombre(pilar))}</h2><p class="nota">Puntaje de 0 a 10, edición ${e}. Al pulsar una celda se abre su mapa y al pulsar una columna se ordenan las regiones</p></div>${escalaColor([0, 10], (v) => numero(v, 0))}</header>
+    <section class="tarjeta" data-ayuda="matriz"><header class="es-centrado"><div><h2>${todos ? "Pilares e indicadores" : esc(I.nombre(pilar))}</h2><p class="nota">Puntaje de 0 a 10, edición ${e}. Al pulsar una celda se abre su mapa y al pulsar una columna se ordenan las regiones</p></div><div class="al-lado">${escalaColor([0, 10], (v) => numero(v, 0))}${botonImagen(todos ? "matriz" : "matriz-pilar", todos ? "Pilares e indicadores por región" : I.nombre(pilar), `Puntaje de 0 a 10, edición ${e}`)}</div></header>
       ${figura(todos ? "matriz" : "matriz-pilar", (c) => dibujarMatriz(c, { grupos, filas, por, elegida: r }), "Matriz de puntajes por región. La pantalla Datos contiene las mismas cifras en tablas.")}</section>${PIE}`;
 }
 
@@ -420,9 +439,9 @@ function comparacion() {
       <label class="campo"><span>Agregar región</span><select data-agregar${lleno ? ` disabled title="El máximo es de ${COLORES.length} regiones"` : ""}><option value="">${lleno ? `Máximo de ${COLORES.length} regiones` : "Elegir"}</option>${opciones(faltan.map((x) => [x.c, x.n]), "")}</select></label></div>
     ${!rs.length ? `<section class="tarjeta"><div class="vacio"><p>No hay regiones elegidas.</p><button type="button" class="boton es-principal" data-h="${esc(aqui({ rs: rsInicial() }))}">Comparar los tres primeros puestos</button></div></section>` : `
     <div class="rejilla-dos">
-      <section class="tarjeta" data-ayuda="perfil"><header><h2>Puntaje por pilar</h2><p class="nota">Línea gris: rango de las 25 regiones. Marca vertical: promedio</p></header>
+      <section class="tarjeta" data-ayuda="perfil"><header><div><h2>Puntaje por pilar</h2><p class="nota">Línea gris: rango de las 25 regiones. Marca vertical: promedio</p></div><div class="al-lado">${botonImagen("perfil", "Puntaje por pilar", `Edición ${e}. Línea gris: rango de las 25 regiones. Marca vertical: promedio`)}</div></header>
         ${figura("perfil", (c) => dibujarPerfil(c, { grupos: elegidas, filas: D.pilares.map((p) => { const f = I.fila(p.c, "puntaje", e), [min, max] = extremos(f); return { id: p.c, n: p.n, min, max, promedio: I.promedio(f), puntos: rs.map((r) => f[I.region(r)]) }; }) }), "Puntaje por pilar de las regiones elegidas. La tabla contiene los mismos datos.")}</section>
-      <section class="tarjeta"><header><h2>Evolución</h2><p class="nota">${pilar === "GEN" ? "Puntaje general" : esc(I.nombre(pilar))}</p></header>
+      <section class="tarjeta"><header><h2>Evolución</h2><div class="al-lado"><p class="nota">${pilar === "GEN" ? "Puntaje general" : esc(I.nombre(pilar))}</p>${botonImagen("evolucion", I.nombre(pilar), `Puntaje de 0 a 10, ediciones ${D.ediciones[0]} a ${EDICION}`)}</div></header>
         ${figura("evolucion", (c) => dibujarLineas(c, evolucion(pilar, "puntaje", elegidas, { fondo: false, w: c.w })), "Evolución del puntaje de las regiones elegidas")}</section>
     </div>
     <section class="tarjeta" data-ayuda="detalle"><header><h2>Detalle</h2></header><div class="barra es-interna">${pestanas("d", pilar)}${pilar === "GEN" ? "" : segmentado("Medida", "m", Q.m, [["puntaje", "Puntaje"], ["valor", "Valor"]])}</div>${avisoEscala(pilar)}
@@ -446,7 +465,7 @@ function relacion() {
   return `<div class="barra" data-ayuda="ejes">${selector("Eje horizontal", "x", opcionesDato(x), "es-ancho")}<button type="button" class="boton es-icono" data-h="${esc(aqui({ x: y, y: x }))}" aria-label="Intercambiar los ejes" title="Intercambiar los ejes">${icono("cambiar", 18)}</button>${selector("Eje vertical", "y", opcionesDato(y), "es-ancho")}
       ${selector("Regiones", "g", opcionesGrupo(g), "al-final")}</div>
     <div class="rejilla-relacion">
-      <section class="tarjeta"><header class="es-ejes"><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(I.indicador(y).u) : "Puntaje de 0 a 10"}</p></header>
+      <section class="tarjeta"><header><div><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(I.indicador(y).u) : "Puntaje de 0 a 10"}</p></div>${hay ? botonImagen("dispersion", `${I.nombre(y)} según ${I.nombre(x).toLowerCase()}`, `${eje(y)}, edición ${e}${cor.r === null ? "" : `. Correlación de Pearson: ${numero(cor.r, 2)}`}`) : ""}</header>
         ${hay ? figura("dispersion", (c) => dibujarDispersion(c, { puntos: D.regiones.map((q, i) => ({ r: q.c, n: q.n, x: vx[i], y: vy[i] })), elegida: r, apagadas: grupo ? D.regiones.map((q) => q.c).filter((q) => !grupo.includes(q)) : [], ejeX: eje(x), recta: cor.r === null ? null : cor }), `Relación entre ${I.nombre(x)} y ${I.nombre(y)}`) : sinDatos(falta, e)}</section>
       <aside class="tarjeta"><header><h2>Correlación</h2></header>
         <dl class="par">${cifra("Pearson", cor.r === null ? "s. d." : numero(cor.r, 2), "", "es-principal")}${cifra("Regiones con dato", cor.n, "", "es-principal")}</dl>
