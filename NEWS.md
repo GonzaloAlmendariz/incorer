@@ -70,8 +70,8 @@ IncoreR Web, al elegir un indicador en "Panorama":
 
 IncoreR Web, en "Simulador" y "Ponderación":
 
-* En el teléfono, el puntaje y el puesto siguen a la vista mientras se mueven los
-  controles.
+* En el teléfono y en pantallas bajas, el puntaje y el puesto siguen a la vista
+  mientras se mueven los controles.
 
 # incorer 0.7.0
 

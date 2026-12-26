@@ -136,6 +136,7 @@ h3 { margin: var(--e-5) 0 var(--e-2); font-size: var(--t-apoyo); font-weight: 60
 .definicion b { margin-right: var(--e-1); color: var(--tinta); font-weight: 600; }
 .panel-region .par + .par { margin-top: var(--e-3); }
 .ver-resto, .marcador { display: none; }
+.marcador b { color: var(--tinta); font-weight: 600; }
 .advertencia { padding: var(--e-2) var(--e-4); border-radius: var(--r-2); background: var(--atencion-fondo); color: var(--atencion); font-size: var(--t-apoyo); }
 .tarjeta > .advertencia { margin: var(--e-3) 0; }
 .vacio { display: grid; place-items: center; align-content: center; gap: var(--e-4); min-height: 260px; padding: var(--e-5); text-align: center; color: var(--tinta-2); }
@@ -504,7 +505,10 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .controles > li:nth-child(2) { border-top: 0; padding-top: 0; }
   .metas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-7); }
 }
-@media (max-width: 1499px) { .siguiente { grid-column: 2; } .rejilla-simulador > :first-child { grid-row: 1 / 3; } .resultado { position: static; } }
+/* El panel queda fijo mientras se recorren los controles, si cabe en la ventana */
+@media (max-width: 1499px) { .rejilla-simulador > .siguiente { grid-column: 1; } .resultado { grid-row: 1 / 3; grid-column: 2; } }
+@media (max-height: 639px) { .resultado { position: static; } }
+@media (min-width: 761px) and (max-height: 760px) { [data-ayuda=pesos] .marcador { display: flex; justify-content: space-between; margin-top: var(--e-3); padding: var(--e-2) var(--e-3); border-radius: var(--r-2); background: var(--lila); color: var(--tinta-2); font-size: var(--t-apoyo); } }
 .resultado > header { align-items: center; }
 .controles > li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 32px; align-items: center; gap: 2px var(--e-4); padding: var(--e-3) 0; border-top: 1px solid var(--linea); }
 .controles > li:first-child { border-top: 0; padding-top: 0; }
@@ -804,9 +808,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   tbody th a { display: flex; align-items: center; min-height: 44px; }
   .puntaje { grid-template-columns: 28px; }
   .puntaje .barra-dato { display: none; }
-  .resultado { position: static; order: -1; }
+  .resultado { position: static; order: -1; grid-area: auto; }
   .marcador { position: sticky; top: 56px; z-index: 5; display: flex; justify-content: space-between; gap: var(--e-3); margin: var(--e-3) calc(var(--e-4) * -1) 0; padding: var(--e-3) var(--e-4); background: var(--lila); color: var(--tinta-2); font-size: var(--t-cuerpo); }
-  .marcador b { color: var(--tinta); font-weight: 600; }
   .controles > li { grid-template-columns: minmax(0, 1fr) 44px auto; gap: 2px var(--e-1); }
   .controles .deslizador, .controles .efecto { grid-column: 1 / -1; }
   .controles .nombre { grid-column: 1; grid-row: 1; }
