@@ -93,6 +93,30 @@ function crearIndice(datos) {
       .slice(0, n);
   };
 
+  // Aporte de cada pilar al cambio del puntaje general entre dos ediciones. El general es el
+  // promedio de los pilares. Si el pilar publicado no cuadra con él, por usar otra escala, su
+  // puntaje se obtiene del general y de los demás pilares.
+  const pilaresCoherentes = (e, r) => {
+    const j = region(r), v = pilares.map((p) => fila(p, "puntaje", e)[j]), sobra = fila("GEN", "puntaje", e)[j] * pilares.length - v.reduce((s, x) => s + x, 0);
+    const k = Math.abs(sobra) < 1e-4 ? -1 : pilares.findIndex((p) => indicadoresDe(p).some((i) => otraEscala(i.c).includes(Number(e))));
+    return v.map((x, i) => ({ v: i === k ? x + sobra : x, ajustado: i === k }));
+  };
+  const aportes = (desde, hasta, r) => {
+    const [a, b] = [pilaresCoherentes(desde, r), pilaresCoherentes(hasta, r)];
+    return pilares.map((p, i) => ({ p, aporte: (b[i].v - a[i].v) / pilares.length, ajustado: a[i].ajustado || b[i].ajustado }));
+  };
+
+  // Valor de un indicador con el que la región supera una meta de puntaje general, o null si no la alcanza
+  const valorPara = (e, r, codigo, cambios, meta, { min, max, paso }) => {
+    const s = escala(codigo, e), general = (v) => simular(e, r, { ...cambios, [codigo]: v }).at(-1).luego;
+    const mejor = s.pendiente > 0 ? max : min, f = Math.round(1 / paso), redondo = (n) => Math.round(n) / f;
+    if (general(mejor) <= meta + MARGEN) return null;
+    let [a, b] = [Math.round((s.pendiente > 0 ? min : max) * f), Math.round(mejor * f)];
+    if (general(redondo(a)) > meta + MARGEN) return redondo(a);
+    while (Math.abs(b - a) > 1) { const m = Math.trunc((a + b) / 2); if (general(redondo(m)) > meta + MARGEN) b = m; else a = m; }
+    return redondo(b);
+  };
+
   const relacion = (x, y) => {
     const pares = x.map((v, i) => [v, y[i]]).filter(([a, b]) => conDato(a) && conDato(b));
     const [mx, my] = [promedio(pares.map((p) => p[0])), promedio(pares.map((p) => p[1]))];
@@ -108,7 +132,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara,
     indicador: (c) => porCodigo.get(c),
   };
 }
