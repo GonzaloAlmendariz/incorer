@@ -95,6 +95,12 @@ const selectorRegion = (rotulo = "Región") => selector(rotulo, "r", opciones(D.
 const segmentado = (rotulo, param, valor, lista) =>
   `<div class="segmentado" role="group" aria-label="${rotulo}">${lista.map(([v, n]) => `<button type="button" data-k="${v}" data-h="${esc(aqui({ [param]: v }))}" aria-pressed="${v === valor}">${n}</button>`).join("")}</div>`;
 const cifra = (rotulo, valor, nota = "", clase = "") => `<div class="cifra-caja ${clase}"><dt>${rotulo}</dt><dd>${valor}</dd>${nota ? `<dd class="nota">${nota}</dd>` : ""}</div>`;
+// En el teléfono, el resultado sigue a la vista mientras se mueven los controles. Repite
+// datos de otra tarjeta, por eso no se anuncia.
+const marcador = (antes, luego, puestoAntes, puestoLuego) => {
+  const dato = (rotulo, a, b, resto = "") => `<span>${rotulo} ${a === b ? "" : `${a} a `}<b>${b}</b>${resto}</span>`;
+  return `<p class="marcador" aria-hidden="true">${dato("Puntaje", numero(antes, 2), numero(luego, 2))}${dato("Puesto", puestoAntes, puestoLuego, ` de ${TOTAL}`)}</p>`;
+};
 // Botón que descarga un gráfico. El título y el subtítulo acompañan a la imagen.
 const botonImagen = (de, titulo, detalle) => `<button type="button" class="boton es-icono es-plano es-imagen" data-accion="imagen" data-de="${de}" data-titulo="${esc(titulo)}" data-detalle="${esc(detalle)}" aria-label="Descargar como imagen: ${esc(titulo)}" title="Descargar como imagen">${icono("descargar", 18)}</button>`;
 const figura = (nombre, dibujo, rotulo) => { G[nombre] = dibujo; return `<figure class="grafico g-${nombre}" data-g="${nombre}" role="img" aria-label="${esc(rotulo)}"></figure>`; };
@@ -562,7 +568,7 @@ function simulador() {
 
   return `<div class="barra">${selectorRegion()}${pestanas("d", pilar, { general: false })}</div>
     <div class="rejilla-simulador">
-      <section class="tarjeta" data-ayuda="controles"><header><h2>${I.nombre(pilar)}</h2><p class="nota">Valor de cada indicador en ${esc(regionDe(r).n)}, edición ${e}</p></header>${avisoEscala(pilar)}
+      <section class="tarjeta" data-ayuda="controles"><header><h2>${I.nombre(pilar)}</h2><p class="nota">Valor de cada indicador en ${esc(regionDe(r).n)}, edición ${e}</p></header>${avisoEscala(pilar)}${marcador(general.antes, general.luego, general.puestoAntes, general.puestoLuego)}
         <ul class="controles">${I.indicadoresDe(pilar).map((i) => {
           const k = control(i.c);
           if (!k) return `<li data-k="${i.c}"><span class="nombre">${esc(i.n)}</span><p class="nota">Sin dato de ${esc(regionDe(r).n)} en la edición ${e}</p></li>`;
@@ -630,7 +636,7 @@ function ponderacion() {
     <div class="rejilla-ponderacion">
       <div class="columna">
       <section class="tarjeta" data-ayuda="pesos"><header><h2>Peso de los pilares</h2><button type="button" class="boton es-plano" data-h="${esc(aqui({ w: "" }))}" data-reemplazar ${escribirPesos(pesos) ? "" : 'disabled title="Los pesos son los publicados"'}>Restablecer</button></header>
-        <p class="nota">En el INCORE los seis pilares pesan lo mismo.</p>
+        <p class="nota">En el INCORE los seis pilares pesan lo mismo.</p>${marcador(publicado[j], puntajes[j], puestos[j], nuevos[j])}
         <ul class="pesos">${I.pilares.map((p, i) => `<li data-k="${p}"${pesos[i] !== 1 ? ' class="es-cambiado"' : ""}>${icono(p, 18)}<span class="nombre">${I.nombre(p)}</span><span class="valor">${numero((pesos[i] / total) * 100, 1)} %</span><div class="deslizador" style="--actual:${1 / PESO_MAXIMO}"><input type="range" data-peso="${p}" min="0" max="${PESO_MAXIMO}" step="0.25" value="${pesos[i]}" aria-label="Peso de ${I.nombre(p)}" aria-valuetext="${numero((pesos[i] / total) * 100, 1)} %"></div></li>`).join("")}</ul></section>
       <section class="tarjeta" data-ayuda="elegida"><header><h2>${esc(regionDe(r).n)}</h2></header>
         <dl class="par">${cifra(cambiado ? "Puntaje con estos pesos" : "Puntaje general", numero(puntajes[j], 2), cambiado ? `${numero(publicado[j], 2)} publicado` : "Pesos iguales", "es-principal")}${cifra(cambiado ? "Puesto con estos pesos" : "Puesto", `${nuevos[j]}<small> de ${TOTAL}</small>`, cambiado ? `${puestos[j]} publicado` : "Pesos iguales", "es-principal")}</dl>

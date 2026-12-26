@@ -68,6 +68,11 @@ IncoreR Web, al elegir un indicador en "Panorama":
 * En el teléfono, las listas largas de "Región" muestran cinco indicadores y un botón
   para ver el resto.
 
+IncoreR Web, en "Simulador" y "Ponderación":
+
+* En el teléfono, el puntaje y el puesto siguen a la vista mientras se mueven los
+  controles.
+
 # incorer 0.7.0
 
 Peso de los pilares:

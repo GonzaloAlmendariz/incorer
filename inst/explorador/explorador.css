@@ -135,7 +135,7 @@ h3 { margin: var(--e-5) 0 var(--e-2); font-size: var(--t-apoyo); font-weight: 60
 .definicion { max-width: 110ch; padding: 0 var(--e-1); color: var(--tinta-2); font-size: var(--t-cuerpo); }
 .definicion b { margin-right: var(--e-1); color: var(--tinta); font-weight: 600; }
 .panel-region .par + .par { margin-top: var(--e-3); }
-.ver-resto { display: none; }
+.ver-resto, .marcador { display: none; }
 .advertencia { padding: var(--e-2) var(--e-4); border-radius: var(--r-2); background: var(--atencion-fondo); color: var(--atencion); font-size: var(--t-apoyo); }
 .tarjeta > .advertencia { margin: var(--e-3) 0; }
 .vacio { display: grid; place-items: center; align-content: center; gap: var(--e-4); min-height: 260px; padding: var(--e-5); text-align: center; color: var(--tinta-2); }
@@ -805,6 +805,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .puntaje { grid-template-columns: 28px; }
   .puntaje .barra-dato { display: none; }
   .resultado { position: static; order: -1; }
+  .marcador { position: sticky; top: 56px; z-index: 5; display: flex; justify-content: space-between; gap: var(--e-3); margin: var(--e-3) calc(var(--e-4) * -1) 0; padding: var(--e-3) var(--e-4); background: var(--lila); color: var(--tinta-2); font-size: var(--t-cuerpo); }
+  .marcador b { color: var(--tinta); font-weight: 600; }
   .controles > li { grid-template-columns: minmax(0, 1fr) 44px auto; gap: 2px var(--e-1); }
   .controles .deslizador, .controles .efecto { grid-column: 1 / -1; }
   .controles .nombre { grid-column: 1; grid-row: 1; }
@@ -844,11 +846,12 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   @page { size: A4 landscape; margin: 10mm; }
   html { background: #fff; }
   #app { display: block; }
-  .salto, .lateral, .inferior, .herramientas, .barra, #aviso, #globo, .es-imagen, .portada-resumen .boton { display: none !important; }
+  .salto, .lateral, .inferior, .herramientas, .barra, #aviso, #globo, .es-imagen, .marcador, .ver-resto, .portada-resumen .boton { display: none !important; }
   .encabezado { position: static; height: auto; padding: 0 0 var(--e-3); border: 0; background: none; }
   .pantalla { zoom: .68; padding: 0; }
   .tarjeta { break-inside: avoid; border: 1px solid var(--linea); }
   .grafico > svg { width: 100%; height: 100%; }
+  .lista-breve.es-larga:not(.es-abierta) li:nth-child(n + 6) { display: list-item; }
   .rejilla-region { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
   .rejilla-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rejilla-tres > :last-child { grid-column: auto; }
