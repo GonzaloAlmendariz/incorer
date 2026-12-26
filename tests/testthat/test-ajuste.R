@@ -118,3 +118,11 @@ test_that("los argumentos propios de cada marca se conservan", {
                    general_largo(c(2024, 2025), regiones = c("Cusco", "Puno"))$layers)
   expect_true("seed" %in% rotulo[[1]]$geom$parameters())
 })
+
+test_that("un gráfico con muchos paneles avisa si falta alto", {
+  usar_base_sintetica()
+  g <- valor_dispersion(2025, "SAL")
+  expect_message(.en_archivo(g, 7, 2.5), "Se lee mejor con un alto de")
+  expect_no_message(.en_archivo(g, 7, 8))
+  expect_no_message(.en_archivo(general_barras(2025), 4, 3))
+})

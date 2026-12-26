@@ -73,6 +73,9 @@ Tamaño de los gráficos:
 * En un gráfico con menos área que 5.8 por 5.2 pulgadas, la letra, los puntos y las
   líneas se reducen en la misma proporción. Los datos conservan su espacio en el
   panel de RStudio de una laptop.
+  Si hay demasiados paneles para el alto disponible, un aviso indica el recomendado.
+* En `valor_largo()` las líneas ya no se cortan en el borde de su panel y los ejes
+  llevan menos marcas.
 * En un gráfico angosto, la leyenda se reparte en filas, y los nombres y valores junto
   a los datos se reducen. Antes se cortaban en el borde.
 * En un mapa pequeño, los nombres se reducen con él y no salen de su región.

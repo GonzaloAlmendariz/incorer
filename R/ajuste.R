@@ -21,7 +21,7 @@ ggplot_add.incore_tema <- function(object, plot, ...) {
 #' @exportS3Method ggplot2::ggplot_build
 ggplot_build.incore_grafico <- function(plot, ...) {
   class(plot) <- setdiff(class(plot), "incore_grafico")
-  plot <- .a_escala(plot, .escala_dispositivo())
+  plot <- .a_escala(plot, .escala_dispositivo(.filas_paneles(plot)))
   tema <- plot$theme
   marcar <- function(tema, partes, clase) {
     for (parte in partes) {
@@ -53,11 +53,31 @@ ggplot_build.incore_grafico <- function(plot, ...) {
 # están hechos para su tamaño.
 .medida_minima <- c(ancho = 5.8, alto = 5.2)
 
-.escala_dispositivo <- function() {
+# Los paneles con escala y unidad propias, como los de valor_dispersion(), llevan
+# varios renglones cada uno y necesitan un alto mínimo por fila.
+.filas_paneles <- function(plot) {
+  columnas <- plot$facet$params$ncol
+  if (!isTRUE(plot$facet$params$free$y) || is.null(columnas) ||
+      is.null(plot$data$panel)) {
+    return(0)
+  }
+  ceiling(length(unique(plot$data$panel)) / columnas)
+}
+
+.escala_dispositivo <- function(filas = 0) {
   if (grDevices::dev.cur() == 1L || isTRUE(getOption("incorer.tamano_fijo"))) {
     return(1)
   }
-  max(0.6, min(1, sqrt(prod(grDevices::dev.size("in")) / prod(.medida_minima))))
+  medida <- grDevices::dev.size("in")
+  necesario <- if (filas > 0) 1 + 1.15 * filas else 0
+  if (medida[2] < necesario - 0.05) {
+    message("El gráfico tiene ", filas, " filas de paneles y puede quedar apretado. ",
+            "Se lee mejor con un alto de ", format(ceiling(necesario * 2) / 2),
+            " pulgadas o más.")
+  }
+  por_area <- sqrt(prod(medida) / prod(.medida_minima))
+  por_filas <- if (filas > 0) medida[2] / (1.2 + 1.2 * filas) else 1
+  max(0.55, min(1, max(0.6, por_area), por_filas))
 }
 
 .reemplazar_escala <- function(plot, original, escala) {

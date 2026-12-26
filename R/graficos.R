@@ -296,6 +296,8 @@
       scales = if (libre) "free_y" else "fixed",
       labeller = ggplot2::label_wrap_gen(25)
     )
+    # Con escala propia, los extremos quedan junto al borde y se cortaban.
+    if (libre) p <- p + ggplot2::coord_cartesian(clip = "off")
   }
 
   # Marcas que caben en el ancho de cada panel.
@@ -317,6 +319,7 @@
     ggplot2::scale_y_continuous(
       limits = limites,
       breaks = if (libre) ggplot2::waiver() else .marcas_puntaje(limites),
+      n.breaks = if (libre && paneles > 3) 4 else 5,
       labels = .marca_eje
     ) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),

@@ -428,7 +428,11 @@ valor_largo <- function(ediciones = NULL,
     por_indicador = juntos
   )
   if (valor && length(unidades) == 1 && unidades == "Porcentaje") {
-    p <- p + ggplot2::scale_y_continuous(labels = function(x) paste0(x, "%"))
+    # Reemplaza la escala anterior, y ggplot2 lo avisaría en cada gráfico.
+    p <- suppressMessages(
+      p + ggplot2::scale_y_continuous(labels = function(x) paste0(x, "%"),
+                                      n.breaks = if (length(codigos) > 3) 4 else 5)
+    )
   }
   p
 }
