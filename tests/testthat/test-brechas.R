@@ -26,6 +26,20 @@ test_that("solo se usan indicadores con dato en todas las ediciones", {
   expect_length(unique(unname(por_edicion)), 1)
 })
 
+test_that("una región se compara con los dos grupos", {
+  usar_base_sintetica()
+  x <- brecha_regiones(c(2024, 2025), region = "Cusco")
+  expect_equal(x$distancia, x$superior - x$puntaje)
+  expect_equal(x[1:7], brecha_regiones(c(2024, 2025)))
+  df <- .puntajes_comparables(c(2024, 2025))
+  y <- brecha_regiones(c(2024, 2025), pilar = "SAL", region = "Cusco")
+  expect_equal(y$puntaje[1], df$puntaje[df$region == "Cusco" &
+                                          df$ind_cod == y$codigo[1] &
+                                          df$edicion == y$edicion[1]])
+  expect_dibuja(general_brechas(c(2024, 2025), region = "Cusco"))
+  expect_error(brecha_regiones(c(2024, 2025), region = "Bogotá"))
+})
+
 test_that("los argumentos de la brecha se validan", {
   usar_base_sintetica()
   expect_error(brecha_regiones(2025), "ediciones")

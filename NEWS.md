@@ -6,6 +6,7 @@ Brecha entre regiones:
   con el de las más bajas, en el índice, los pilares o los indicadores.
   `general_brechas()` dibuja su evolución. El cálculo usa solo los indicadores con
   dato en todas las ediciones elegidas y una misma escala.
+  Con `region` se agrega una región y su distancia a las más altas.
 * IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
   grupo y el cambio por pilar o indicador.
   También indica cuánto le falta a la región elegida para alcanzar el promedio de las

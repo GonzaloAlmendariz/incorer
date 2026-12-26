@@ -5,9 +5,21 @@
 \alias{general_brechas}
 \title{Brecha entre las regiones con mayor y menor puntaje}
 \usage{
-brecha_regiones(ediciones, pilar = NULL, n = 5, usar_codigos = TRUE)
+brecha_regiones(
+  ediciones,
+  pilar = NULL,
+  n = 5,
+  usar_codigos = TRUE,
+  region = NULL
+)
 
-general_brechas(ediciones, pilar = NULL, n = 5, usar_codigos = TRUE)
+general_brechas(
+  ediciones,
+  pilar = NULL,
+  n = 5,
+  usar_codigos = TRUE,
+  region = NULL
+)
 }
 \arguments{
 \item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
@@ -18,11 +30,16 @@ Con un pilar, por código o nombre, la de sus indicadores.}
 \item{n}{Número de regiones de cada grupo, de 1 a 12.}
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
+
+\item{region}{Una región que se compara con los dos grupos, por nombre o código.
+Con \code{NULL} no se incluye ninguna.}
 }
 \value{
 \code{brecha_regiones()} devuelve un tibble con una fila por edición y dato:
 el promedio de las regiones más altas en \code{superior}, el de las más bajas en
-\code{inferior}, la \code{brecha} y el número de \code{indicadores} del cálculo.
+\code{inferior}, la \code{brecha} y el número de \code{indicadores} del cálculo. Con \code{region}
+se agregan su \code{puntaje} y su \code{distancia} al promedio de las más altas, que es
+negativa si lo supera.
 \code{general_brechas()} devuelve un gráfico de ggplot2.
 }
 \description{
@@ -45,6 +62,7 @@ cerca de ese límite, parte de la reducción de la brecha se debe a él.
 brecha_regiones(c(2016, 2025))
 general_brechas(2016:2025)
 general_brechas(2018:2025, pilar = "SAL")
+general_brechas(2016:2025, region = "Puno")
 }
 }
 \seealso{

@@ -705,6 +705,14 @@ brecha_regiones(c(2016, 2025)) |>
 general_brechas(2016:2025)
 ```
 
+Con `region`, una línea discontinua muestra dónde está esa región. `brecha_regiones()` agrega su distancia al promedio de las regiones más altas.
+
+```{r}
+#| fig-cap: "Puno y la brecha entre regiones por pilar, INCORE 2016 a 2025"
+#| fig-height: 6.2
+general_brechas(2016:2025, region = "Puno")
+```
+
 Con un pilar, el gráfico muestra cada uno de sus indicadores.
 
 ```{r}

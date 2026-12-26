@@ -750,7 +750,7 @@ function codigoR() {
   }
   if (p === "brechas") {
     const { desde, hasta } = periodoDe(), t = hasta - desde === 1 ? `c(${desde}, ${hasta})` : `${desde}:${hasta}`, q = pilar === "GEN" ? "" : `, pilar = "${pilar}"`;
-    return [`brecha_regiones(${t}${q})`, `general_brechas(${t}${q})`];
+    return [`brecha_regiones(${t}${q}, region = ${n(r)})`, `general_brechas(${t}${q}, region = ${n(r)})`];
   }
   if (p === "ponderacion") {
     const w = escribirPesos(leerPesos(Q.w)), v = Q.k === INICIAL.k ? "" : `, variacion = ${Number(Q.k) / 100}`;

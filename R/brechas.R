@@ -58,9 +58,13 @@
 #' @param pilar Con `NULL`, la brecha del puntaje general y de los seis pilares.
 #'   Con un pilar, por código o nombre, la de sus indicadores.
 #' @param n Número de regiones de cada grupo, de 1 a 12.
+#' @param region Una región que se compara con los dos grupos, por nombre o código.
+#'   Con `NULL` no se incluye ninguna.
 #' @return `brecha_regiones()` devuelve un tibble con una fila por edición y dato:
 #'   el promedio de las regiones más altas en `superior`, el de las más bajas en
-#'   `inferior`, la `brecha` y el número de `indicadores` del cálculo.
+#'   `inferior`, la `brecha` y el número de `indicadores` del cálculo. Con `region`
+#'   se agregan su `puntaje` y su `distancia` al promedio de las más altas, que es
+#'   negativa si lo supera.
 #'   `general_brechas()` devuelve un gráfico de ggplot2.
 #' @seealso [general_cambio()] para el cambio de cada región.
 #' @examples
@@ -68,15 +72,17 @@
 #' brecha_regiones(c(2016, 2025))
 #' general_brechas(2016:2025)
 #' general_brechas(2018:2025, pilar = "SAL")
+#' general_brechas(2016:2025, region = "Puno")
 #' }
 #' @export
 brecha_regiones <- function(ediciones, pilar = NULL, n = 5,
-                            usar_codigos = TRUE) {
+                            usar_codigos = TRUE, region = NULL) {
   ediciones <- .varias_ediciones(ediciones, minimo = 2L)
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1 || n > 12 ||
       n != round(n)) {
     stop("`n` debe ser un número entero de 1 a 12.", call. = FALSE)
   }
+  if (!is.null(region)) region <- .una_region(region, usar_codigos)
   df <- .puntajes_comparables(ediciones)
 
   if (is.null(pilar)) {
@@ -116,15 +122,24 @@ brecha_regiones <- function(ediciones, pilar = NULL, n = 5,
   salida$brecha <- salida$superior - salida$inferior
   salida$nombre <- nombres[match(salida$codigo, orden)]
   salida <- salida[order(match(salida$codigo, orden), salida$edicion), ]
-  tibble::as_tibble(salida[c("codigo", "nombre", "edicion", "superior",
-                             "inferior", "brecha", "indicadores")])
+  columnas <- c("codigo", "nombre", "edicion", "superior", "inferior", "brecha",
+                "indicadores")
+  if (!is.null(region)) {
+    propia <- df[df$region == region, ]
+    salida$puntaje <- propia$puntaje[match(paste(salida$codigo, salida$edicion),
+                                           paste(propia$codigo, propia$edicion))]
+    salida$distancia <- salida$superior - salida$puntaje
+    columnas <- c(columnas, "puntaje", "distancia")
+  }
+  tibble::as_tibble(salida[columnas])
 }
 
 #' @rdname brecha_regiones
 #' @export
 general_brechas <- function(ediciones, pilar = NULL, n = 5,
-                            usar_codigos = TRUE) {
-  df <- brecha_regiones(ediciones, pilar, n, usar_codigos)
+                            usar_codigos = TRUE, region = NULL) {
+  df <- brecha_regiones(ediciones, pilar, n, usar_codigos, region)
+  if (!is.null(region)) region <- .una_region(region, usar_codigos)
   ediciones <- sort(unique(df$edicion))
   if (is.null(pilar)) {
     usados <- df$indicadores[df$codigo == "GEN"][1]
@@ -147,6 +162,15 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
   )
   extremo$y_superior <- pmax(extremo$superior, df$superior[otro], na.rm = TRUE)
   extremo$y_inferior <- pmin(extremo$inferior, df$inferior[otro], na.rm = TRUE)
+  if (!is.null(region)) {
+    # La línea de la región no cruza un número que esté a su lado.
+    for (propio in list(extremo$puntaje, df$puntaje[otro])) {
+      sobre <- which(propio > extremo$y_superior & propio < extremo$y_superior + 1.6)
+      extremo$y_superior[sobre] <- propio[sobre]
+      bajo <- which(propio < extremo$y_inferior & propio > extremo$y_inferior - 1.6)
+      extremo$y_inferior[bajo] <- propio[bajo]
+    }
+  }
   cambio <- vapply(split(extremo, extremo$codigo), function(x) {
     x <- x[order(x$edicion), ]
     paste0("Brecha: ", paste(sprintf("%.2f", x$brecha), "en", x$edicion,
@@ -165,6 +189,15 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
              max(ediciones)))
   } else {
     ediciones
+  }
+  leyenda <- if (n == 1) {
+    c("Región con mayor puntaje", "Región con menor puntaje")
+  } else {
+    paste("Las", n, "con", c("mayor", "menor"), "puntaje")
+  }
+  linea_region <- if (!is.null(region)) {
+    ggplot2::geom_line(ggplot2::aes(y = .data$puntaje, colour = "region"),
+                       linewidth = 0.8, linetype = "42", na.rm = TRUE)
   }
   numero <- function(columna, ajuste) {
     .g_texto(
@@ -185,6 +218,7 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
                                     colour = "superior"), linewidth = 1) +
     ggplot2::geom_line(ggplot2::aes(y = .data$inferior,
                                     colour = "inferior"), linewidth = 1) +
+    linea_region +
     numero("superior", -0.7) + numero("inferior", 1.6) +
     .g_texto_panel(data = textos,
                    ggplot2::aes(-Inf, Inf, label = .data$texto), hjust = 0,
@@ -192,13 +226,10 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
     ggplot2::facet_wrap(~panel, ncol = 3,
                         labeller = ggplot2::as_labeller(nombres)) +
     ggplot2::scale_colour_manual(
-      values = c(superior = .color[["oscuro"]], inferior = .color[["magenta"]]),
-      breaks = c("superior", "inferior"),
-      labels = if (n == 1) {
-        c("Región con mayor puntaje", "Región con menor puntaje")
-      } else {
-        paste("Las", n, "con", c("mayor", "menor"), "puntaje")
-      }, name = NULL
+      values = c(superior = .color[["oscuro"]], region = .color[["tinta"]],
+                 inferior = .color[["magenta"]]),
+      breaks = c("superior", if (!is.null(region)) "region", "inferior"),
+      labels = append(leyenda, region, 1), name = NULL
     ) +
     ggplot2::scale_x_continuous(breaks = marcas,
                                 expand = ggplot2::expansion(mult = 0.06)) +
@@ -222,6 +253,7 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
     ) +
     tema_incore() +
     ggplot2::theme(
+      legend.key.width = if (!is.null(region)) ggplot2::unit(26, "pt"),
       panel.spacing.y = ggplot2::unit(16, "pt"),
       panel.spacing.x = ggplot2::unit(18, "pt"),
       strip.text = ggplot2::element_text(margin = ggplot2::margin(4, 0, 17, 0))
