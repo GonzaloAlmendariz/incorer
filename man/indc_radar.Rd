@@ -10,7 +10,7 @@ indc_radar(
   indicadores = "ALL",
   regiones = "AUTO3",
   usar_codigos = TRUE,
-  etiquetas_indicadores = c("codigo", "nombre"),
+  etiquetas_indicadores = c("nombre", "codigo"),
   max_regiones = 6,
   alpha = 0.12,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
@@ -29,7 +29,7 @@ la región de mayor promedio, la central y la de menor promedio.}
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
 
-\item{etiquetas_indicadores}{\code{"codigo"} o \code{"nombre"}.}
+\item{etiquetas_indicadores}{\code{"nombre"} o \code{"codigo"}.}
 
 \item{max_regiones}{Número de regiones a partir del cual se advierte que las
 líneas se superponen.}
@@ -50,7 +50,6 @@ Radar de los indicadores de un pilar
 }
 \examples{
 \dontrun{
-indc_radar(2025, "EDU", regiones = c("AQP", "LOR"),
-           etiquetas_indicadores = "nombre")
+indc_radar(2025, "EDU", regiones = c("AQP", "LOR"))
 }
 }

@@ -60,6 +60,9 @@ small { font-size: var(--t-cuerpo); font-weight: 500; color: var(--tinta-3); }
 .titulo-pantalla { display: grid; justify-items: start; min-width: 0; }
 .titulo-pantalla h1 { line-height: 1.15; }
 .fuente { padding: 1px 0; border: 0; background: none; color: var(--tinta-2); font-size: var(--t-apoyo); text-align: left; text-decoration: underline; text-decoration-color: var(--linea-control); text-underline-offset: 3px; cursor: pointer; }
+.fuente { position: relative; }
+.fuente::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 26px; transform: translateY(-50%); }
+@media (pointer: coarse) { .fuente::after { height: 44px; } }
 .fuente:hover { color: var(--marca); }
 .fuente .es-breve { display: none; }
 .pie b { color: var(--tinta-2); font-weight: 600; }
@@ -112,6 +115,8 @@ select:hover { border-color: var(--linea-control); }
 .tarjeta > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--e-4); min-height: 32px; margin-bottom: var(--e-3); }
 .tarjeta > header .boton { min-height: max(32px, var(--alto-compacto)); margin-right: calc(var(--e-3) * -1); }
 .al-lado { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
+/* Un subtítulo largo se parte en líneas sin bajar los botones a otra fila */
+.tarjeta > header > div:first-child:not(.al-lado) { flex: 1 1 0; min-width: 62%; }
 .tarjeta > header .es-imagen { width: max(32px, var(--alto-compacto)); margin-right: -7px; color: var(--tinta-2); }
 .tarjeta > header.es-segundo { margin-top: var(--e-5); }
 .tarjeta > header.es-ejes { display: block; }
@@ -298,7 +303,7 @@ svg text { font: 500 12px var(--letra); }
 .carrera .fila-region[aria-pressed=true] { position: relative; z-index: 1; }
 .carrera .barra-dato i { transition: none; }
 
-.accesos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--e-4); }
+.accesos { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--e-4); }
 .acceso { display: flex; flex-direction: column; gap: 2px; padding: var(--e-4); text-decoration: none; }
 .acceso:hover .acceso-nombre { color: var(--marca); }
 .acceso-muestra { display: flex; align-items: flex-end; height: 64px; margin-bottom: var(--e-3); pointer-events: none; }
@@ -509,6 +514,31 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .es-cambiado .deslizador input::-webkit-slider-thumb { background: var(--marca); box-shadow: 0 0 0 1px var(--marca); }
 .es-cambiado .deslizador input::-moz-range-thumb { background: var(--marca); box-shadow: 0 0 0 1px var(--marca); }
 .g-eje { height: 52px; }
+
+/* Ponderación */
+.rejilla-ponderacion { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: var(--e-4); }
+.rejilla-ponderacion > .tarjeta { display: flex; flex-direction: column; }
+.rejilla-ponderacion > * { min-width: 0; }
+.columna { display: grid; grid-template-rows: auto 1fr; gap: var(--e-4); }
+.pesos { margin-top: var(--e-3); }
+.pesos > li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 0 var(--e-3); padding: var(--e-2) 0; }
+.pesos .icono { color: var(--tinta-2); }
+.pesos .deslizador { grid-column: 1 / -1; }
+.pesos .es-cambiado .valor { color: var(--marca); }
+.es-rango { margin: var(--e-4) 0 0; }
+.g-rangos { flex: 1 0 720px; margin-bottom: var(--e-3); }
+.fila-rango { cursor: pointer; }
+.fila-rango .fondo-fila { fill: transparent; }
+.fila-rango:is(:hover, .es-sobre) .fondo-fila { fill: var(--superficie-2); }
+.fila-rango.es-elegida .fondo-fila { fill: var(--marca-fondo); }
+.franja { fill: #c9d1f9; transition: x var(--m-panel) var(--curva-entra), width var(--m-panel) var(--curva-entra); }
+.es-elegida .franja { fill: #e3b3c7; }
+.publicado { fill: var(--dato-fuerte); stroke: var(--superficie); stroke-width: 1.5; }
+.es-elegida .publicado { fill: var(--marca); }
+.nuevo { fill: var(--superficie); stroke: var(--tinta); stroke-width: 1.75; }
+.cifra-rango { fill: var(--tinta); font-size: var(--t-nota); font-weight: 600; }
+.es-elegida :is(.rotulo, .cifra-rango) { fill: var(--marca); font-weight: 600; }
+.mini-rango { stroke: var(--dato); stroke-width: 2; stroke-linecap: round; }
 .punto-eje { fill: var(--dato); opacity: .35; }
 .punto-eje.es-sobre { opacity: 1; }
 .punto-antes { fill: var(--superficie); stroke: var(--tinta-2); stroke-width: 1.5; }
@@ -602,7 +632,6 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* Anchos menores */
-@media (max-width: 1360px) { .accesos > :last-child { grid-column: span 2; } }
 @media (max-width: 1200px) { .es-ayuda span, .es-codigo.boton span { display: none; } .es-ayuda, .boton.es-codigo { width: var(--alto-control); padding: 0; } }
 @media (max-width: 1640px) { .pestanas .icono { display: none; } }
 @media (max-width: 1360px) {
@@ -633,6 +662,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .rejilla-region { grid-template-columns: minmax(0, 1fr); }
   .lista-pilares { grid-template-columns: 1fr 1fr; }
   .rejilla-simulador { grid-template-columns: minmax(0, 1fr) 300px; }
+  .rejilla-ponderacion { grid-template-columns: 300px minmax(0, 1fr); }
   .rejilla-relacion { grid-template-columns: minmax(0, 1fr) 260px; }
   .rejilla-tres > :last-child { grid-column: 1 / -1; }
   .lectura .tarjeta { grid-column: span 3; }
@@ -664,7 +694,6 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .elegida-cabeza { padding-top: 0; border-top: 0; }
   .portada-mapa .g-portada { flex: none; height: 440px; min-height: 0; }
   .g-cambios { height: 330px; }
-  .accesos > :last-child { grid-column: span 2; }
   .buscador-grande kbd { display: none; }
   .accesos { grid-template-columns: 1fr 1fr; gap: var(--e-3); }
   .portada-inicio .carrera { height: 440px; }
@@ -704,7 +733,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .barra .segmentado { flex: 1; }
   .barra > .boton.al-final { width: 100%; }
   .barra .segmentado button { flex: 1; justify-content: center; }
-  .rejilla-panorama, .rejilla-tres, .rejilla-dos, .rejilla-relacion, .rejilla-simulador, .lista-pilares { grid-template-columns: minmax(0, 1fr); }
+  .rejilla-panorama, .rejilla-tres, .rejilla-dos, .rejilla-relacion, .rejilla-simulador, .rejilla-ponderacion, .lista-pilares { grid-template-columns: minmax(0, 1fr); }
   .rejilla-tres > :last-child { grid-column: auto; }
   .siguiente { grid-column: auto; }
   .rejilla-simulador > :first-child { grid-row: auto; }

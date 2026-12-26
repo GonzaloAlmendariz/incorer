@@ -106,6 +106,28 @@ function crearIndice(datos) {
     return pilares.map((p, i) => ({ p, aporte: (b[i].v - a[i].v) / pilares.length, ajustado: a[i].ajustado || b[i].ajustado }));
   };
 
+  // Puntaje general y puesto de cada región con otros pesos para los pilares, como en ponderar_pilares()
+  const perfiles = new Map();
+  const perfilesDe = (e) => {
+    if (!perfiles.has(e)) perfiles.set(e, datos.regiones.map((x) => pilaresCoherentes(e, x.c).map((p) => p.v)));
+    return perfiles.get(e);
+  };
+  const ponderar = (e, pesos) => {
+    const total = pesos.reduce((s, w) => s + w, 0);
+    return perfilesDe(e).map((v) => v.reduce((s, x, k) => s + x * pesos[k], 0) / total);
+  };
+  // Mejor puesto, puesto más bajo y proporción de veces que conserva el publicado, con todas las
+  // combinaciones en las que cada pilar pesa menos, igual o más, como en rango_puestos()
+  const rangos = (e, variacion) => {
+    const niveles = [1 - variacion, 1, 1 + variacion], publicado = puestosDe("GEN", e), n = niveles.length ** pilares.length;
+    const salida = publicado.map((p) => ({ mejor: p, menor: p, conserva: 0 }));
+    for (let c = 0; c < n; c++) {
+      const puestosCaso = puestos(ponderar(e, pilares.map((_, k) => niveles[Math.floor(c / niveles.length ** k) % niveles.length])));
+      salida.forEach((s, i) => { const p = puestosCaso[i]; s.mejor = Math.min(s.mejor, p); s.menor = Math.max(s.menor, p); s.conserva += (p === publicado[i]) / n; });
+    }
+    return salida;
+  };
+
   // Valor de un indicador con el que la región supera una meta de puntaje general, o null si no la alcanza
   const valorPara = (e, r, codigo, cambios, meta, { min, max, paso }) => {
     const s = escala(codigo, e), general = (v) => simular(e, r, { ...cambios, [codigo]: v }).at(-1).luego;
@@ -132,7 +154,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos,
     indicador: (c) => porCodigo.get(c),
   };
 }

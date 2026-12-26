@@ -8,7 +8,7 @@ general_heatmap(
   ediciones,
   regiones = "ALL",
   usar_codigos = TRUE,
-  ordenar = c("ninguno", "por_ultimo", "por_promedio"),
+  ordenar = c("por_ultimo", "por_promedio", "ninguno"),
   paleta = c("incorer", "blues", "greens", "viridis", "cividis", "magma", "divergente"),
   anotar = FALSE,
   mostrar_leyenda = TRUE
@@ -23,9 +23,8 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
 
-\item{ordenar}{Orden de las regiones: \code{"ninguno"} es alfabético,
-\code{"por_ultimo"} usa la última edición y \code{"por_promedio"}, el promedio del
-periodo.}
+\item{ordenar}{Orden de las regiones: \code{"por_ultimo"} usa la última edición,
+\code{"por_promedio"}, el promedio del periodo, y \code{"ninguno"} es alfabético.}
 
 \item{paleta}{Paleta de colores continua.}
 
@@ -42,6 +41,6 @@ Mapa de calor del puntaje general por edición
 }
 \examples{
 \dontrun{
-general_heatmap(2016:2025, ordenar = "por_ultimo", anotar = TRUE)
+general_heatmap(2016:2025, anotar = TRUE)
 }
 }

@@ -218,11 +218,26 @@ function dibujarCambios({ w, h }, { filas, elegida, promedio }) {
   return svg(w, h, `<line class="cuadricula" x1="0" x2="${w - lado}" y1="${y(0)}" y2="${y(0)}"/><line class="recta" x1="0" x2="${w - lado + 4}" y1="${y(promedio)}" y2="${y(promedio)}"/>${barras}<text class="rotulo" x="${w}" y="${y(promedio) + 4}" text-anchor="end">Promedio <tspan class="cifra">${formato(promedio)}</tspan></text>`);
 }
 
+// Una fila por región: la franja va del mejor puesto al más bajo y el punto es el publicado
+function dibujarRangos({ w, h }, { filas, elegida, cambiado }) {
+  const izquierda = Math.min(130, w * 0.32), derecha = 58, pie = 26, n = filas.length, paso = (h - pie) / n, grosor = Math.min(12, paso * 0.5);
+  const x = (v) => izquierda + 10 + ((v - 1) / Math.max(1, n - 1)) * (w - izquierda - derecha - 20);
+  const eje = [1, 5, 10, 15, 20, 25].filter((v) => v <= n).map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - pie}"/><text class="eje" x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join("");
+  return svg(w, h, eje + filas.map((f, i) => {
+    const y = paso * (i + 0.5), cx = x(f.nuevo), d = 6;
+    return `<g data-k="${f.r}" data-r="${f.r}" class="fila-rango${f.r === elegida ? " es-elegida" : ""}"><rect class="fondo-fila" x="0" y="${y - paso / 2}" width="${w}" height="${paso}" rx="4"/><text class="rotulo" x="6" y="${y + 4}">${esc(f.n)}</text><rect class="franja" x="${x(f.mejor) - grosor / 2}" y="${y - grosor / 2}" width="${x(f.menor) - x(f.mejor) + grosor}" height="${grosor}" rx="${grosor / 2}"/><circle class="publicado" cx="${x(f.puesto)}" cy="${y}" r="5"/>${cambiado && f.nuevo !== f.puesto ? `<path class="nuevo" d="M${cx} ${y - d}L${cx + d} ${y}L${cx} ${y + d}L${cx - d} ${y}Z"/>` : ""}<text class="cifra-rango" x="${w - 6}" y="${y + 4}" text-anchor="end">${textoRango(f)}</text></g>`;
+  }).join(""), "rangos");
+}
+
 // Versiones reducidas para los accesos de la pantalla de inicio
 function miniLineas({ w, h }, series) {
   const [min, max] = extremos(series.flatMap((s) => s.v)), n = series[0].v.length - 1;
   const punto = (v, i) => (v === null ? null : [4 + (i / Math.max(1, n)) * (w - 8), h - 5 - ((v - min) / (max - min || 1)) * (h - 10)]);
   return svg(w, h, series.map((s) => `<path class="mini-linea" stroke="${s.color}" d="${trazo(s.v.map(punto))}"/>`).join(""));
+}
+function miniRangos({ w, h }, rangos) {
+  const n = rangos.length, x = (v) => 4 + ((v - 1) / (n - 1)) * (w - 8), paso = h / n;
+  return svg(w, h, rangos.map((r, i) => `<line class="mini-rango" x1="${x(r.mejor)}" x2="${x(r.menor) + 0.1}" y1="${paso * (i + 0.5)}" y2="${paso * (i + 0.5)}"/>`).join(""));
 }
 function miniPuntos({ w, h }, vx, vy, recta) {
   const [ex, ey] = [extremos(vx), extremos(vy)], x = (v) => 6 + ((v - ex[0]) / (ex[1] - ex[0] || 1)) * (w - 12), y = (v) => h - 6 - ((v - ey[0]) / (ey[1] - ey[0] || 1)) * (h - 12);

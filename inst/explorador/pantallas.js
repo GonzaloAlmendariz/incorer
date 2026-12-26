@@ -19,6 +19,7 @@ const trazos = {
   comparacion: "M5 20V11M10 20V5M14 20v-6M19 20V8",
   relacion: "M4 4v16h16M9 15.5h.01M12 11h.01M15.5 13h.01M17.5 7h.01M9 9.5h.01",
   simulador: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
+  ponderacion: "M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5zM2.5 13a2.5 2.5 0 0 0 5 0M16.5 13a2.5 2.5 0 0 0 5 0",
   datos: "M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14",
   buscar: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   codigo: "m8 7-5 5 5 5M16 7l5 5-5 5",
@@ -43,12 +44,13 @@ const PANTALLAS = [
   { id: "matriz", n: "Matriz", alias: "mapa de calor todas las regiones indicadores heatmap" },
   { id: "relacion", n: "Relación", alias: "dispersión correlación" },
   { id: "simulador", n: "Simulador", alias: "escenario simular puntaje" },
+  { id: "ponderacion", n: "Ponderación", alias: "pesos de los pilares sensibilidad robustez rango de puestos ponderar" },
   { id: "datos", n: "Datos", alias: "tabla descargar csv" },
   { id: "acerca", n: "Acerca del índice", breve: "Acerca de", alias: "metodología cálculo fuentes autor licencia citar cita condiciones usos" },
 ];
 
 // Dirección: solo se escribe lo que difiere del valor inicial
-const INICIAL = { e: String(EDICION), d: "GEN", m: "puntaje", g: "", x: "INF7", y: "LAB2", s: "", o: "", a: "", v: "" };
+const INICIAL = { e: String(EDICION), d: "GEN", m: "puntaje", g: "", x: "INF7", y: "LAB2", s: "", o: "", a: "", v: "", w: "", k: "50" };
 function direccion(pantalla, cambios = {}) {
   const q = { ...Q, ...cambios };
   const partes = Object.entries(q).filter(([k, v]) => k !== "p" && v !== undefined && v !== null && String(v) !== "" && String(v) !== INICIAL[k]);
@@ -166,6 +168,7 @@ function inicio() {
       ${acceso("matriz", `Las ${TOTAL} regiones y los ${D.indicadores.length} indicadores`, `<span class="mini-tabla es-densa">${orden.slice(0, 7).flatMap((i) => D.indicadores.slice(0, 20).map((c) => `<i style="background:${tono(I.fila(c.c, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
       ${acceso("relacion", "Asociación entre dos indicadores", figura("mini-puntos", (c) => miniPuntos(c, I.fila(Q.x, medidaRelacion(Q.x), e), I.fila(Q.y, medidaRelacion(Q.y), e), cor), ""))}
       ${acceso("simulador", "Puntaje si cambia el valor de un indicador", figura("mini-eje", (c) => dibujarEje(c, { puntajes, j, luego: puntajes[j] + 0.6, marcas: false }), ""))}
+      ${acceso("ponderacion", "Puesto si cambia el peso de los pilares", figura("mini-rangos", (c) => miniRangos(c, orden.map((i) => rangosDe(e)[i])), ""))}
       ${acceso("datos", "Tablas de cada edición en CSV", `<span class="mini-tabla">${orden.slice(0, 4).flatMap((i) => I.pilares.map((p) => `<i style="background:${tono(I.fila(p, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
     </nav>
     ${previa ? `<section class="tarjeta"><header><h2>Cambio del puntaje general</h2><div class="al-lado"><p class="nota">De ${previa} a ${e}, en puntos</p>${botonImagen("cambios", "Cambio del puntaje general por región", `De ${previa} a ${e}, en puntos`)}</div></header>${figura("cambios", (c) => dibujarCambios(c, { filas: cambios, elegida: r, promedio: I.promedio(cambios.map((x) => x.v)) }), `Cambio del puntaje general de cada región, de ${previa} a ${e}`)}</section>` : ""}${PIE}`;
@@ -386,6 +389,8 @@ function resumenRegion(e, r) {
     const total = f[j] - I.fila("GEN", "puntaje", desde)[j], aportes = [...I.aportes(desde, e, r)].sort((a, b) => (b.aporte - a.aporte) * (total < 0 ? -1 : 1)), mayor = aportes[0];
     texto.push(Math.abs(total) < 0.005 ? `Su puntaje general es el mismo que en ${desde}.` : `Desde ${desde}, su puntaje general ${total > 0 ? "subió" : "bajó"} ${numero(Math.abs(total), 2)} puntos, y el pilar que más ${total > 0 ? "aportó al aumento" : "influyó en la baja"} fue ${I.nombre(mayor.p)} (${conSigno(mayor.aporte, 2)}).`);
   }
+  const x = rangosDe(e)[j], p = I.puestosDe("GEN", e)[j];
+  texto.push(x.mejor === x.menor ? `Mantiene el puesto ${p} aunque cambie el peso de los pilares.` : `Si cambia el peso de los pilares, su puesto varía entre el ${x.mejor} y el ${x.menor}.`);
   return texto;
 }
 
@@ -562,6 +567,46 @@ function dibujarEje({ w, h }, { puntajes, j, luego, marcas = true }) {
   return svg(w, h, `<line class="cuadricula" x1="10" x2="${w - 10}" y1="${y}" y2="${y}"/>${puntos}<circle class="punto-antes" cx="${x(puntajes[j])}" cy="${y}" r="6"/><circle data-k="sim" data-r="${D.regiones[j].c}" class="punto-luego" cx="${x(luego)}" cy="${y}" r="7"/>${marcas ? `<text class="eje" x="10" y="${h - 2}">${numero(min, 2)}</text><text class="eje" x="${w - 10}" y="${h - 2}" text-anchor="end">${numero(max, 2)}</text>` : ""}`);
 }
 
+// Ponderación ---------------------------------------------------------------------------
+
+const PESO_MAXIMO = 3;
+// Pesos en la dirección: solo los que difieren de 1. Sin ningún peso, vuelven a ser iguales.
+function leerPesos(w) {
+  const p = Object.fromEntries((w ?? "").split(",").map((x) => x.split(":")).filter(([c, v]) => I.pilares.includes(c) && v !== "" && Number(v) >= 0 && Number(v) <= PESO_MAXIMO).map(([c, v]) => [c, Number(v)]));
+  const pesos = I.pilares.map((c) => p[c] ?? 1);
+  return pesos.some((v) => v > 0) ? pesos : I.pilares.map(() => 1);
+}
+const escribirPesos = (pesos) => I.pilares.map((c, i) => [c, pesos[i]]).filter(([, v]) => v !== 1).map(([c, v]) => `${c}:${v}`).join(",");
+const guardados = new Map(); // son 729 combinaciones por edición: se calculan una vez
+function rangosDe(e, k = "50") {
+  if (!guardados.has(e + k)) guardados.set(e + k, I.rangos(e, Number(k) / 100));
+  return guardados.get(e + k);
+}
+const textoRango = (x) => (x.mejor === x.menor ? `${x.mejor}` : `${x.mejor} a ${x.menor}`);
+
+function ponderacion() {
+  const { e, r, k } = Q, j = I.region(r), pesos = leerPesos(Q.w), total = pesos.reduce((s, v) => s + v, 0), cambiado = pesos.some((v) => v !== pesos[0]);
+  const publicado = I.fila("GEN", "puntaje", e), puestos = I.puestosDe("GEN", e), puntajes = cambiado ? I.ponderar(e, pesos) : publicado, nuevos = cambiado ? I.puestos(puntajes) : puestos;
+  const rangos = rangosDe(e, k), v = Number(k) / 100, x = rangos[j], fijas = rangos.filter((q) => q.mejor === q.menor).length;
+  const filas = I.orden("GEN", e).map((i) => ({ r: D.regiones[i].c, n: D.regiones[i].n, puesto: puestos[i], nuevo: nuevos[i], ...rangos[i] }));
+  const detalle = `Edición ${e}. Franja: puestos que alcanza si cada pilar pesa ${1 - v}, 1 o ${1 + v}`;
+  globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `Puesto publicado|${puestos[i]}`, `Rango de puestos|${textoRango(rangos[i])}`, `Conserva el puesto|${numero(rangos[i].conserva * 100, 0)} %`, cambiado ? `Puesto con los pesos elegidos|${nuevos[i]}` : ""]; };
+  return `<div class="barra">${selectorRegion()}<div class="campo al-final"><span>Variación de cada peso</span>${segmentado("Variación de cada peso", "k", k, [["25", "25 %"], ["50", "50 %"]])}</div></div>
+    <div class="rejilla-ponderacion">
+      <div class="columna">
+      <section class="tarjeta" data-ayuda="pesos"><header><h2>Peso de los pilares</h2><button type="button" class="boton es-plano" data-h="${esc(aqui({ w: "" }))}" data-reemplazar ${escribirPesos(pesos) ? "" : 'disabled title="Los pesos son los publicados"'}>Restablecer</button></header>
+        <p class="nota">En el INCORE los seis pilares pesan lo mismo.</p>
+        <ul class="pesos">${I.pilares.map((p, i) => `<li data-k="${p}"${pesos[i] !== 1 ? ' class="es-cambiado"' : ""}>${icono(p, 18)}<span class="nombre">${I.nombre(p)}</span><span class="valor">${numero((pesos[i] / total) * 100, 1)} %</span><div class="deslizador" style="--actual:${1 / PESO_MAXIMO}"><input type="range" data-peso="${p}" min="0" max="${PESO_MAXIMO}" step="0.25" value="${pesos[i]}" aria-label="Peso de ${I.nombre(p)}" aria-valuetext="${numero((pesos[i] / total) * 100, 1)} %"></div></li>`).join("")}</ul></section>
+      <section class="tarjeta" data-ayuda="elegida"><header><h2>${esc(regionDe(r).n)}</h2></header>
+        <dl class="par">${cifra(cambiado ? "Puntaje con estos pesos" : "Puntaje general", numero(puntajes[j], 2), cambiado ? `${numero(publicado[j], 2)} publicado` : "Pesos iguales", "es-principal")}${cifra(cambiado ? "Puesto con estos pesos" : "Puesto", `${nuevos[j]}<small> de ${TOTAL}</small>`, cambiado ? `${puestos[j]} publicado` : "Pesos iguales", "es-principal")}</dl>
+        <dl class="lineas-dato es-rango"><div><dt>Rango de puestos</dt><dd>${textoRango(x)}</dd></div><div><dt>Combinaciones en las que conserva el puesto ${puestos[j]}</dt><dd>${numero(x.conserva * 100, 0)} %</dd></div></dl></section>
+      </div>
+      <section class="tarjeta" data-ayuda="rangos"><header><div><h2>Rango de puestos por región</h2><p class="nota">Punto: puesto publicado. ${detalle.replace(/^.*?\. /, "")}${cambiado ? ". Rombo: puesto con los pesos elegidos, si es distinto" : ""}</p></div><div class="al-lado">${botonImagen("rangos", "Rango de puestos según el peso de los pilares", `${detalle}. Punto: puesto publicado. El rango es un cálculo propio${cambiado ? `. Rombo: pesos de ${I.pilares.map((p, i) => `${I.nombre(p)} ${numero((pesos[i] / total) * 100, 0)} %`).join(", ")}` : ""}`)}</div></header>
+        ${figura("rangos", (c) => dibujarRangos(c, { filas, elegida: r, cambiado }), `Rango de puestos de cada región, edición ${e}. Al elegir una región, sus datos aparecen en texto.`)}
+        <p class="nota">${fijas ? `${plural(fijas, "región conserva", "regiones conservan")} el mismo puesto` : "Ninguna región conserva el mismo puesto"} en las ${3 ** I.pilares.length} combinaciones de pesos. El rango no incluye el error de muestreo de las encuestas ni la elección de los indicadores. Es un cálculo propio, no del IPE.</p></section>
+    </div>${PIE}`;
+}
+
 // Datos ---------------------------------------------------------------------------------
 
 function columnasDatos() {
@@ -616,6 +661,10 @@ function codigoR() {
   if (p === "simulador") {
     const c = Object.entries(leerCambios(Q.s)).filter(([k]) => control(k));
     return c.length ? [`simular_puntaje(${e}, ${n(r)}, c(${c.map(([k, v]) => `${k} = ${v}`).join(", ")}))`] : [`escala_indicadores(${e})`];
+  }
+  if (p === "ponderacion") {
+    const w = escribirPesos(leerPesos(Q.w)), v = Q.k === INICIAL.k ? "" : `, variacion = ${Number(Q.k) / 100}`;
+    return [...(w ? [`ponderar_pilares(${e}, c(${w.replace(/:/g, " = ").replace(/,/g, ", ")}))`] : []), `rango_puestos(${e}${v})`, `general_ponderacion(${e}${v}, resaltar = ${n(r)})`];
   }
   return [pilar === "GEN" ? `general_tabla(${e})` : `${Q.m === "valor" ? "valor" : "indc"}_tabla(${e}, "${pilar}")`];
 }

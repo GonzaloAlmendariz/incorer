@@ -1,6 +1,6 @@
 // Estado, navegación y eventos ---------------------------------------------------------
 
-const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, matriz, relacion, simulador, datos };
+const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, matriz, relacion, simulador, ponderacion, datos };
 const app = document.getElementById("app"), globo = document.getElementById("globo"), aviso = document.getElementById("aviso");
 const ATAJO = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i].c).join(",");
@@ -19,6 +19,7 @@ function leerDireccion() {
   if (!["puntaje", "valor"].includes(q.m)) q.m = "puntaje";
   if (!D.grupos[q.g]) q.g = "";
   if (q.v !== "puesto") q.v = "";
+  if (!["25", "50"].includes(q.k)) q.k = INICIAL.k;
   Q = q;
   if (I.region(q.r) < 0) q.r = D.regiones[I.orden("GEN", q.e)[0]].c;
   q.rs = q.rs === "-" ? "" : (q.rs ?? rsInicial()).split(",").filter((r, i, l) => I.region(r) >= 0 && l.indexOf(r) === i).slice(0, COLORES.length).join(",");
@@ -68,7 +69,7 @@ function graficos() {
 
 let pantallaPintada = null;
 
-const GRUPOS_MENU = [["", ["inicio"]], ["Consulta", ["panorama", "region", "comparacion"]], ["Análisis", ["matriz", "relacion", "simulador"]], ["Referencia", ["datos", "acerca"]]];
+const GRUPOS_MENU = [["", ["inicio"]], ["Consulta", ["panorama", "region", "comparacion"]], ["Análisis", ["matriz", "relacion", "simulador", "ponderacion"]], ["Referencia", ["datos", "acerca"]]];
 
 // Marco común --------------------------------------------------------------------------
 
@@ -77,7 +78,7 @@ function marco() {
   const { p, e } = Q, k = I.edicion(e), pantalla = PANTALLAS.find((x) => x.id === p);
   const destino = (x, breve) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}>${icono(x.id)}<span>${breve ?? x.breve ?? x.n}</span></a>`;
   const paso = (n, nombre, i) => { const otra = D.ediciones[k + i]; return `<button type="button" class="boton es-icono es-plano" ${otra ? `data-h="${esc(aqui({ e: otra }))}" data-reemplazar aria-label="Edición ${otra}"` : `disabled aria-label="${nombre}" title="${i < 0 ? "Es la primera edición" : "Es la edición más reciente"}"`}>${icono(n, 18)}</button>`; };
-  const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "datos", "acerca"]];
+  const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "ponderacion", "datos", "acerca"]];
   const pasos = RECORRIDOS[p];
   return `<nav class="lateral" aria-label="Pantallas"><a class="marca" href="#/inicio" aria-label="IncoreR Web, inicio">${huella([5, 7.500, 10, 8.500, 6, 9], { alto: 26, barra: 4 })}<span><b>IncoreR</b><small>Web</small></span></a>${GRUPOS_MENU.map(([nombre, ids]) => `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}"><p aria-hidden="true">${nombre}</p>` : ">"}${ids.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}<a class="externo" href="${SITIO}" target="_blank" rel="noopener">${icono("salir", 18)}<span>La Datáfora</span></a></nav>
     <div class="cuerpo"><header class="encabezado"><div class="titulo-pantalla"><h1>${pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve">Fuente: IPE</span></button></div>
@@ -195,7 +196,7 @@ function descargar(archivo, nombre) {
 const ACCIONES = {
   buscar: abrirBuscador,
   mas() {
-    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
+    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "ponderacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
       .querySelector("[data-ver-codigo]").addEventListener("click", (ev) => { ev.target.closest("dialog").close(); ACCIONES.codigo(); });
   },
   codigo() {
@@ -298,6 +299,15 @@ document.addEventListener("change", (ev) => {
 });
 document.addEventListener("input", (ev) => {
   if ("linea" in ev.target.dataset) return ir(aqui({ e: D.ediciones[ev.target.value] }), { reemplazar: true });
+  const pilar = ev.target.dataset.peso;
+  if (pilar) {
+    const pesos = leerPesos(Q.w);
+    pesos[I.pilares.indexOf(pilar)] = ev.target.valueAsNumber;
+    if (pesos.some((v) => v > 0)) return ir(aqui({ w: escribirPesos(pesos) }), { reemplazar: true });
+    ev.target.value = 0.25;
+    ir(aqui({ w: escribirPesos(pesos.map((v, i) => (I.pilares[i] === pilar ? 0.25 : v))) }), { reemplazar: true });
+    return avisar("Al menos un pilar debe tener peso");
+  }
   const c = ev.target.dataset.s;
   if (!c || ev.target.value === "" || !Number.isFinite(ev.target.valueAsNumber)) return;
   const k = control(c), v = ev.target.valueAsNumber, cambios = leerCambios(Q.s);

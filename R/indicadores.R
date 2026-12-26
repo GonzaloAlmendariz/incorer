@@ -203,12 +203,11 @@ indc_media <- function(edicion,
 #' @inheritParams general_radar
 #' @param pilar Pilar, por código o nombre.
 #' @param indicadores `"ALL"` o un vector con al menos tres indicadores.
-#' @param etiquetas_indicadores `"codigo"` o `"nombre"`.
+#' @param etiquetas_indicadores `"nombre"` o `"codigo"`.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
-#' indc_radar(2025, "EDU", regiones = c("AQP", "LOR"),
-#'            etiquetas_indicadores = "nombre")
+#' indc_radar(2025, "EDU", regiones = c("AQP", "LOR"))
 #' }
 #' @export
 indc_radar <- function(edicion,
@@ -216,7 +215,7 @@ indc_radar <- function(edicion,
                        indicadores = "ALL",
                        regiones = "AUTO3",
                        usar_codigos = TRUE,
-                       etiquetas_indicadores = c("codigo", "nombre"),
+                       etiquetas_indicadores = c("nombre", "codigo"),
                        max_regiones = 6,
                        alpha = 0.12,
                        paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
@@ -225,7 +224,7 @@ indc_radar <- function(edicion,
   edicion <- .una_edicion(edicion)
   paleta <- .elegir(paleta, .paletas_discretas)
   etiquetas_indicadores <- .elegir(etiquetas_indicadores,
-                                   c("codigo", "nombre"))
+                                   c("nombre", "codigo"))
   pilar <- .un_pilar(pilar, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   auto <- is.null(regiones) || identical(regiones, "AUTO3")

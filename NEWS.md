@@ -1,3 +1,28 @@
+# incorer 0.7.0
+
+Peso de los pilares:
+
+* `rango_puestos()` calcula el mejor puesto y el más bajo que alcanza cada región
+  cuando cambia el peso de los pilares, y en qué proporción de las combinaciones
+  conserva el puesto publicado. `general_ponderacion()` dibuja los rangos.
+* `ponderar_pilares()` calcula el puntaje general y el puesto con los pesos que se
+  indiquen.
+* IncoreR Web tiene la pantalla "Ponderación", con un control por pilar y el rango
+  de puestos de las regiones. El resumen de "Región" también incluye el rango.
+* `informe_region()` agrega una sección con el rango de la región.
+
+Gráficos:
+
+* En `valor_dispersion()` y `valor_distribucion()`, la unidad de cada indicador ya
+  no se superpone con los datos.
+* `indc_radar()` muestra por defecto el nombre de los indicadores. Los códigos se
+  obtienen con `etiquetas_indicadores = "codigo"`.
+* `general_heatmap()` ordena por defecto las regiones por la última edición. El
+  orden alfabético se obtiene con `ordenar = "ninguno"`.
+* En `bivalor_largo()`, los datos no se cruzan con la línea.
+* La nota de la fuente ya no repite "Cálculos IPE" en los indicadores de
+  medicamentos y camas hospitalarias.
+
 # incorer 0.6.0
 
 Uso de los datos:

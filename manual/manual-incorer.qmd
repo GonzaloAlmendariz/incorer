@@ -110,6 +110,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
 | Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
+| Ponderación | Puntaje y puesto con otros pesos para los pilares, y rango de puestos de cada región |
 | Datos | Tabla ordenable y descarga en CSV |
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
@@ -117,7 +118,9 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 
 ![Pantalla Simulador de IncoreR Web](explorador-simulador.png)
 
-Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
+![Pantalla Ponderación de IncoreR Web](explorador-ponderacion.png)
+
+Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
 
 La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
 
@@ -375,7 +378,7 @@ general_cambio(2021, 2025)
 ```{r}
 #| fig-cap: "Puntaje general por región y edición"
 #| fig-height: 6.6
-general_heatmap(2016:2025, ordenar = "por_ultimo", anotar = TRUE)
+general_heatmap(2016:2025, anotar = TRUE)
 ```
 
 ### Radar
@@ -468,8 +471,7 @@ indc_heatmap("tiempo", indicador = "SAL3", ediciones = 2019:2025)
 ```{r}
 #| fig-cap: "Puntaje de los indicadores laborales en tres regiones, INCORE 2025"
 #| fig-height: 6.4
-indc_radar(2025, "LAB", regiones = c("Ica", "Piura", "Puno"),
-           etiquetas_indicadores = "nombre")
+indc_radar(2025, "LAB", regiones = c("Ica", "Piura", "Puno"))
 ```
 
 ### Dispersión y distribución
@@ -624,6 +626,38 @@ simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
 ```
 
 Todo lo demás se mantiene igual, también en las otras regiones. El resultado describe un escenario y no predice lo que ocurrirá.
+
+# Peso de los pilares {#ponderacion}
+
+En el INCORE los seis pilares pesan lo mismo. Es una decisión del índice, y con otros pesos algunas regiones cambian de puesto. Las funciones de esta parte miden ese cambio. Sus resultados son un cálculo propio y no datos del IPE.
+
+## Rango de puestos
+
+`rango_puestos()` calcula el puesto de cada región con 729 combinaciones, en las que cada pilar pesa 0.5, 1 o 1.5. `variacion` cambia esa amplitud. La columna `conserva` es la proporción de combinaciones en las que la región mantiene su puesto publicado.
+
+```{r}
+rango_puestos(2025) |>
+  dplyr::filter(region %in% c("Arequipa", "Cusco", "Madre de Dios"))
+```
+
+`general_ponderacion()` dibuja los rangos. Arequipa ocupa el puesto 3 en todas las combinaciones. Madre de Dios, que figura en el puesto 15, va del 9 al 19.
+
+```{r}
+#| fig-cap: "Rango de puestos según el peso de los pilares, INCORE 2025"
+#| fig-height: 6.8
+general_ponderacion(2025, resaltar = "Madre de Dios")
+```
+
+Los rangos que se superponen corresponden a regiones cuyo orden depende de los pesos. Entre los puestos 12 y 19, una diferencia de uno o dos puestos no basta para afirmar que una región es más competitiva que otra. El rango no incluye el error de muestreo de las encuestas ni la elección de los indicadores.
+
+## Puntaje con otros pesos
+
+`ponderar_pilares()` calcula el puntaje y el puesto con los pesos que se indiquen. Los pilares que no se mencionan pesan 1. En el ejemplo, Educación y Salud pesan el doble que los demás.
+
+```{r}
+ponderar_pilares(2025, c(EDU = 2, SAL = 2)) |>
+  head(8)
+```
 
 # Presentación
 

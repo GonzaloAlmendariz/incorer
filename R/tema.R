@@ -130,7 +130,7 @@ tema_incore <- function(base_size = 12,
       panel.spacing.x = ggplot2::unit(24, "pt"),
       panel.spacing.y = ggplot2::unit(16, "pt"),
       strip.clip = "off",
-      strip.text = ggplot2::element_text(face = "bold", hjust = 0,
+      strip.text = ggplot2::element_text(face = "bold", hjust = 0, vjust = 0,
                                          size = ggplot2::rel(0.88),
                                          margin = ggplot2::margin(4, 0, 6, 0)),
       legend.position = "top",
@@ -259,7 +259,7 @@ tema_incore <- function(base_size = 12,
 .nota_fuente <- function(df, tipo = "valor") {
   if (tipo == "puntaje") return(.fuente_ipe())
   fuentes <- unique(sub("\\.$", "", df$fuente[!is.na(df$fuente)]))
-  fuentes <- unique(trimws(sub("\\.?\\s*Cálculos IPE$", "", fuentes)))
+  fuentes <- unique(trimws(sub("\\.?\\s*C[aá]l?culos IPE$", "", fuentes)))
   nota <- .fuente_ipe()
   if (length(fuentes)) {
     nota <- paste0(sub("\\.$", "", nota), ", con datos de ",

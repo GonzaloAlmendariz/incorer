@@ -118,6 +118,14 @@ bivalor_dispersion <- function(edicion,
     tema_incore()
 }
 
+# 1 si el dato está por encima de sus vecinos en la serie y -1 si está por debajo.
+.lado_rotulo <- function(x) {
+  n <- length(x)
+  if (n < 2) return(rep(1, n))
+  vecinos <- rowMeans(cbind(c(NA, x[-n]), c(x[-1], NA)), na.rm = TRUE)
+  ifelse(x >= vecinos, 1, -1)
+}
+
 # Minúscula inicial, salvo en siglas como "PBI".
 .minuscula <- function(x) {
   sigla <- grepl("^[A-ZÁÉÍÓÚÑ]{2,}", x)
@@ -163,16 +171,19 @@ bivalor_largo <- function(ediciones,
   medias$panel <- factor(rotulos[match(medias$ind_cod, codigos)], rotulos)
   medias$texto <- .formato_valor(medias$valor,
                                  unidades[match(medias$ind_cod, codigos)])
+  # El dato va encima de la línea en los máximos y debajo en los mínimos.
+  medias <- medias[order(medias$panel, medias$edicion), ]
+  medias <- dplyr::mutate(medias, lado = .lado_rotulo(.data$valor),
+                          .by = "panel")
 
   ggplot2::ggplot(medias, ggplot2::aes(.data$edicion, .data$valor,
                                        colour = .data$panel)) +
     ggplot2::geom_line(linewidth = 1.1) +
     ggplot2::geom_point(size = 2.6) +
-    .g_repel(
-      ggplot2::aes(label = .data$texto), size = 3.1, seed = 1,
-      direction = "y", nudge_y = 0.001, box.padding = 0.45,
-      colour = .color[["tinta"]], bg.colour = "white", bg.r = 0.15,
-      min.segment.length = Inf
+    .g_texto(
+      ggplot2::aes(label = .data$texto,
+                   vjust = ifelse(.data$lado > 0, -0.9, 1.9)),
+      size = 3.1, colour = .color[["tinta"]]
     ) +
     ggplot2::facet_wrap(~panel, ncol = 1, scales = "free_y") +
     ggplot2::scale_colour_manual(
@@ -180,7 +191,7 @@ bivalor_largo <- function(ediciones,
     ) +
     ggplot2::scale_x_continuous(breaks = ediciones) +
     ggplot2::scale_y_continuous(
-      expand = ggplot2::expansion(mult = c(0.12, 0.25))
+      expand = ggplot2::expansion(mult = c(0.2, 0.2))
     ) +
     ggplot2::labs(
       title = .cortar(paste(.nombre_indicador(par$x), "y",

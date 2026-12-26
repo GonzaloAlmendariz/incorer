@@ -22,7 +22,7 @@ h3 { margin: 2.2rem 0 .6rem; font-size: 1.2rem; }
 .contenido p { max-width: 70ch; color: var(--tinta-2); }
 /* Cada gráfico tiene un margen propio del 5,7 %, que se descuenta a los lados. */
 .graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 0; margin: 24px -3.2% 0; }
-.contenido .graficos p { max-width: none; margin: 0; }
+.contenido :is(.graficos, .ancho) p { max-width: none; margin: 0; }
 .contenido img { display: block; width: 100%; height: auto; }
 .tabla { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }

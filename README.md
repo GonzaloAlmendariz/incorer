@@ -98,6 +98,18 @@ simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
 #> 5 Índice de Compe…          4.21              4.38            23              20
 ```
 
+### Peso de los pilares
+
+En el INCORE los seis pilares pesan lo mismo. La franja muestra los puestos que
+alcanza cada región con otros pesos. Donde las franjas se superponen, el orden
+depende de esa decisión:
+
+``` r
+general_ponderacion(2025, resaltar = "Madre de Dios")
+```
+
+<img src="man/figures/README-ponderacion-1.png" alt="" width="100%" />
+
 ### IncoreR Web
 
 ``` r
@@ -105,7 +117,8 @@ explorar_incore()
 ```
 
 Abre en el navegador una página con el mapa, los puestos y la evolución de cada
-dato, el perfil de cada región, comparaciones, el simulador y la descarga de datos.
+dato, el perfil de cada región, comparaciones, el simulador, el peso de los pilares y
+la descarga de datos.
 Cada pantalla muestra el código de R que produce el mismo resultado.
 
 ![Pantalla de inicio de IncoreR Web](man/figures/explorador.png)
@@ -124,6 +137,7 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `*_cambio`, `general_puestos` | Comparación entre ediciones |
 | `ficha_region`, `informe_region` | Resumen y detalle de una región |
 | `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
+| `rango_puestos`, `general_ponderacion`, `ponderar_pilares` | Puestos con otros pesos para los pilares |
 | `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |

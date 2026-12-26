@@ -106,6 +106,16 @@ for (p in .pilares) {
 }
 ```
 
+## Puesto según el peso de los pilares
+
+En el INCORE los seis pilares pesan lo mismo. `r .texto_rango(region, edicion)` El rango es un cálculo propio y no incluye el error de muestreo de las encuestas.
+
+::: {.ancho}
+```{r, fig.width = 10, fig.height = 5.8, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
+.g_rango_informe(region, edicion)
+```
+:::
+
 ## Regiones con un perfil similar
 
 Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
