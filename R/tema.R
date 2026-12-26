@@ -260,7 +260,9 @@ tema_incore <- function(base_size = 12,
 .nota_fuente <- function(df, tipo = "valor") {
   if (tipo == "puntaje") return(.fuente_ipe())
   fuentes <- unique(sub("\\.$", "", df$fuente[!is.na(df$fuente)]))
-  fuentes <- unique(trimws(sub("\\.?\\s*C[aá]l?culos IPE$", "", fuentes)))
+  fuentes <- sub("\\.?\\s*C[aá]l?culos IPE$", "", fuentes)
+  # Un indicador puede tener varias fuentes, separadas por un punto y coma o un punto.
+  fuentes <- unique(trimws(unlist(strsplit(fuentes, ";|\\. "))))
   nota <- .fuente_ipe()
   if (length(fuentes)) {
     nota <- paste0(sub("\\.$", "", nota), ", con datos de ",

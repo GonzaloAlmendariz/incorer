@@ -32,8 +32,8 @@ valor_tabla(
 \arguments{
 \item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
 
-\item{pilar}{Pilar, por código (\code{"EDU"}) o nombre (\code{"Educación"}). Los
-códigos están en \code{\link[=catalogo_pilar]{catalogo_pilar()}}.}
+\item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
+nombra los indicadores.}
 
 \item{indicadores}{\code{"ALL"} para todos los indicadores del pilar, o un vector
 de códigos, números o nombres.}

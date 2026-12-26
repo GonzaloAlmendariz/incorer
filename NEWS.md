@@ -54,6 +54,8 @@ Gráficos por indicador:
 
 * En `indc_largo()`, `valor_largo()`, `indc_distribucion()`, `valor_distribucion()` e
   `indc_radar()`, `pilar` se puede omitir si `indicadores` los nombra.
+* `indc_tabla()` y `valor_tabla()` también deducen el pilar. Con `gt = TRUE`, el valor
+  que no muestra su unidad la lleva al pie. La nota nombra cada fuente una vez.
 * En los gráficos de cambio, una diferencia que se escribe como cero aparece como
   "Sin cambio". Antes se pintaba como mejora o retroceso.
 * Los ejes usan el mismo separador de miles que los datos.

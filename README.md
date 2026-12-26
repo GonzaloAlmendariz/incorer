@@ -43,13 +43,13 @@ library(incorer)
 general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 ```
 
-<img src="man/figures/README-barras-1.png" alt="" width="100%" />
+<img src="man/figures/README-barras-1.png" alt="Barras con el puntaje general de las 25 regiones en 2025. Se destacan Arequipa, Cusco y Loreto." width="100%" />
 
 ``` r
 valor_mapa(2025, "SAL2")
 ```
 
-<img src="man/figures/README-mapa-1.png" alt="" width="100%" />
+<img src="man/figures/README-mapa-1.png" alt="Mapa del Perú con el porcentaje de niños con anemia en cada región, edición 2025." width="100%" />
 
 ``` r
 general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
@@ -74,7 +74,7 @@ Los gráficos de esta página usan las letras del paquete, que se activan con
 ficha_region("Cusco", 2025)
 ```
 
-<img src="man/figures/README-ficha-1.png" alt="" width="100%" />
+<img src="man/figures/README-ficha-1.png" alt="Ficha de Cusco: puntaje y puesto en 2025, puntaje por pilar, evolución e indicadores en los primeros y en los últimos puestos." width="100%" />
 
 `informe_region("Cusco", 2025)` genera un documento HTML o de Word con el detalle
 de los 42 indicadores.
@@ -108,7 +108,7 @@ depende de esa decisión:
 general_ponderacion(2025, resaltar = "Madre de Dios")
 ```
 
-<img src="man/figures/README-ponderacion-1.png" alt="" width="100%" />
+<img src="man/figures/README-ponderacion-1.png" alt="Rango de puestos de cada región si cambia el peso de los pilares. Madre de Dios va del 9 al 19." width="100%" />
 
 ### Brecha entre regiones
 
@@ -119,7 +119,7 @@ altas. De 2016 a 2025 la brecha se redujo en Infraestructura y aumentó en Salud
 general_brechas(2016:2025)
 ```
 
-<img src="man/figures/README-brechas-1.png" alt="" width="100%" />
+<img src="man/figures/README-brechas-1.png" alt="Evolución de la brecha entre las cinco regiones más altas y las cinco más bajas, en el índice y en cada pilar, de 2016 a 2025." width="100%" />
 
 ### IncoreR Web
 
@@ -128,9 +128,8 @@ explorar_incore()
 ```
 
 Abre en el navegador una página con el mapa, los puestos y la evolución de cada
-dato, el perfil de cada región, comparaciones, las brechas, el simulador, el peso de los pilares y
-la descarga de datos.
-Cada pantalla muestra el código de R que produce el mismo resultado.
+dato, el perfil de cada región, comparaciones, las
+brechas, el simulador, el peso de los pilares y la descarga de datos. Cada pantalla muestra el código de R que produce el mismo resultado.
 
 ![Pantalla de inicio de IncoreR Web](man/figures/explorador.png)
 

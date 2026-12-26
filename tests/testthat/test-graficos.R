@@ -130,3 +130,11 @@ test_that("un cambio que se escribe como cero no es mejora ni retroceso", {
 test_that("los ejes separan los miles y respetan los datos ausentes", {
   expect_equal(.marca_eje(c(0, 1000, NA)), c("0", "1,000", NA))
 })
+
+test_that("la nota nombra cada fuente una vez", {
+  usar_base_sintetica()
+  df <- data.frame(fuente = c("INEI. Cálculos IPE.", "INEI; SBS. Cálculos IPE.",
+                              "Adex. INEI. Cálculos IPE"),
+                   edicion = 2025, anio = NA, valor = 1)
+  expect_match(.nota_fuente(df), "con datos de INEI; SBS; Adex\\.$")
+})
