@@ -98,6 +98,7 @@
     ggplot2::scale_x_continuous(
       limits = limites,
       breaks = if (is.null(limites)) ggplot2::waiver() else seq(0, 10, 2),
+      labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(
         if (any(df$valor < 0)) 0.12 else 0,
         if (is.null(limites)) 0.14 else 0.05
@@ -311,7 +312,8 @@
     ) +
     ggplot2::scale_y_continuous(
       limits = limites,
-      breaks = if (libre) ggplot2::waiver() else .marcas_puntaje(limites)
+      breaks = if (libre) ggplot2::waiver() else .marcas_puntaje(limites),
+      labels = .marca_eje
     ) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = NULL, y = eje, linetype = NULL, caption = nota) +
@@ -492,6 +494,7 @@
     ggplot2::facet_wrap(~panel, scales = "free", ncol = columnas,
                         labeller = ggplot2::as_labeller(rotulo)),
     ggplot2::coord_cartesian(clip = "off"),
+    ggplot2::scale_x_continuous(labels = .marca_eje),
     ggplot2::scale_y_discrete(labels = NULL,
                               expand = ggplot2::expansion(add = 0.45)),
     tema_incore(),

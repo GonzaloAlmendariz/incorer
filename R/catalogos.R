@@ -354,7 +354,11 @@ traducir_codigo <- function(x, dic) {
 
 .un_indicador <- function(x, usar_codigos = TRUE, pilar = NULL,
                           nombre = "indicador") {
-  if (is.null(x) || length(x) != 1L) {
+  if (is.null(x)) {
+    stop("Falta `", nombre, "`, por ejemplo ", nombre, " = \"EDU2\". ",
+         "La lista completa está en catalogo_indicadores().", call. = FALSE)
+  }
+  if (length(x) != 1L) {
     stop("`", nombre, "` debe ser un solo indicador, por ejemplo \"EDU2\". ",
          "La lista completa está en catalogo_indicadores().", call. = FALSE)
   }
@@ -362,11 +366,31 @@ traducir_codigo <- function(x, dic) {
 }
 
 .un_pilar <- function(x, usar_codigos = TRUE) {
-  if (is.null(x) || length(x) != 1L) {
+  if (is.null(x)) {
+    stop("Falta `pilar`, por ejemplo pilar = \"EDU\". ",
+         "La lista completa está en catalogo_pilar().", call. = FALSE)
+  }
+  if (length(x) != 1L) {
     stop("`pilar` debe ser un solo pilar, por ejemplo \"EDU\". ",
          "La lista completa está en catalogo_pilar().", call. = FALSE)
   }
   .codigo_pilar(x, usar_codigos)
+}
+
+# Pilar indicado o, si falta, el de los indicadores pedidos.
+.pilar_de <- function(pilar, indicadores, usar_codigos = TRUE) {
+  if (!is.null(pilar) || is.null(indicadores) || identical(indicadores, "ALL")) {
+    return(.un_pilar(pilar, usar_codigos))
+  }
+  dic <- catalogo_indicadores()
+  codigos <- .codigo_indicador(indicadores, usar_codigos)
+  pilares <- unique(dic$pilar_cod[match(codigos, dic$codigo)])
+  if (length(pilares) > 1) {
+    stop("Los indicadores pertenecen a pilares distintos: ",
+         paste(.nombre_pilar(pilares), collapse = ", "),
+         ". Este gráfico admite indicadores de un solo pilar.", call. = FALSE)
+  }
+  pilares
 }
 
 # Indicadores de un pilar: todos o los que se pidan, en el orden del índice.

@@ -48,6 +48,17 @@ Mapas:
 * En `general_mapa()`, `indc_mapa()` y `valor_mapa()`, todas las regiones llevan su
   nombre completo. Los rótulos que no entran en la región van a la izquierda del
   mapa, con una línea que los une a ella. Ya no se usan códigos al pie.
+* La escala de color va arriba a la izquierda, donde no tapa los rótulos.
+
+Gráficos por indicador:
+
+* En `indc_largo()`, `valor_largo()`, `indc_distribucion()`, `valor_distribucion()` e
+  `indc_radar()`, `pilar` se puede omitir si `indicadores` los nombra.
+* En los gráficos de cambio, una diferencia que se escribe como cero aparece como
+  "Sin cambio". Antes se pintaba como mejora o retroceso.
+* Los ejes usan el mismo separador de miles que los datos.
+* Las unidades que la base termina con un punto se muestran sin él.
+* Si falta un argumento, el mensaje dice cuál y da un ejemplo.
 
 # incorer 0.7.0
 

@@ -122,7 +122,7 @@ mapa_peru <- function(path = NULL,
   }
   if (!zoom) {
     # El mapa del país es angosto. El espacio libre se reparte a los lados, y la
-    # escala de color ocupa el del mar.
+    # escala de color va al norte de Tumbes, donde no hay regiones ni rótulos.
     falta <- 1.12 * diff(limites_y) - diff(limites_x)
     if (falta > 0) limites_x <- limites_x + c(-0.6, 0.4) * falta
   }
@@ -164,8 +164,8 @@ mapa_peru <- function(path = NULL,
     if (!zoom) {
       ggplot2::theme(
         legend.position = "inside",
-        legend.position.inside = c(0, 0.02),
-        legend.justification.inside = c(0, 0),
+        legend.position.inside = c(0, 1),
+        legend.justification.inside = c(0, 1),
         legend.direction = "horizontal",
         legend.background = ggplot2::element_blank()
       )

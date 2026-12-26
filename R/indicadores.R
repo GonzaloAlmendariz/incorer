@@ -150,7 +150,9 @@ valor_mapa <- function(edicion,
     else .subtitulo_valor(df, edicion),
     .nota_fuente(df, tipo), paleta,
     if (puntaje) c(0, 10) else .limites_valor(df$valor),
-    if (puntaje) "Puntaje (0 a 10)" else .cortar(.unidad_corta(unidad), 45),
+    # Una unidad sin nombre corto ya está completa en el subtítulo.
+    if (puntaje) "Puntaje (0 a 10)"
+    else if (.unidad_corta(unidad) != unidad) .unidad_corta(unidad),
     unidad, mapa_sf, simplificar, zoom, expand_zoom, etiquetas
   )
 }
@@ -201,7 +203,8 @@ indc_media <- function(edicion,
 #' Radar de los indicadores de un pilar
 #'
 #' @inheritParams general_radar
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector con al menos tres indicadores.
 #' @param etiquetas_indicadores `"nombre"` o `"codigo"`.
 #' @return Un gráfico de ggplot2.
@@ -225,7 +228,7 @@ indc_radar <- function(edicion,
   paleta <- .elegir(paleta, .paletas_discretas)
   etiquetas_indicadores <- .elegir(etiquetas_indicadores,
                                    c("nombre", "codigo"))
-  pilar <- .un_pilar(pilar, usar_codigos)
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   auto <- is.null(regiones) || identical(regiones, "AUTO3")
   df <- .datos("puntaje", edicion, pilar, codigos,
@@ -318,7 +321,8 @@ indc_heatmap <- function(modo = c("indicadores", "tiempo"),
 #' distintas.
 #'
 #' @inheritParams general_largo
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector de códigos, números o nombres.
 #' @param facetear Si es `FALSE`, los indicadores comparten un panel y se
 #'   distinguen por el tipo de línea. `valor_largo()` solo lo permite si los
@@ -374,7 +378,7 @@ valor_largo <- function(ediciones,
                                usar_codigos, facetear, con_nombre, paleta,
                                puntos, resaltar) {
   paleta <- .elegir(paleta, .paletas_discretas)
-  pilar <- .un_pilar(pilar, usar_codigos)
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   df <- .datos(tipo, ediciones, pilar, codigos, regiones, usar_codigos)
   valor <- tipo == "valor"
@@ -518,7 +522,8 @@ valor_dispersion <- function(edicion,
 #' unidad original y muestra un panel por indicador, con su propia escala.
 #'
 #' @inheritParams general_distribucion
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector de códigos, números o nombres.
 #' @return Un gráfico de ggplot2.
 #' @examples
@@ -570,7 +575,7 @@ valor_distribucion <- function(edicion,
                                       paleta, linea, leyenda, incluir_peru) {
   tipo <- .elegir(tipo, c("boxplot", "violin"))
   paleta <- .elegir(paleta, .paletas_continuas)
-  pilar <- .un_pilar(pilar, usar_codigos)
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   df <- .datos(tipo_dato, edicion, pilar, codigos, regiones, usar_codigos,
                incluir_peru)

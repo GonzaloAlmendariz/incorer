@@ -18,19 +18,23 @@
   tabla <- tabla[!sin_dato, ]
   tabla$cambio <- tabla$fin - tabla$inicio
   tabla$region <- stats::reorder(tabla$region, tabla$cambio * sentido)
-  tabla$efecto <- factor(
-    ifelse(tabla$cambio * sentido >= 0, "Mejora", "Retroceso"),
-    c("Mejora", "Retroceso")
-  )
   decimales <- if (.tipo_unidad(unidad) %in% c("porcentaje", "puntos",
                                               "centavos", "horas")) 1 else 2
   tabla$texto <- sprintf(paste0("%+.", decimales, "f"), tabla$cambio)
   tabla$texto <- sub("^[+-](0\\.?0*)$", "\\1", tabla$texto)
+  # Un cambio que se escribe como cero no se pinta como mejora ni retroceso.
+  tabla$efecto <- factor(
+    dplyr::case_when(!grepl("^[+-]", tabla$texto) ~ "Sin cambio",
+                     tabla$cambio * sentido > 0 ~ "Mejora",
+                     TRUE ~ "Retroceso"),
+    c("Mejora", "Sin cambio", "Retroceso")
+  )
   if (!is.null(limites)) {
     limites <- .limites_puntaje(c(tabla$inicio, tabla$fin), aire = 0.2)
   }
   tabla$borde <- pmax(tabla$inicio, tabla$fin)
-  colores <- c(Mejora = .color[["petroleo"]], Retroceso = .color[["magenta"]])
+  colores <- c(Mejora = .color[["petroleo"]], `Sin cambio` = .color[["tinta2"]],
+               Retroceso = .color[["magenta"]])
 
   ggplot2::ggplot(tabla, ggplot2::aes(y = .data$region,
                                       colour = .data$efecto)) +
@@ -51,6 +55,7 @@
       limits = limites,
       breaks = if (is.null(limites)) ggplot2::waiver() else
         .marcas_puntaje(limites),
+      labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(0.03, 0.1))
     ) +
     ggplot2::labs(
@@ -83,7 +88,8 @@
 #' puntaje de un indicador y `valor_cambio()` su valor en la unidad original. Las
 #' regiones se ordenan de la mayor mejora al mayor retroceso. En
 #' `valor_cambio()`, una reducción es una mejora si el indicador funciona así en
-#' el índice, como en la anemia.
+#' el índice, como en la anemia. "Sin cambio" reúne las diferencias que, con los
+#' decimales del gráfico, se escriben como cero.
 #'
 #' @inheritParams parametros
 #' @param desde,hasta Ediciones que se comparan.

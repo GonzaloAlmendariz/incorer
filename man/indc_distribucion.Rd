@@ -35,7 +35,8 @@ valor_distribucion(
 \arguments{
 \item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
 
-\item{pilar}{Pilar, por código o nombre.}
+\item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
+nombra los indicadores.}
 
 \item{indicadores}{\code{"ALL"} o un vector de códigos, números o nombres.}
 

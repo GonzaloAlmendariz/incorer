@@ -204,6 +204,7 @@ tema_incore <- function(base_size = 12,
     values = .posicion_tonos(paleta, limites),
     na.value = "#EDE8EA",
     breaks = if (identical(limites, c(0, 10))) seq(0, 10, 2) else ggplot2::waiver(),
+    labels = .marca_eje,
     guide = ggplot2::guide_colourbar(
       theme = ggplot2::theme(
         legend.key.width = ggplot2::unit(120, "pt"),
@@ -313,6 +314,13 @@ tema_incore <- function(base_size = 12,
     TRUE ~ dos
   )
   ifelse(is.na(x), "s. d.", trimws(salida))
+}
+
+# Números de los ejes, con el mismo separador de miles que los datos.
+.marca_eje <- function(x) {
+  texto <- format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+  texto[is.na(x)] <- NA
+  texto
 }
 
 # Paquetes que solo usan algunas funciones ----------------------------------------

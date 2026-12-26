@@ -59,7 +59,8 @@ Un gráfico de ggplot2.
 puntaje de un indicador y \code{valor_cambio()} su valor en la unidad original. Las
 regiones se ordenan de la mayor mejora al mayor retroceso. En
 \code{valor_cambio()}, una reducción es una mejora si el indicador funciona así en
-el índice, como en la anemia.
+el índice, como en la anemia. "Sin cambio" reúne las diferencias que, con los
+decimales del gráfico, se escriben como cero.
 }
 \examples{
 \dontrun{

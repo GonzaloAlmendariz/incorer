@@ -110,6 +110,8 @@ bivalor_dispersion <- function(edicion,
                    ")"), 70)
   }
   p +
+    ggplot2::scale_x_continuous(labels = .marca_eje) +
+    ggplot2::scale_y_continuous(labels = .marca_eje) +
     ggplot2::labs(
       title = .cortar(paste(nombres[1], "y", .minuscula(nombres[2])), 60),
       subtitle = paste0("Un punto por región, INCORE ", edicion),
@@ -191,6 +193,7 @@ bivalor_largo <- function(ediciones,
     ) +
     ggplot2::scale_x_continuous(breaks = ediciones) +
     ggplot2::scale_y_continuous(
+      labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(0.2, 0.2))
     ) +
     ggplot2::labs(

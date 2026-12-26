@@ -304,6 +304,8 @@ incore_actualizar <- function() {
   salida[texto] <- lapply(salida[texto], function(x) {
     stringr::str_squish(as.character(x))
   })
+  # La base termina algunas unidades con un punto.
+  salida$unidad <- sub("\\.$", "", salida$unidad)
   entero <- c("edicion", "posicion", "anio")
   salida[entero] <- lapply(salida[entero], function(x) {
     suppressWarnings(as.integer(x))
@@ -325,15 +327,24 @@ incore_actualizar <- function() {
 
 .validar_ediciones <- function(x, disponibles, nombre = "ediciones",
                                minimo = 1L, maximo = Inf) {
+  ejemplo <- if (minimo > 1) {
+    paste0(max(disponibles) - 5, ":", max(disponibles))
+  } else {
+    max(disponibles)
+  }
+  if (is.null(x)) {
+    stop("Falta `", nombre, "`, por ejemplo ", nombre, " = ", ejemplo, ".",
+         call. = FALSE)
+  }
   numero <- suppressWarnings(as.integer(as.character(x)))
   if (!length(numero) || anyNA(numero)) {
-    stop("`", nombre, "` debe ser un año, por ejemplo ",
-         max(disponibles), ".", call. = FALSE)
+    stop("`", nombre, "` debe ser ", if (minimo > 1) "un rango de años" else "un año",
+         ", por ejemplo ", ejemplo, ".", call. = FALSE)
   }
   numero <- sort(unique(numero))
   if (length(numero) < minimo) {
     stop("`", nombre, "` necesita al menos ", minimo, " ediciones, por ejemplo ",
-         max(disponibles) - 5, ":", max(disponibles), ".", call. = FALSE)
+         ejemplo, ".", call. = FALSE)
   }
   if (length(numero) > maximo) {
     stop("`", nombre, "` admite una sola edición.", call. = FALSE)
@@ -398,7 +409,7 @@ leer_total <- function(ruta = incore_base(),
   df <- .filtrar_base(.leer_base(ruta, hoja, verbose), edicion, anio, pilar,
                       indicador, region, usar_codigos)
   if (!is.null(unidad) && !identical(unidad, "ALL")) {
-    df <- df[df$unidad %in% unidad, ]
+    df <- df[df$unidad %in% sub("\\.$", "", unidad), ]
   }
   df <- dplyr::arrange(df[.columnas_base], .data$edicion, .data$anio,
                        .data$pilar, .data$indicador, .data$region)
