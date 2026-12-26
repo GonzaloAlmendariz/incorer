@@ -125,7 +125,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Pantalla | Contenido |
 | --- | --- |
 | Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
-| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador |
+| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, con la definición del indicador |
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
@@ -137,6 +137,8 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
 ![Pantalla de inicio de IncoreR Web](explorador.png){fig-alt="Pantalla de inicio de IncoreR Web"}
+
+![Pantalla Panorama de IncoreR Web, con la anemia infantil](explorador-panorama.png){fig-alt="Pantalla Panorama de IncoreR Web, con la anemia infantil"}
 
 ![Pantalla Comparación de IncoreR Web](explorador-comparacion.png){fig-alt="Pantalla Comparación de IncoreR Web"}
 
@@ -437,7 +439,11 @@ La caja contiene la mitad central de las regiones y la línea que la divide es l
 
 ## Puntaje de los indicadores
 
-Las funciones `indc_` usan el puntaje de 0 a 10. Las que comparan varios indicadores piden el pilar.
+Las funciones `indc_` usan el puntaje de 0 a 10. Las que muestran varios indicadores usan el pilar. Si `indicadores` los nombra, `pilar` se puede omitir:
+
+```{r}
+indc_tabla(2025, indicadores = c("SAL1", "SAL2"), regiones = "gr_sur")
+```
 
 ### Tabla
 
@@ -514,7 +520,7 @@ indc_distribucion(2025, "SAL")
 
 ## Valor de los indicadores
 
-Las funciones `valor_` usan la unidad original de cada indicador. La unidad aparece en el gráfico y la fuente, al pie. Cuando hay varios indicadores, cada uno tiene su panel y su escala, porque un porcentaje y un monto en soles no se pueden comparar en el mismo eje.
+Las funciones `valor_` usan la unidad original de cada indicador. La unidad aparece en el gráfico y la fuente, al pie. En las tablas con formato (`gt = TRUE`), la unidad va al pie si el dato no la muestra. Cuando hay varios indicadores, cada uno tiene su panel y su escala, porque un porcentaje y un monto en soles no se pueden comparar en el mismo eje.
 
 ### Tabla
 
@@ -547,7 +553,7 @@ valor_largo(2020:2025, "EDU", regiones = c("AQP", "CUS"))
 
 ### Cambio entre dos ediciones
 
-En `valor_cambio()`, el color considera el sentido del indicador. Una reducción de la anemia es una mejora.
+En `valor_cambio()`, el color considera el sentido del indicador. Una reducción de la anemia es una mejora. "Sin cambio" reúne las diferencias que, con los decimales del gráfico, se escriben como cero.
 
 ```{r}
 #| fig-cap: "Cambio de la anemia infantil entre las ediciones 2021 y 2025"
