@@ -412,10 +412,10 @@ svg text { font: 500 12px var(--letra); }
 .tarjeta > header.es-centrado { align-items: center; }
 
 /* Matriz */
-.g-matriz, .g-matriz-pilar { height: 1000px; }
+.g-matriz { height: 1000px; }
+.g-matriz-pilar { height: 780px; } /* se ajusta al largo de los nombres al dibujar */
 .fondo-fila { fill: none; }
 .es-elegida > .fondo-fila { fill: #f6d9e4; }
-.g-matriz-pilar { max-width: 1200px; }
 .fila-matriz { transition: transform var(--m-panel) var(--curva-entra); }
 .fila-matriz rect { transition: fill var(--m-panel); }
 .fila-matriz.es-elegida .rotulo { fill: var(--marca); font-weight: 600; }
@@ -432,6 +432,7 @@ svg text { font: 500 12px var(--letra); }
 .lista-breve button { display: grid; grid-template-columns: 1fr auto 28px; align-items: baseline; align-content: center; gap: var(--e-3); width: calc(100% + var(--e-4)); margin: 0 calc(var(--e-2) * -1); min-height: 30px; padding: 5px var(--e-2); border: 0; border-radius: 6px; background: none; font-size: var(--t-apoyo); text-align: left; }
 .lista-breve button:hover, .lista-similares button:hover { background: var(--superficie-2); }
 .lista-breve.es-relacion button { grid-template-columns: 1fr auto; }
+.lista-breve small { display: block; color: var(--tinta-3); font-size: var(--t-nota); font-weight: 400; }
 .lista-breve button[aria-pressed=true] { background: var(--marca-fondo); color: var(--marca); font-weight: 500; }
 .panel-region .lista-breve button { padding: 3px var(--e-2); min-height: 28px; gap: var(--e-2); }
 .panel-region h2 { display: flex; align-items: center; min-height: 32px; margin-bottom: var(--e-3); }
@@ -692,7 +693,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .portada-texto h2 { font-size: 34px; }
   .anio.es-grande { left: var(--e-5); }
   #app { grid-template-columns: 88px minmax(0, 1fr); }
-  .lateral { padding: var(--e-3) var(--e-2); }
+  .lateral { padding: var(--e-3) var(--e-1); }
   .lateral a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 0; font-size: var(--t-nota); }
   .lateral a span { text-align: center; }
   .lateral .marca span, .grupo-menu p { display: none; }
@@ -726,6 +727,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .portada .cifra-caja:first-child { padding-left: 0; }
 }
 @media (max-width: 1000px) { .pestanas { display: none; } .pestanas-breve { display: flex; } }
+@media (max-width: 385px) { .fuente .es-prescindible { display: none; } }
+@media (max-width: 1000px) { .fuente .es-completa { display: none; } .fuente .es-breve { display: inline; text-decoration: none; } }
 
 @media (max-width: 1000px) { .muestra { grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1fr); gap: 0 var(--e-5); } .muestra .portada-carrera { display: none; } }
 
@@ -785,7 +788,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .cifras-brecha { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3) var(--e-4); }
   .siguiente { grid-column: auto; }
   .rejilla-simulador > :first-child { grid-row: auto; }
-  .g-matriz, .g-matriz-pilar { height: 860px; }
+  .g-matriz { height: 860px; }
   .aportes button { min-height: 44px; }
   .rejilla-panorama > .panel-region { order: 1; }
   .rejilla-panorama > [data-ayuda=lista] { order: 2; }
@@ -875,7 +878,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .lista-pilares { grid-template-columns: 1fr; }
   .g-puestos { height: 380px; }
   .boton, .segmentado { display: none !important; }
-  .g-matriz, .g-matriz-pilar { height: 800px; max-width: none; }
+  .g-matriz { height: 800px; }
   .es-tabla .tabla-marco, .tabla-marco { max-height: none; overflow: visible; }
   tr { break-inside: avoid; }
   .contexto-impreso { display: block; font-size: var(--t-apoyo); font-weight: 600; }

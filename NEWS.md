@@ -104,6 +104,13 @@ Navegación en IncoreR Web:
 * Al volver atrás o recargar, la página queda en el mismo lugar.
 * Después de buscar una región, el teclado sigue desde su contenido y no desde el menú.
 
+IncoreR Web, en "Matriz" y "Relación":
+
+* La matriz de un pilar ocupa todo el ancho, con los nombres de los indicadores en
+  horizontal. En pantallas angostas siguen en vertical, sin espacio vacío.
+* "Relación" indica la región que más influye en la correlación y su valor sin ella.
+* En tabletas y teléfonos el encabezado muestra "INCORE" y su edición junto al IPE.
+
 IncoreR Web, al elegir un indicador en "Panorama":
 
 * Qué mide y en qué sentido da más puntaje aparece debajo de los filtros.

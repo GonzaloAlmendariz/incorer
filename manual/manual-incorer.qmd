@@ -137,7 +137,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
-| Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
+| Relación | Dispersión de dos indicadores, correlación, región con más influencia en ella e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
 | Brechas | Distancia entre las regiones con mayor y menor puntaje, por pilar e indicador |
 | Ponderación | Puntaje y puesto con otros pesos para los pilares, y rango de puestos de cada región |

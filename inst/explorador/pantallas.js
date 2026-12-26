@@ -443,16 +443,33 @@ function matriz() {
       ${figura(todos ? "matriz" : "matriz-pilar", (c) => dibujarMatriz(c, { grupos, filas, por, elegida: r }), "Matriz de puntajes por región. La pantalla Datos contiene las mismas cifras en tablas.")}</section>${PIE}`;
 }
 
-function dibujarMatriz({ w, h }, { grupos, filas, por, elegida }) {
+function dibujarMatriz({ w, h, marco }, { grupos, filas, por, elegida }) {
   const { e } = Q, breve = w < 700 && grupos.length > 1; // en un teléfono solo caben los pilares
+  const unPilar = grupos.length === 1;
   if (breve) grupos = [{ c: "GEN", n: "", columnas: ["GEN", ...I.pilares] }];
-  const columnas = grupos.flatMap((g) => g.columnas), izquierda = w < 700 ? 104 : 124, aire = 8, alto = breve ? 164 : 324;
-  const paso = (w - izquierda - aire * (grupos.length - 1)) / columnas.length, fila = Math.min(30, (h - alto) / filas.length);
+  const columnas = grupos.flatMap((g) => g.columnas), izquierda = w < 700 ? 104 : 124, aire = 8;
+  const paso = (w - izquierda - aire * (grupos.length - 1)) / columnas.length;
+  const nombre = (c) => (I.esIndicador(c) || breve && c !== "GEN" ? I.nombre(c) : c === "GEN" ? "Puntaje general" : "Puntaje del pilar");
+  // Los nombres van en horizontal si la palabra más larga cabe en su columna
+  const renglones = unPilar && columnas.map((c) => enRenglones(nombre(c), paso - 10, 12, 600));
+  const horizontal = unPilar && renglones.every((t) => t.every((l) => anchoTexto(l, 12, 600) <= paso - 10));
+  const alto = horizontal ? 14 + 15 * Math.max(...renglones.map((t) => t.length)) : breve ? 164 : Math.min(324, 34 + Math.ceil(Math.max(...columnas.map((c) => anchoTexto(nombre(c), 12, 600)))));
+  if (unPilar && marco.style) { // el alto depende de los nombres
+    h = alto + filas.length * 27;
+    marco.style.height = `${h}px`;
+  }
+  const fila = Math.min(30, (h - alto) / filas.length);
   const x = {}; let cursor = izquierda;
   for (const g of grupos) { for (const c of g.columnas) { x[c] = cursor; cursor += paso; } cursor += aire; }
   const recortar = (t, tope) => { if (anchoTexto(t) <= tope) return t; let k = t.length; while (k > 3 && anchoTexto(`${t.slice(0, k)}…`) > tope) k -= 1; return `${t.slice(0, k).trim()}…`; };
-  const titulos = breve ? "" : grupos.map((g) => `<text class="titulo-grupo" x="${x[g.columnas[0]] + (g.c === "GEN" ? 0 : 2)}" y="12">${g.c === "GEN" ? "" : esc(recortar(g.n, paso * g.columnas.length))}</text>`).join("");
-  const cabecera = columnas.map((c) => { const cx = x[c] + paso / 2, n = I.esIndicador(c) ? I.nombre(c) : c === "GEN" ? "Puntaje general" : breve || grupos.length === 1 ? (grupos.length === 1 && !breve ? "Puntaje del pilar" : I.nombre(c)) : "Puntaje del pilar"; return `<g class="columna-matriz${c === por ? " es-orden" : ""}" data-orden="${c}"><rect x="${x[c]}" y="18" width="${paso}" height="${alto - 20}" fill="transparent"/><text transform="translate(${cx + 4} ${alto - 8}) rotate(-90)">${esc(recortar(n, alto - 32))}</text></g>`; }).join("");
+  const titulos = breve || unPilar ? "" : grupos.map((g) => `<text class="titulo-grupo" x="${x[g.columnas[0]] + (g.c === "GEN" ? 0 : 2)}" y="12">${g.c === "GEN" ? "" : esc(recortar(g.n, paso * g.columnas.length))}</text>`).join("");
+  const cabecera = columnas.map((c, k) => {
+    const cx = x[c] + paso / 2 - 1, arriba = horizontal ? 0 : 18;
+    const texto = horizontal
+      ? renglones[k].map((t, n, todos) => `<text text-anchor="middle" x="${cx}" y="${alto - 10 - (todos.length - 1 - n) * 15}">${esc(t)}</text>`).join("")
+      : `<text transform="translate(${cx + 5} ${alto - 8}) rotate(-90)">${esc(recortar(nombre(c), alto - 32))}</text>`;
+    return `<g class="columna-matriz${c === por ? " es-orden" : ""}" data-orden="${c}"><rect x="${x[c]}" y="${arriba}" width="${paso}" height="${alto - arriba - 2}" fill="transparent"/>${texto}</g>`;
+  }).join("");
   const cuerpo = filas.map((i, k) => {
     const reg = D.regiones[i];
     return `<g data-k="${reg.c}" class="fila-matriz${reg.c === elegida ? " es-elegida" : ""}" style="transform:translateY(${alto + k * fila}px)"><rect class="fondo-fila" x="0" y="0" width="${w}" height="${fila}" rx="3"/><text class="rotulo" x="0" y="${fila / 2 + 4}">${esc(reg.n)}</text>${columnas.map((c) => { const v = I.fila(c, "puntaje", e)[i], color = tono(v, [0, 10]); return `<g data-k="${c}" data-celda="${reg.c}|${c}"><rect x="${x[c]}" y="1" width="${Math.max(1, paso - 2)}" height="${Math.max(1, fila - 2)}" rx="3" fill="${color}"/>${paso > 30 ? `<text class="cifra-celda" x="${x[c] + paso / 2 - 1}" y="${fila / 2 + 4}" fill="${tintaSobre(color)}">${conDato(v) ? numero(v, 1) : ""}</text>` : ""}</g>`; }).join("")}</g>`;
@@ -522,7 +539,7 @@ function relacion() {
   const [vx, vy] = [I.fila(x, medida(x), e), I.fila(y, medida(y), e)];
   const grupo = g ? D.grupos[g] : null, usar = (v) => v.map((k, i) => (!grupo || grupo.includes(D.regiones[i].c) ? k : null));
   const cor = I.relacion(usar(vx), usar(vy)), [fx, fy] = [formatoDe(x, medida(x)), formatoDe(y, medida(y))];
-  const j = I.region(r), hay = cor.n > 0;
+  const j = I.region(r), hay = cor.n > 0, influye = masInfluyente(usar(vx), usar(vy), cor.r);
   const eje = (c) => (I.esIndicador(c) ? `${I.nombre(c)} (${I.indicador(c).u})` : `${I.nombre(c)} (puntaje de 0 a 10)`);
   globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `${I.nombre(x)}|${fx(vx[i])}`, `${I.nombre(y)}|${fy(vy[i])}`]; };
   const falta = [x, y].find((c) => !I.fila(c, medida(c), e).some(conDato));
@@ -535,11 +552,19 @@ function relacion() {
       <aside class="tarjeta"><header><h2>Correlación</h2></header>
         <dl class="par">${cifra("Pearson", cor.r === null ? "s. d." : numero(cor.r, 2), "", "es-principal")}${cifra("Regiones con dato", cor.n, "", "es-principal")}</dl>
         ${cor.r === null ? "" : `<div class="eje-correlacion" aria-hidden="true"><i style="left:${(Math.min(0, cor.r) + 1) * 50}%;width:${Math.abs(cor.r) * 50}%"></i><span>-1</span><span>0</span><span>1</span></div>`}
-        <p class="nota">Va de -1 a 1. Describe la asociación entre regiones y no indica una causa.</p>
+        <p class="nota">Va de -1 a 1. Describe la asociación entre regiones y no indica una causa. Es un cálculo propio, no del IPE.</p>
+        ${influye ? `<h3>Región con más influencia</h3><ul class="lista-breve es-relacion"><li><button type="button" data-h="${esc(aqui({ r: influye.c }))}" aria-pressed="${influye.c === r}"><span class="nombre">${esc(regionDe(influye.c).n)}<small>Pearson sin esta región</small></span><span class="cifra-puesto">${numero(influye.r, 2)}</span></button></li></ul>` : ""}
         <h3>${esc(D.regiones[j].n)}</h3><dl class="lineas-dato"><div><dt>${esc(I.nombre(x))}</dt><dd>${fx(vx[j])}</dd></div><div><dt>${esc(I.nombre(y))}</dt><dd>${fy(vy[j])}</dd></div></dl>
         <h3>Indicadores más asociados con "${esc(I.nombre(y))}"</h3><ul class="lista-breve es-relacion">${asociados(y, usar, e).map((a) => `<li><button type="button" data-h="${esc(aqui({ x: a.c }))}" aria-pressed="${a.c === x}"><span class="nombre">${esc(I.nombre(a.c))}</span><span class="cifra-puesto">${numero(a.r, 2)}</span></button></li>`).join("")}</ul></aside>
     </div>${PIE}`;
 }
+
+// La región que más cambia la correlación al retirarla. Con pocas regiones no se calcula.
+const masInfluyente = (vx, vy, completa) => {
+  if (completa === null || vx.filter((v, i) => conDato(v) && conDato(vy[i])).length < 5) return null;
+  return D.regiones.map((q, i) => ({ c: q.c, r: conDato(vx[i]) && conDato(vy[i]) ? I.relacion(vx.map((v, k) => (k === i ? null : v)), vy).r : null }))
+    .filter((q) => q.r !== null).sort((a, b) => Math.abs(b.r - completa) - Math.abs(a.r - completa))[0] ?? null;
+};
 
 // Los indicadores con la correlación más alta, en cualquiera de los dos sentidos
 const asociados = (codigo, usar, e, n = 6) => {
