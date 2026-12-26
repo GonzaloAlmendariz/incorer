@@ -40,6 +40,16 @@ test_that("una región se compara con los dos grupos", {
   expect_error(brecha_regiones(c(2024, 2025), region = "Bogotá"))
 })
 
+test_that("el informe describe la brecha según el grupo de la región", {
+  usar_base_sintetica()
+  e <- .ediciones_base()
+  regiones <- setdiff(catalogo_region()$nombre, "Perú")
+  textos <- vapply(regiones, .texto_brecha, "", ediciones = e)
+  expect_equal(sum(grepl("está entre las cinco", textos)), 5)
+  expect_false(any(grepl("NA|-[0-9]", textos)))
+  expect_dibuja(.g_brecha_informe("Cusco", e, columnas = 2))
+})
+
 test_that("los argumentos de la brecha se validan", {
   usar_base_sintetica()
   expect_error(brecha_regiones(2025), "ediciones")

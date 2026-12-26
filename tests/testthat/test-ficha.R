@@ -16,6 +16,7 @@ test_that("el informe se genera en HTML", {
                basename(archivo))
   texto <- paste(readLines(archivo, warn = FALSE), collapse = "\n")
   expect_match(texto, "Regiones con un perfil similar", fixed = TRUE)
+  expect_match(texto, "Brecha entre regiones", fixed = TRUE)
   for (i in c("Anemia infantil", "Comisarías en buen estado")) {
     expect_match(texto, i, fixed = TRUE)
   }

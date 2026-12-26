@@ -20,6 +20,10 @@ if (!web) {
   })
 }
 datos <- .datos_ficha(region, edicion)
+# La distancia a otras regiones necesita al menos dos ediciones.
+ediciones <- .ediciones_base()
+ediciones <- ediciones[ediciones <= edicion]
+comparable <- length(ediciones) > 1
 # La página web tiene sus tablas con barras. Word usa las de pandoc.
 tabla_word <- function(x, align, ..., anchos = NULL) {
   align <- strsplit(paste(align, collapse = ""), "")[[1]]
@@ -141,6 +145,28 @@ cat("<div class=\"ancho es-telefono\">\n\n")
 ```
 
 ```{r, results = "asis", eval = web}
+cat("\n\n</div>\n\n")
+```
+
+```{r, results = "asis", eval = comparable}
+cat("## Brecha entre regiones\n\n", .texto_brecha(region, ediciones),
+    "\n\n::: {.ancho}\n\n", sep = "")
+```
+
+```{r, fig.width = 10, fig.height = 5.8, eval = comparable, fig.alt = paste("Puntaje de", region, "en cada pilar frente al promedio de las cinco regiones con mayor puntaje y de las cinco con menor puntaje")}
+.g_brecha_informe(region, ediciones)
+```
+
+```{r, results = "asis", eval = comparable}
+cat("\n\n:::\n\n")
+if (web) cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 7.2, eval = comparable && web, fig.alt = paste("Puntaje de", region, "en cada pilar frente a los dos grupos de regiones")}
+.g_brecha_informe(region, ediciones, columnas = 2)
+```
+
+```{r, results = "asis", eval = comparable && web}
 cat("\n\n</div>\n\n")
 ```
 

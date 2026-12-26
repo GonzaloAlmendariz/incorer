@@ -41,6 +41,8 @@ Manual:
 Informe:
 
 * Empieza con un resumen escrito de la región, igual al de IncoreR Web.
+* Incluye la brecha entre regiones, con la distancia de la región a las de mayor
+  puntaje y su evolución por pilar.
 * En el teléfono, el nombre del indicador ocupa todo el ancho y el gráfico de rangos
   tiene letra más grande.
 * En la primera edición, donde no hay evolución, la ficha y el informe muestran el

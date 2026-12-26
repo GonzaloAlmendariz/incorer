@@ -138,6 +138,11 @@ brecha_regiones <- function(ediciones, pilar = NULL, n = 5,
 #' @export
 general_brechas <- function(ediciones, pilar = NULL, n = 5,
                             usar_codigos = TRUE, region = NULL) {
+  .g_brechas(ediciones, pilar, n, usar_codigos, region)
+}
+
+.g_brechas <- function(ediciones, pilar = NULL, n = 5, usar_codigos = TRUE,
+                       region = NULL, columnas = 3) {
   df <- brecha_regiones(ediciones, pilar, n, usar_codigos, region)
   if (!is.null(region)) region <- .una_region(region, usar_codigos)
   ediciones <- sort(unique(df$edicion))
@@ -223,7 +228,7 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
     .g_texto_panel(data = textos,
                    ggplot2::aes(-Inf, Inf, label = .data$texto), hjust = 0,
                    vjust = -0.5, size = 3.1, colour = .color[["tinta2"]]) +
-    ggplot2::facet_wrap(~panel, ncol = 3,
+    ggplot2::facet_wrap(~panel, ncol = columnas,
                         labeller = ggplot2::as_labeller(nombres)) +
     ggplot2::scale_colour_manual(
       values = c(superior = .color[["oscuro"]], region = .color[["tinta"]],
@@ -258,4 +263,49 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
       panel.spacing.x = ggplot2::unit(18, "pt"),
       strip.text = ggplot2::element_text(margin = ggplot2::margin(4, 0, 17, 0))
     )
+}
+
+# Distancia de una región al grupo opuesto, para el informe. Una región que ya está
+# entre las cinco de mayor puntaje se compara con las cinco de menor puntaje.
+.texto_brecha <- function(region, ediciones) {
+  x <- brecha_regiones(ediciones, region = region)
+  x <- x[x$codigo == "GEN", ]
+  x <- x[c(1, nrow(x)), ]
+  df <- .puntajes_comparables(ediciones)
+  df <- df[df$edicion == x$edicion[2] & !is.na(df$puntaje), ]
+  general <- rowMeans(tapply(df$puntaje, list(df$region, df$pilar_cod), mean),
+                      na.rm = TRUE)
+  entre_altas <- region %in% names(sort(general, decreasing = TRUE))[1:5]
+  distancia <- if (entre_altas) x$puntaje - x$inferior else x$distancia
+  texto <- paste0(
+    "En ", x$edicion[2], ", ", region,
+    if (entre_altas) {
+      " est\u00e1 entre las cinco regiones con mayor puntaje y supera en "
+    } else {
+      " tiene "
+    },
+    sprintf("%.2f", distancia[2]),
+    if (entre_altas) {
+      " puntos el promedio de las cinco con menor puntaje."
+    } else {
+      " puntos menos que el promedio de las cinco regiones con mayor puntaje."
+    }
+  )
+  if (!is.na(distancia[1])) {
+    texto <- paste0(
+      texto, " En ", x$edicion[1], " la diferencia era de ",
+      sprintf("%.2f", abs(distancia[1])), " puntos",
+      if (distancia[1] < 0) " en sentido contrario", "."
+    )
+  }
+  paste0(texto, " Los puntajes se calculan con los ", x$indicadores[2],
+         " indicadores que tienen dato en todas las ediciones, por lo que pueden ",
+         "diferir de los publicados. Es un c\u00e1lculo propio, no del IPE.")
+}
+
+.g_brecha_informe <- function(region, ediciones, columnas = 3) {
+  g <- .g_brechas(ediciones, region = region, columnas = columnas) +
+    ggplot2::labs(title = NULL, caption = NULL)
+  if (columnas > 2) return(g)
+  g + ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2))
 }
