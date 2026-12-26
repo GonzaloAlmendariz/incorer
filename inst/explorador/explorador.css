@@ -331,7 +331,7 @@ svg text { font: 500 12px var(--letra); }
 .lectura h2 { font: 600 var(--t-titulo)/1.2 var(--letra-titulo); }
 .lectura p, .lectura .pasos { max-width: 68ch; line-height: 1.6; }
 .lectura p a { color: var(--marca); text-underline-offset: 3px; }
-.lectura pre { padding: var(--e-4); white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--r-2); background: var(--superficie-2); font: 400 var(--t-apoyo)/1.7 var(--letra-codigo); }
+.lectura pre { padding: var(--e-4) var(--e-3); white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--r-2); background: var(--superficie-2); font: 400 var(--t-nota)/1.8 var(--letra-codigo); }
 .lectura .tarjeta > .advertencia { max-width: none; margin: 0; }
 .lectura .ficha { grid-template-columns: 1fr 1fr; }
 .lectura .ficha .es-ancha { grid-column: auto; }
