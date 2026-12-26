@@ -205,12 +205,12 @@ general_brechas <- function(ediciones, pilar = NULL, n = 5,
                        linewidth = 0.8, linetype = "42", na.rm = TRUE)
   }
   numero <- function(columna, ajuste) {
-    .g_texto(
+    .g_texto_escala(
       data = extremo,
       ggplot2::aes(.data$edicion, .data[[paste0("y_", columna)]],
                    label = sprintf("%.1f", .data[[columna]]),
                    hjust = .data$lado), vjust = ajuste,
-      size = 3, colour = .color[["tinta"]]
+      size = 3, colour = .color[["tinta"]], pulgadas = 0.9
     )
   }
 

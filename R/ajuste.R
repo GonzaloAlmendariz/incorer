@@ -36,7 +36,42 @@ ggplot_build.incore_grafico <- function(plot, ...) {
                                "axis.title.x", "axis.title.y", "strip.text",
                                "strip.text.x"),
                        "incore_rotulos")
-  ggplot2::ggplot_build(plot)
+  hecho <- ggplot2::ggplot_build(plot)
+  filas <- .filas_leyenda(hecho$plot)
+  if (!length(filas)) return(hecho)
+  ggplot2::ggplot_build(plot + do.call(ggplot2::guides, filas))
+}
+
+# Una leyenda horizontal más ancha que el gráfico se reparte en filas. Su tamaño se
+# estima con el del dispositivo abierto, que ya es el definitivo al imprimir.
+.filas_leyenda <- function(plot) {
+  if (grDevices::dev.cur() == 1L) return(list())
+  tema <- ggplot2::theme_get() + plot$theme
+  if (!isTRUE(tema$legend.position %in% c("top", "bottom"))) return(list())
+  letra <- ggplot2::calc_element("legend.text", tema)$size
+  libre <- grDevices::dev.size("in")[1] * 72.27 - .margen_lados
+  salida <- list()
+  for (estetica in c("colour", "fill")) {
+    escala <- plot$scales$get_scales(estetica)
+    if (is.null(escala) || !escala$is_discrete()) next
+    guia <- plot$guides$guides[[estetica]]
+    if (is.null(guia)) guia <- escala$guide
+    if (identical(guia, "none") || inherits(guia, "GuideNone")) next
+    rotulos <- as.character(unlist(escala$get_labels()))
+    if (length(rotulos) < 2) next
+    largo <- sum(nchar(rotulos) * letra * 0.56 + 34)
+    if (largo <= libre) next
+    filas <- min(ceiling(largo / libre), length(rotulos))
+    if (inherits(guia, "GuideLegend")) {
+      if (!is.null(guia$params$nrow) || !is.null(guia$params$ncol)) next
+      parametros <- guia$params
+      parametros$nrow <- filas
+      salida[[estetica]] <- ggplot2::ggproto(NULL, guia, params = parametros)
+    } else {
+      salida[[estetica]] <- ggplot2::guide_legend(nrow = filas)
+    }
+  }
+  salida
 }
 
 #' @exportS3Method ggplot2::element_grob
@@ -104,25 +139,100 @@ makeContent.incore_panel_grob <- function(x) {
   grid::setChildren(x, grid::gList(texto))
 }
 
-# Los rótulos de un mapa se ubican en proporción a su tamaño. Si el mapa se
-# dibuja en menos de 4.3 pulgadas, la letra se reduce con él.
-.g_texto_mapa <- function(...) {
+# Rótulos junto a un dato, como el valor al final de una barra. Se reducen si salen
+# del panel o si se superponen con el de la fila vecina.
+.g_texto_dentro <- function(...) {
   capa <- .g_texto(...)
   capa$geom <- ggplot2::ggproto(
     NULL, ggplot2::GeomText,
     draw_panel = function(...) {
       texto <- ggplot2::GeomText$draw_panel(...)
-      grid::gTree(texto = texto, cl = "incore_mapa_grob")
+      if (!inherits(texto, "text")) return(texto)
+      grid::gTree(texto = texto, cl = "incore_dentro_grob")
     }
   )
   capa
 }
 
 #' @exportS3Method grid::makeContent
-makeContent.incore_mapa_grob <- function(x) {
+makeContent.incore_dentro_grob <- function(x) {
+  texto <- x$texto
+  n <- length(texto$label)
+  propio <- function(v, i) v[(i - 1) %% length(v) + 1]
+  largo <- vapply(seq_len(n), function(i) {
+    .ancho_texto(texto$label[i], structure(lapply(texto$gp, propio, i),
+                                           class = "gpar"))
+  }, numeric(1))
+  lugar <- grid::convertX(texto$x, "pt", valueOnly = TRUE)
+  ajuste <- rep_len(texto$hjust, n)
+  borde <- .puntos(grid::unit(1, "npc"))
+  derecha <- (borde - lugar) / (largo * (1 - ajuste))
+  izquierda <- lugar / (largo * ajuste)
+  filas <- diff(sort(unique(round(grid::convertY(texto$y, "pt", valueOnly = TRUE), 1))))
+  cabe <- c(derecha[ajuste < 1], izquierda[ajuste > 0],
+            min(filas, Inf) / max(texto$gp$fontsize), 1)
+  escala <- max(min(cabe[is.finite(cabe) & cabe > 0]), 0.5)
+  texto$gp$fontsize <- texto$gp$fontsize * escala
+  grid::setChildren(x, grid::gList(texto))
+}
+
+# El nombre y el dato al final de cada línea, con la misma regla
+.g_repel_dentro <- function(...) {
+  capa <- .g_repel(...)
+  original <- capa$geom
+  capa$geom <- ggplot2::ggproto(
+    NULL, original,
+    draw_panel = function(self, ...) {
+      dibujo <- original$draw_panel(...)
+      class(dibujo) <- c("incore_repel_grob", class(dibujo))
+      dibujo
+    }
+  )
+  capa
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.incore_repel_grob <- function(x) {
+  class(x) <- setdiff(class(x), "incore_repel_grob")
+  filas <- x$data
+  if (is.null(filas$size)) return(grid::makeContent(x))
+  largo <- vapply(seq_along(x$lab), function(i) {
+    .ancho_texto(x$lab[i], grid::gpar(
+      fontsize = filas$size[i] * ggplot2::.pt, fontfamily = filas$family[i],
+      fontface = filas$fontface[i]
+    ))
+  }, numeric(1))
+  mover <- if (is.null(filas$nudge_x)) 0 else filas$nudge_x
+  # Margen que ggrepel deja alrededor de cada rótulo
+  libre <- (1 - filas$x - mover) * .puntos(grid::unit(1, "npc")) - 8
+  x$data$size <- filas$size * min(1, max(min(libre / largo), 0.55))
+  grid::makeContent(x)
+}
+
+# Los rótulos de un mapa se ubican en proporción a su tamaño. Si el mapa se
+# dibuja en menos de 4.3 pulgadas, la letra se reduce con él.
+.g_texto_mapa <- function(...) .g_texto_escala(..., pulgadas = 4.3, por_ancho = 0.7)
+
+# La letra se reduce si el panel mide menos de `pulgadas`. `por_ancho` es el peso del
+# ancho frente al alto, y con 0 solo cuenta el alto.
+.g_texto_escala <- function(..., pulgadas, por_ancho = 0) {
+  capa <- .g_texto(...)
+  capa$geom <- ggplot2::ggproto(
+    NULL, ggplot2::GeomText,
+    draw_panel = function(...) {
+      texto <- ggplot2::GeomText$draw_panel(...)
+      grid::gTree(texto = texto, pulgadas = pulgadas, por_ancho = por_ancho,
+                  cl = "incore_escala_grob")
+    }
+  )
+  capa
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.incore_escala_grob <- function(x) {
   alto <- .puntos(grid::unit(1, "npc"), "alto")
   ancho <- .puntos(grid::unit(1, "npc"))
-  escala <- max(alto, 0.7 * ancho) / (4.3 * 72.27)
+  escala <- max(alto, x$por_ancho * ancho) / (x$pulgadas * 72.27)
   texto <- x$texto
   texto$gp$fontsize <- texto$gp$fontsize * min(1, max(escala, 0.7))
   grid::setChildren(x, grid::gList(texto))

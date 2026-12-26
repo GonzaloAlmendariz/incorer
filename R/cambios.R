@@ -45,7 +45,7 @@
     ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.6, shape = 21,
                         fill = "white", stroke = 1) +
     ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4) +
-    .g_texto(
+    .g_texto_dentro(
       ggplot2::aes(.data$borde, label = .data$texto), hjust = -0.4,
       size = 3.2, colour = .color[["tinta"]], show.legend = FALSE
     ) +
@@ -189,7 +189,7 @@ general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
   lado <- function(edicion) df[df$edicion == edicion, ]
   rotulos <- function(datos, columna, mover, ajuste) {
     datos$rotulo <- datos[[columna]]
-    .g_texto(
+    .g_texto_dentro(
       data = datos,
       ggplot2::aes(label = .data$rotulo,
                    fontface = ifelse(.data$frente, "bold", "plain")),

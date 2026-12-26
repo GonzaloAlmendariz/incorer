@@ -127,7 +127,7 @@ general_diferencia <- function(edicion, region, otra, pilar = NULL,
     ggplot2::geom_col(ggplot2::aes(fill = .data$favor), width = 0.62) +
     ggplot2::geom_vline(xintercept = 0, linewidth = 0.4,
                         colour = .color[["tinta2"]]) +
-    .g_texto(
+    .g_texto_dentro(
       ggplot2::aes(label = sprintf("%.2f", abs(.data$aporte)),
                    hjust = ifelse(.data$aporte >= 0, -0.25, 1.25)),
       size = 3.3, colour = .color[["tinta"]]

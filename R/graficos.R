@@ -88,7 +88,7 @@
   ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$region,
                                    fill = .data$region)) +
     ggplot2::geom_col(width = 0.72, show.legend = con_leyenda) +
-    .g_texto(
+    .g_texto_dentro(
       ggplot2::aes(label = .data$texto,
                    fontface = .data$letra,
                    hjust = ifelse(.data$valor < 0, 1.15, -0.2)),
@@ -276,12 +276,14 @@
 
   rotular <- paneles == 1 && !por_indicador && length(visibles) > 0 &&
     length(visibles) <= 12
+  espacio <- 0.05
   if (rotular) {
     fin <- df[df$frente, ]
     fin <- dplyr::slice_max(fin, .data$edicion, n = 1, by = "region")
     fin$rotulo <- paste(fin$region, .formato_valor(fin$valor, fin$unidad),
                         sep = "  ")
-    p <- p + .g_repel(
+    espacio <- min(max(0.017 * max(nchar(fin$rotulo)), 0.2), 0.36)
+    p <- p + .g_repel_dentro(
       data = fin, ggplot2::aes(label = .data$rotulo),
       hjust = 0, nudge_x = diff(range(ediciones)) * 0.025, direction = "y",
       size = 3.5, fontface = "bold", segment.colour = NA, seed = 1,
@@ -310,7 +312,7 @@
     ) +
     ggplot2::scale_x_continuous(
       breaks = marcas,
-      expand = ggplot2::expansion(mult = c(0.02, if (rotular) 0.25 else 0.05))
+      expand = ggplot2::expansion(mult = c(0.02, espacio))
     ) +
     ggplot2::scale_y_continuous(
       limits = limites,

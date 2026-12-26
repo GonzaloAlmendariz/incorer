@@ -7,7 +7,10 @@
   dibujo <- ggplot2::ggplotGrob(grafico)
   grid::grid.draw(dibujo)
   grid::grid.force()
-  textos <- grid::grid.get("text", grep = TRUE, global = TRUE)
+  # Los rótulos de ggrepel están dentro de otro objeto y se piden aparte.
+  textos <- c(grid::grid.get("text", grep = TRUE, global = TRUE),
+              grid::grid.get("^textrepelgrob", grep = TRUE, global = TRUE))
+  textos <- Filter(function(g) length(g$label) > 0, textos)
   do.call(rbind, lapply(textos, function(g) {
     data.frame(texto = as.character(g$label), cuerpo = g$gp$fontsize[1])
   }))
@@ -59,4 +62,33 @@ test_that("los rótulos del mapa se reducen con él", {
   }
   expect_lt(cuerpo(6, 4), cuerpo(9, 7))
   expect_equal(cuerpo(9, 7), cuerpo(12, 10))
+})
+
+test_that("los rótulos junto a un dato no salen del gráfico", {
+  usar_base_sintetica()
+  cuerpo <- function(g, patron, ancho, alto) {
+    x <- .en_archivo(g, ancho, alto)
+    x$cuerpo[grepl(patron, x$texto)][1]
+  }
+  puestos <- general_puestos(c(2024, 2025))
+  expect_lt(cuerpo(puestos, "^Lima Provincias", 4, 4),
+            cuerpo(puestos, "^Lima Provincias", 10, 9))
+  serie <- general_largo(c(2024, 2025), regiones = c("Lima Provincias", "Puno"))
+  expect_lt(cuerpo(serie, "^Lima Provincias", 3.5, 4),
+            cuerpo(serie, "^Lima Provincias", 10, 7))
+})
+
+test_that("una leyenda larga se reparte en filas", {
+  usar_base_sintetica()
+  g <- general_radar(2025, regiones = c("Lima Provincias", "Madre de Dios",
+                                        "Huancavelica", "La Libertad"))
+  filas <- function(ancho) {
+    archivo <- withr::local_tempfile(fileext = ".pdf")
+    grDevices::pdf(archivo, ancho, 6)
+    on.exit(grDevices::dev.off())
+    x <- .filas_leyenda(ggplot2::ggplot_build(g)$plot)
+    if (length(x)) x[[1]]$params$nrow else 1
+  }
+  expect_identical(filas(16), 1)
+  expect_gt(filas(5), 1)
 })
