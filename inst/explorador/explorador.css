@@ -132,7 +132,7 @@ h3 { margin: var(--e-5) 0 var(--e-2); font-size: var(--t-apoyo); font-weight: 60
 .cifra-caja.es-principal dd:not(.nota) { font-size: var(--t-cifra); line-height: 1.2; letter-spacing: -.02em; }
 .par { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }
 .par .cifra-caja { padding: 0; }
-.definicion { max-width: 110ch; padding: 0 var(--e-1); color: var(--tinta-2); font-size: var(--t-cuerpo); }
+.definicion { padding: 0 var(--e-1); color: var(--tinta-2); font-size: var(--t-cuerpo); }
 .definicion b { margin-right: var(--e-1); color: var(--tinta); font-weight: 600; }
 .panel-region .par + .par { margin-top: var(--e-3); }
 .ver-resto, .marcador { display: none; }
