@@ -250,6 +250,7 @@ function acerca() {
 incorer::explorar_incore()</code></pre>
       <div class="acciones"><a class="boton" href="https://github.com/GonzaloAlmendariz/incorer" target="_blank" rel="noopener">Repositorio en GitHub</a><a class="boton" href="${SITIO}manual-incorer.html" target="_blank" rel="noopener">Manual del paquete</a></div></section>
     <section class="tarjeta"><h2>Autoría y fuentes</h2><p>Desarrollado por ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del Instituto Peruano de Economía.</p>
+      <p>Son cálculos propios, no del IPE: el aporte de los pilares e indicadores, la brecha entre regiones, el rango de puestos, la simulación, la distancia entre perfiles y la correlación.</p>
       <dl class="ficha"><div class="es-ancha"><dt>Datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>GADM 4.1, para uso académico y no comercial</dd></div></dl></section>
   </div>`;
 }
@@ -547,7 +548,7 @@ function relacion() {
   return `<div class="barra" data-ayuda="ejes">${selector("Eje horizontal", "x", opcionesDato(x), "es-ancho")}<button type="button" class="boton es-icono" data-h="${esc(aqui({ x: y, y: x }))}" aria-label="Intercambiar los ejes" title="Intercambiar los ejes">${icono("cambiar", 18)}</button>${selector("Eje vertical", "y", opcionesDato(y), "es-ancho")}
       ${selector("Regiones", "g", opcionesGrupo(g), "al-final")}</div>
     <div class="rejilla-relacion">
-      <section class="tarjeta"><header><div><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(I.indicador(y).u) : "Puntaje de 0 a 10"}</p></div>${hay ? botonImagen("dispersion", `${I.nombre(y)} según ${I.nombre(x).toLowerCase()}`, `${eje(y)}, edición ${e}${cor.r === null ? "" : `. Correlación de Pearson: ${numero(cor.r, 2)}`}`) : ""}</header>
+      <section class="tarjeta"><header><div><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(I.indicador(y).u) : "Puntaje de 0 a 10"}</p></div>${hay ? botonImagen("dispersion", `${I.nombre(y)} según ${I.nombre(x).toLowerCase()}`, `${eje(y)}, edición ${e}${cor.r === null ? "" : `. Correlación de Pearson: ${numero(cor.r, 2)}, cálculo propio`}`) : ""}</header>
         ${hay ? figura("dispersion", (c) => dibujarDispersion(c, { puntos: D.regiones.map((q, i) => ({ r: q.c, n: q.n, x: vx[i], y: vy[i] })), elegida: r, apagadas: grupo ? D.regiones.map((q) => q.c).filter((q) => !grupo.includes(q)) : [], ejeX: eje(x), recta: cor.r === null ? null : cor }), `Relación entre ${I.nombre(x)} y ${I.nombre(y)}`) : sinDatos(falta, e)}</section>
       <aside class="tarjeta"><header><h2>Correlación</h2></header>
         <dl class="par">${cifra("Pearson", cor.r === null ? "s. d." : numero(cor.r, 2), "", "es-principal")}${cifra("Regiones con dato", cor.n, "", "es-principal")}</dl>
