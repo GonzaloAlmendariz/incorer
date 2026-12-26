@@ -110,6 +110,17 @@ general_ponderacion(2025, resaltar = "Madre de Dios")
 
 <img src="man/figures/README-ponderacion-1.png" alt="" width="100%" />
 
+### Brecha entre regiones
+
+La franja va del puntaje promedio de las cinco regiones más bajas al de las cinco más
+altas. De 2016 a 2025 la brecha se redujo en Infraestructura y aumentó en Salud:
+
+``` r
+general_brechas(2016:2025)
+```
+
+<img src="man/figures/README-brechas-1.png" alt="" width="100%" />
+
 ### IncoreR Web
 
 ``` r
@@ -117,7 +128,7 @@ explorar_incore()
 ```
 
 Abre en el navegador una página con el mapa, los puestos y la evolución de cada
-dato, el perfil de cada región, comparaciones, el simulador, el peso de los pilares y
+dato, el perfil de cada región, comparaciones, las brechas, el simulador, el peso de los pilares y
 la descarga de datos.
 Cada pantalla muestra el código de R que produce el mismo resultado.
 
@@ -138,6 +149,7 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `ficha_region`, `informe_region` | Resumen y detalle de una región |
 | `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
 | `rango_puestos`, `general_ponderacion`, `ponderar_pilares` | Puestos con otros pesos para los pilares |
+| `brecha_regiones`, `general_brechas` | Distancia entre las regiones más altas y las más bajas |
 | `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |

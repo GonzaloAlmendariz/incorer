@@ -27,8 +27,8 @@ borra al cerrar la sesión.}
 reciente.}
 
 \item{pantalla}{Pantalla inicial: \code{"inicio"}, \code{"panorama"}, \code{"region"},
-\code{"comparacion"}, \code{"matriz"}, \code{"relacion"}, \code{"simulador"},
-\code{"ponderacion"}, \code{"datos"} o \code{"acerca"}. Con \code{NULL} es "panorama" si se indica un indicador, "region" si
+\code{"comparacion"}, \code{"matriz"}, \code{"relacion"}, \code{"brechas"},
+\code{"simulador"}, \code{"ponderacion"}, \code{"datos"} o \code{"acerca"}. Con \code{NULL} es "panorama" si se indica un indicador, "region" si
 se indica solo una región e "inicio" en los demás casos.}
 }
 \value{
@@ -37,9 +37,9 @@ La ruta del archivo, de forma invisible.
 \description{
 Genera IncoreR Web, una página para consultar el índice sin escribir código, y
 la abre en el navegador. Parte de una pantalla de inicio y tiene
-ocho secciones: panorama, región, comparación, matriz, relación entre
-indicadores, simulador, ponderación y datos. Cada una muestra el código de R que produce el mismo
-resultado con el paquete.
+nueve secciones: panorama, región, comparación, matriz, relación entre
+indicadores, brechas, simulador, ponderación y datos. Cada una muestra el código
+de R que produce el mismo resultado con el paquete.
 }
 \details{
 La dirección terminada en \verb{#/muestra} abre una vista breve, sin menú, para

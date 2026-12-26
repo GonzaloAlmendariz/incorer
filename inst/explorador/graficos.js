@@ -4,6 +4,7 @@
 const TONOS = ["#e4e8fc", "#a9b5f5", "#7486ee", "#3d4eb0", "#1f2560"]; // de menor a mayor
 const SIN_DATO = "#ebe5e8";
 const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#2f8557", "#0b5e90"]; // regiones comparadas
+const COLOR_ALTO = "#3d4eb0"; // regiones con mayor puntaje, en las brechas
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 function tono(valor, [min, max]) {
@@ -108,7 +109,7 @@ function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codig
 }
 
 // Series por edición. `series`: [{ id, n, v, tipo: "fondo" | "elegida" | "promedio", color }]
-function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, invertir = false, marcasY, notas = [] }) {
+function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, invertir = false, marcasY, notas = [], banda }) {
   const visibles = series.filter((s) => s.tipo !== "fondo");
   const rotulo = (s) => `${s.n} ${formato(ultimo(s.v))}`;
   const derecha = Math.min(w * 0.42, Math.max(...visibles.map((s) => anchoTexto(rotulo(s)) + 22), 20));
@@ -122,6 +123,7 @@ function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, inv
   let s = eje.valores.map((v) => `<line class="cuadricula" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text class="eje" x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end">${numero(v, eje.d)}</text>`).join("");
   s += ediciones.map((e, i) => ((ediciones.length - 1 - i) % cadencia ? "" : `<text class="eje" x="${x(i)}" y="${h - 6}" text-anchor="middle">${e}</text>`)).join("");
   const puntosDe = (v) => v.map((q, i) => (q === null ? null : [x(i), y(q)]));
+  if (banda) s += `<path class="banda" d="${trazo(puntosDe(banda[0]))}${trazo(puntosDe(banda[1]).reverse()).replace("M", "L")}Z"/>`;
   for (const t of ["fondo", "promedio", "elegida"]) {
     s += series.filter((q) => q.tipo === t).map((q) => {
       const p = puntosDe(q.v);
@@ -229,6 +231,18 @@ function dibujarRangos({ w, h }, { filas, elegida, cambiado }) {
   }).join(""), "rangos");
 }
 
+// Brecha inicial y final de cada dato, desde cero
+function dibujarBrechas({ w, h }, { filas, elegida }) {
+  const breve = w < 560, izquierda = breve ? 0 : Math.min(300, w * 0.36), derecha = 58, pie = 26, paso = (h - pie) / filas.length;
+  const tope = Math.max(...filas.flatMap((f) => [f.inicio, f.fin]), 1) * 1.04, x = (v) => izquierda + 12 + (v / tope) * (w - izquierda - derecha - 24), m = marcas([0, tope], breve ? 4 : 6);
+  const eje = m.valores.map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - pie}"/><text class="eje" x="${x(v)}" y="${h - 6}" text-anchor="middle">${numero(v, m.d)}</text>`).join("");
+  return svg(w, h, eje + filas.map((f, i) => {
+    const y0 = paso * i, y = y0 + paso * (breve ? 0.7 : 0.5), delta = f.fin - f.inicio;
+    const nombre = breve ? [f.n] : enRenglones(f.n, izquierda - 16, 12, 500);
+    return `<g data-k="${f.c}" data-brecha="${f.c}" class="fila-brecha${f.c === elegida ? " es-elegida" : ""}${delta > 0 ? " es-aumento" : ""}"><rect class="fondo-fila" x="0" y="${y0}" width="${w}" height="${paso}" rx="4"/>${nombre.map((t, k) => `<text class="rotulo" x="6" y="${breve ? y0 + paso * 0.36 : y + 4 + (k - (nombre.length - 1) / 2) * 14}">${esc(t)}</text>`).join("")}<line class="tramo" x1="${x(f.inicio)}" x2="${x(f.fin)}" y1="${y}" y2="${y}"/><circle class="inicio" cx="${x(f.inicio)}" cy="${y}" r="4.5"/><circle class="fin" cx="${x(f.fin)}" cy="${y}" r="5.5"/><text class="cifra-rango" x="${w - 6}" y="${y + 4}" text-anchor="end">${conSigno(delta, 2)}</text></g>`;
+  }).join(""), "brechas");
+}
+
 // Versiones reducidas para los accesos de la pantalla de inicio
 function miniLineas({ w, h }, series) {
   const [min, max] = extremos(series.flatMap((s) => s.v)), n = series[0].v.length - 1;
@@ -238,6 +252,11 @@ function miniLineas({ w, h }, series) {
 function miniRangos({ w, h }, rangos) {
   const n = rangos.length, x = (v) => 4 + ((v - 1) / (n - 1)) * (w - 8), paso = h / n;
   return svg(w, h, rangos.map((r, i) => `<line class="mini-rango" x1="${x(r.mejor)}" x2="${x(r.menor) + 0.1}" y1="${paso * (i + 0.5)}" y2="${paso * (i + 0.5)}"/>`).join(""));
+}
+function miniBrecha({ w, h }, niveles) {
+  const [min, max] = extremos(niveles.flatMap((n) => [n.alto, n.bajo])), k = niveles.length - 1;
+  const linea = (c) => niveles.map((n, i) => [4 + (i / Math.max(1, k)) * (w - 8), h - 5 - ((n[c] - min) / (max - min || 1)) * (h - 10)]), [a, b] = [linea("alto"), linea("bajo")];
+  return svg(w, h, `<path class="banda" d="${trazo(a)}${trazo([...b].reverse()).replace("M", "L")}Z"/><path class="mini-linea" stroke="${COLOR_ALTO}" d="${trazo(a)}"/><path class="mini-linea" stroke="${COLORES[0]}" d="${trazo(b)}"/>`);
 }
 function miniPuntos({ w, h }, vx, vy, recta) {
   const [ex, ey] = [extremos(vx), extremos(vy)], x = (v) => 6 + ((v - ex[0]) / (ex[1] - ex[0] || 1)) * (w - 12), y = (v) => h - 6 - ((v - ey[0]) / (ey[1] - ey[0] || 1)) * (h - 12);

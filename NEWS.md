@@ -1,3 +1,20 @@
+# incorer 0.8.0
+
+Brecha entre regiones:
+
+* `brecha_regiones()` compara en cada edición el puntaje de las regiones más altas
+  con el de las más bajas, en el índice, los pilares o los indicadores.
+  `general_brechas()` dibuja su evolución. El cálculo usa solo los indicadores con
+  dato en todas las ediciones elegidas y una misma escala.
+* IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
+  grupo y el cambio por pilar o indicador.
+
+Mapas:
+
+* En `general_mapa()`, `indc_mapa()` y `valor_mapa()`, todas las regiones llevan su
+  nombre completo. Los rótulos que no entran en la región van a la izquierda del
+  mapa, con una línea que los une a ella. Ya no se usan códigos al pie.
+
 # incorer 0.7.0
 
 Peso de los pilares:

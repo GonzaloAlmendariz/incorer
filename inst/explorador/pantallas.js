@@ -20,6 +20,7 @@ const trazos = {
   relacion: "M4 4v16h16M9 15.5h.01M12 11h.01M15.5 13h.01M17.5 7h.01M9 9.5h.01",
   simulador: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   ponderacion: "M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5zM2.5 13a2.5 2.5 0 0 0 5 0M16.5 13a2.5 2.5 0 0 0 5 0",
+  brechas: "M3 7c5 0 7-2 18-2M3 19c5 0 9-3 18-3M12 8v7M10 10l2-2 2 2M10 13l2 2 2-2",
   datos: "M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14",
   buscar: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   codigo: "m8 7-5 5 5 5M16 7l5 5-5 5",
@@ -43,6 +44,7 @@ const PANTALLAS = [
   { id: "comparacion", n: "Comparación", alias: "comparar regiones" },
   { id: "matriz", n: "Matriz", alias: "mapa de calor todas las regiones indicadores heatmap" },
   { id: "relacion", n: "Relación", alias: "dispersión correlación" },
+  { id: "brechas", n: "Brechas", alias: "desigualdad entre regiones diferencia convergencia distancia" },
   { id: "simulador", n: "Simulador", alias: "escenario simular puntaje" },
   { id: "ponderacion", n: "Ponderación", alias: "pesos de los pilares sensibilidad robustez rango de puestos ponderar" },
   { id: "datos", n: "Datos", alias: "tabla descargar csv" },
@@ -167,6 +169,7 @@ function inicio() {
       ${acceso("comparacion", "Hasta cinco regiones, por pilar y edición", figura("mini-lineas", (c) => miniLineas(c, primeras.map((x) => ({ v: I.serie("GEN", "puntaje", x.r), color: x.color }))), ""))}
       ${acceso("matriz", `Las ${TOTAL} regiones y los ${D.indicadores.length} indicadores`, `<span class="mini-tabla es-densa">${orden.slice(0, 7).flatMap((i) => D.indicadores.slice(0, 20).map((c) => `<i style="background:${tono(I.fila(c.c, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
       ${acceso("relacion", "Asociación entre dos indicadores", figura("mini-puntos", (c) => miniPuntos(c, I.fila(Q.x, medidaRelacion(Q.x), e), I.fila(Q.y, medidaRelacion(Q.y), e), cor), ""))}
+      ${acceso("brechas", "Distancia entre las regiones más altas y las más bajas", figura("mini-brecha", (c) => miniBrecha(c, brechasDe(D.ediciones[0], EDICION).de.GEN.niveles), ""))}
       ${acceso("simulador", "Puntaje si cambia el valor de un indicador", figura("mini-eje", (c) => dibujarEje(c, { puntajes, j, luego: puntajes[j] + 0.6, marcas: false }), ""))}
       ${acceso("ponderacion", "Puesto si cambia el peso de los pilares", figura("mini-rangos", (c) => miniRangos(c, orden.map((i) => rangosDe(e)[i])), ""))}
       ${acceso("datos", "Tablas de cada edición en CSV", `<span class="mini-tabla">${orden.slice(0, 4).flatMap((i) => I.pilares.map((p) => `<i style="background:${tono(I.fila(p, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
@@ -607,6 +610,46 @@ function ponderacion() {
     </div>${PIE}`;
 }
 
+// Brechas -------------------------------------------------------------------------------
+
+const EXTREMO = 5; // regiones de cada grupo
+const brechasHechas = new Map();
+const brechasDe = (a, b) => { const k = `${a}-${b}`; if (!brechasHechas.has(k)) brechasHechas.set(k, I.brechas(a, b, EXTREMO)); return brechasHechas.get(k); };
+// La edición de comparación es la primera, salvo que se elija otra
+const periodoDe = () => {
+  const e = Number(Q.e), otras = D.ediciones.filter((x) => x !== e), a = otras.includes(Number(Q.a)) ? Number(Q.a) : otras[0] ?? e;
+  return { otras, otra: a, desde: Math.min(a, e), hasta: Math.max(a, e) };
+};
+
+function brechas() {
+  const { d, r } = Q, { otras, otra, desde, hasta } = periodoDe(), pilar = I.pilarDe(d), B = brechasDe(desde, hasta), x = B.de[d];
+  const barra = `<div class="barra">${pestanas("d", pilar)}${pilar === "GEN" ? "" : selector("Dato", "d", opciones([[pilar, "Puntaje del pilar"], ...I.indicadoresDe(pilar).map((i) => [i.c, i.n])], d))}<label class="campo al-final"><span>${otra < Number(Q.e) ? "Desde" : "Hasta"}</span><select data-q="a" data-reemplazar aria-label="Edición de comparación">${opciones(otras.map((v) => [String(v), String(v)]), String(otra))}</select></label></div>`;
+  const periodo = `ediciones ${desde} ${hasta - desde === 1 ? "y" : "a"} ${hasta}`, f = (v) => numero(v, 2);
+  if (!x) {
+    const primera = D.ediciones.find((v) => v > desde && v < hasta && brechasDe(v, hasta).de[d]);
+    globoDeRegion = null;
+    return `${barra}<section class="tarjeta"><div class="vacio"><p>"${esc(I.nombre(d))}" no tiene dato en todas las ${periodo}.</p>${primera ? `<button type="button" class="boton es-principal" data-h="${esc(aqui(otra === desde ? { a: primera } : { e: primera }))}">Ver desde ${primera}</button>` : `<button type="button" class="boton es-principal" data-h="${esc(aqui({ d: pilar }))}">Ver el pilar</button>`}</div></section>${PIE}`;
+  }
+  const n = B.ediciones.length - 1, delta = x.fin - x.inicio, fin = x.niveles[n], inicio = x.niveles[0], valor = (k, i) => f(x.filas[k][i]);
+  const codigos = pilar === "GEN" ? ["GEN", ...I.pilares] : [pilar, ...I.indicadoresDe(pilar).map((i) => i.c)], filas = codigos.filter((c) => B.de[c]).map((c) => ({ c, n: I.esIndicador(c) ? I.nombre(c) : c === "GEN" ? "Puntaje general" : c === pilar ? "Puntaje del pilar" : I.nombre(c), inicio: B.de[c].inicio, fin: B.de[c].fin }));
+  const faltan = codigos.filter((c) => !B.de[c]), j = I.region(r), nombre = I.nombre(d);
+  const leyenda = `Franja: distancia entre el promedio de las ${EXTREMO} regiones con mayor puntaje y el de las ${EXTREMO} con menor puntaje`;
+  globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `${desde}|${valor(0, i)}`, `${hasta}|${valor(n, i)}`]; };
+  const grupo = (titulo, clave, clase) => `<h3 class="${clase}">${titulo}</h3><div class="grupos-brecha">${[[desde, inicio, 0], [hasta, fin, n]].map(([ed, q, k]) => `<div><p class="nota">${ed}</p><ul>${q[clave].map((i) => `<li><button type="button" data-h="${esc(aqui({ r: D.regiones[i].c }))}" data-reemplazar data-r="${D.regiones[i].c}" aria-pressed="${D.regiones[i].c === r}"><span class="nombre">${esc(D.regiones[i].n)}</span><span class="valor">${valor(k, i)}</span></button></li>`).join("")}</ul></div>`).join("")}</div>`;
+  return `${barra}
+    <div class="rejilla-brechas">
+      <section class="tarjeta" data-ayuda="brecha"><header><div><h2>${esc(nombre)}</h2><p class="nota">${leyenda}</p></div>${botonImagen("brecha", `${nombre}, brecha entre regiones`, `Puntaje de 0 a 10, ${periodo}. ${leyenda}. Cálculo propio`)}</header>
+        <dl class="cifras-brecha">${cifra(`Brecha en ${desde}`, f(x.inicio))}${cifra(`Brecha en ${hasta}`, f(x.fin))}${cifra("Cambio", conSigno(delta, 2), Math.abs(delta) < 0.005 ? "Sin cambio" : delta < 0 ? "La brecha se redujo" : "La brecha aumentó")}</dl>
+        ${figura("brecha", (c) => { const corto = c.w < 620, s = (q) => x.niveles.map((v) => v[q]); return dibujarLineas(c, { formato: f, ediciones: B.ediciones, banda: [s("alto"), s("bajo")], series: [...D.regiones.map((g, i) => ({ id: g.c, n: g.n, v: x.filas.map((q) => q[i]), tipo: "fondo" })).filter((g) => g.id !== r), { id: r, n: corto ? regionDe(r).c : regionDe(r).n, v: x.filas.map((q) => q[j]), tipo: "promedio" }, { id: "alto", n: corto ? "Mayor" : `${EXTREMO} con mayor puntaje`, v: s("alto"), tipo: "elegida", color: COLOR_ALTO }, { id: "bajo", n: corto ? "Menor" : `${EXTREMO} con menor puntaje`, v: s("bajo"), tipo: "elegida", color: COLORES[0] }] }); }, `Puntaje promedio de las ${EXTREMO} regiones con mayor puntaje y de las ${EXTREMO} con menor puntaje, ${periodo}`)}
+        <p class="nota">Línea discontinua: ${esc(regionDe(r).n)}.</p></section>
+      <section class="tarjeta" data-ayuda="grupos"><header><h2>Regiones de cada grupo</h2></header>${grupo("Mayor puntaje", "altas", "es-alto")}${grupo("Menor puntaje", "bajas", "es-bajo")}</section>
+    </div>
+    <section class="tarjeta" data-ayuda="comparadas"><header><div><h2>${pilar === "GEN" ? "Brecha por pilar" : `Brecha por indicador de ${esc(I.nombre(pilar))}`}</h2><p class="nota">Círculo vacío: ${desde}. Círculo lleno: ${hasta}. A la derecha, el cambio</p></div>${botonImagen("brechas", pilar === "GEN" ? "Brecha por pilar" : `Brecha por indicador de ${I.nombre(pilar)}`, `Diferencia de puntaje entre las ${EXTREMO} regiones con mayor puntaje y las ${EXTREMO} con menor puntaje. Círculo vacío: ${desde}. Círculo lleno: ${hasta}. Cálculo propio`)}</header>
+      ${figura("brechas", (c) => dibujarBrechas(c, { filas, elegida: d }), `Brecha de cada dato en ${desde} y en ${hasta}`).replace("<figure", `<figure style="--filas:${filas.length}"`)}
+      <ul class="oculto">${filas.map((q) => `<li>${esc(q.n)}: ${f(q.inicio)} en ${desde} y ${f(q.fin)} en ${hasta}</li>`).join("")}</ul>
+      <p class="nota">${faltan.length ? `No ${faltan.length === 1 ? "se incluye" : "se incluyen"} ${faltan.map((c) => `"${esc(I.nombre(c))}"`).join(", ")} por falta de dato en alguna edición. ` : ""}Los puntajes se calculan con los ${B.usados.length} indicadores que tienen dato en todas las ediciones y con una misma escala, por lo que pueden diferir de los publicados. Un puntaje no pasa de 10, y ese límite reduce la brecha cuando las regiones más altas se acercan a él. Es un cálculo propio, no del IPE.</p></section>${PIE}`;
+}
+
 // Datos ---------------------------------------------------------------------------------
 
 function columnasDatos() {
@@ -661,6 +704,10 @@ function codigoR() {
   if (p === "simulador") {
     const c = Object.entries(leerCambios(Q.s)).filter(([k]) => control(k));
     return c.length ? [`simular_puntaje(${e}, ${n(r)}, c(${c.map(([k, v]) => `${k} = ${v}`).join(", ")}))`] : [`escala_indicadores(${e})`];
+  }
+  if (p === "brechas") {
+    const { desde, hasta } = periodoDe(), t = hasta - desde === 1 ? `c(${desde}, ${hasta})` : `${desde}:${hasta}`, q = pilar === "GEN" ? "" : `, pilar = "${pilar}"`;
+    return [`brecha_regiones(${t}${q})`, `general_brechas(${t}${q})`];
   }
   if (p === "ponderacion") {
     const w = escribirPesos(leerPesos(Q.w)), v = Q.k === INICIAL.k ? "" : `, variacion = ${Number(Q.k) / 100}`;

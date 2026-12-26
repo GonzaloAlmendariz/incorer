@@ -115,9 +115,10 @@ mapa_peru <- function(path = NULL,
   limites_x <- marco[c("xmin", "xmax")] + c(-1, 1) * ancho * aire
   limites_y <- marco[c("ymin", "ymax")] + c(-1, 1) * alto * aire
 
-  # Espacio para los rótulos que quedan a la izquierda del mapa.
-  if (etiquetas == "region" && any(rotulos$region %in% .costa)) {
-    limites_x[1] <- limites_x[1] - 0.42 * ancho
+  if (etiquetas == "region") {
+    rotulos <- .lugar_rotulos(rotulos, con_dato, ancho, alto, zoom)
+    # Espacio para los rótulos que quedan a la izquierda del mapa.
+    if (!all(rotulos$dentro)) limites_x[1] <- limites_x[1] - 0.42 * ancho
   }
   if (!zoom) {
     # El mapa del país es angosto. El espacio libre se reparte a los lados, y la
@@ -150,16 +151,14 @@ mapa_peru <- function(path = NULL,
       )
     }
     p <- p + capa
-    if (etiquetas == "region") {
-      nota <- paste0(nota, .nota_codigos(.sin_espacio(rotulos, con_dato, ancho)))
-    }
   }
 
   p +
     ggplot2::coord_sf(xlim = limites_x, ylim = limites_y, datum = NA,
                       expand = FALSE) +
     ggplot2::labs(title = .cortar(titulo, 52), subtitle = .cortar(subtitulo, 75),
-                  x = NULL, y = NULL, caption = nota) +
+                  x = NULL, y = NULL,
+                  caption = .cortar(gsub("\n", " ", nota), 85)) +
     tema_incore() +
     ggplot2::theme(panel.grid.major = ggplot2::element_blank()) +
     if (!zoom) {
@@ -193,74 +192,102 @@ mapa_peru <- function(path = NULL,
 .costa <- c("Tumbes", "Piura", "Lambayeque", "La Libertad", "Áncash", "Lima*",
             "Lima Provincias", "Ica", "Arequipa", "Moquegua", "Tacna")
 
-# Nombre partido en líneas y, si no entra en la región, su código.
-.nombre_en_mapa <- function(rotulos, mapa, ancho) {
-  nombre <- stringr::str_wrap(rotulos$region, 9)
-  largo <- vapply(strsplit(nombre, "\n"), function(x) max(nchar(x)), numeric(1))
-  cajas <- lapply(sf::st_geometry(mapa), sf::st_bbox)
-  espacio <- vapply(cajas[match(rotulos$region, mapa$region)],
-                    function(x) x[["xmax"]] - x[["xmin"]], numeric(1))
-  catalogo <- catalogo_region()
-  codigo <- catalogo$codigo[match(rotulos$region, catalogo$nombre)]
-  corto <- !is.na(codigo) & !rotulos$region %in% .costa &
-    largo * ancho * 0.027 > espacio
-  data.frame(region = rotulos$region, codigo = codigo, corto = corto,
-             nombre = ifelse(corto, codigo, nombre))
+# Decide qué rótulos van dentro de su región. Un rótulo va dentro si su caja entra
+# completa en el polígono. La caja se estima con el tamaño del texto respecto al
+# mapa. En el mapa del país, los de la costa van siempre sobre el mar.
+.lugar_rotulos <- function(rotulos, mapa, ancho, alto, zoom) {
+  escala <- max(alto, 0.7 * ancho)
+  plano <- sf::st_set_crs(sf::st_geometry(mapa), NA)
+  plano <- plano[match(rotulos$region, mapa$region)]
+  rotulos$nombre <- stringr::str_wrap(rotulos$region, 9)
+  rotulos$dentro <- FALSE
+  centros <- rotulos[c("x", "y")]
+  medios <- matrix(0, nrow(rotulos), 2)
+  for (i in seq_len(nrow(rotulos))) {
+    if (!zoom && rotulos$region[i] %in% .costa) next
+    lineas <- c(strsplit(rotulos$nombre[i], "\n")[[1]], rotulos$texto[i])
+    medio <- c(max(nchar(lineas)) * 0.0135, length(lineas) * 0.028) * escala / 2
+    lugar <- .lugar_caja(plano[[i]], c(rotulos$x[i], rotulos$y[i]), medio)
+    if (is.null(lugar)) next
+    rotulos[i, c("x", "y")] <- as.list(lugar)
+    rotulos$dentro[i] <- TRUE
+    medios[i, ] <- medio
+  }
+  # Un rótulo por el que pasaría la línea de otra región también sale.
+  repeat {
+    cruzado <- vapply(seq_len(nrow(rotulos)), function(i) {
+      rotulos$dentro[i] && any(
+        !rotulos$dentro & rotulos$x > rotulos$x[i] - medios[i, 1] &
+          abs(rotulos$y - rotulos$y[i]) < medios[i, 2] + 0.01 * alto
+      )
+    }, logical(1))
+    if (!any(cruzado)) break
+    rotulos$dentro[cruzado] <- FALSE
+    rotulos[cruzado, c("x", "y")] <- centros[cruzado, ]
+  }
+  rotulos
 }
 
-.sin_espacio <- function(rotulos, mapa, ancho) {
-  x <- .nombre_en_mapa(rotulos, mapa, ancho)
-  x[x$corto, ]
+# Punto más cercano al centro donde la caja entra en la región, o NULL.
+.lugar_caja <- function(region, centro, medio) {
+  marco <- sf::st_bbox(region)
+  puntos <- expand.grid(
+    x = c(centro[1], seq(marco[["xmin"]], marco[["xmax"]], length.out = 15)),
+    y = c(centro[2], seq(marco[["ymin"]], marco[["ymax"]], length.out = 15))
+  )
+  puntos <- puntos[order((puntos$x - centro[1])^2 + (puntos$y - centro[2])^2), ]
+  esquinas <- rbind(c(-1, -1), c(1, -1), c(1, 1), c(-1, 1), c(-1, -1))
+  cajas <- sf::st_sfc(lapply(seq_len(nrow(puntos)), function(i) {
+    sf::st_polygon(list(cbind(puntos$x[i] + esquinas[, 1] * medio[1],
+                              puntos$y[i] + esquinas[, 2] * medio[2])))
+  }))
+  entra <- lengths(sf::st_covered_by(cajas, sf::st_sfc(region))) > 0
+  if (!any(entra)) return(NULL)
+  unlist(puntos[which(entra)[1], ], use.names = FALSE)
 }
 
-.nota_codigos <- function(cortos) {
-  if (!nrow(cortos)) return("")
-  paste0("\n", .cortar(paste0(
-    paste0(cortos$codigo, ": ", cortos$region, collapse = ". "), "."
-  ), 110))
+# Alturas con una separación mínima, lo más cerca posible de las originales. `y`
+# va de mayor a menor.
+.separar <- function(y, minimo) {
+  paso <- seq_along(y) * minimo
+  -stats::isoreg(-y - paso)$yf - paso
 }
 
-# Nombre y dato de cada región. En la costa, donde las regiones son angostas, el
-# rótulo va sobre el mar con una línea hasta la región. En el interior va dentro
-# de la región, con el código si el nombre no entra.
+# Nombre y dato de cada región. Si no entran en ella, van a la izquierda del mapa
+# con una línea hasta la región.
 .capa_nombres <- function(rotulos, mapa, tono, ancho, alto) {
   capas <- list()
-  en_costa <- rotulos$region %in% .costa
 
-  dentro <- rotulos[!en_costa, ]
+  dentro <- rotulos[rotulos$dentro, ]
   if (nrow(dentro)) {
-    dentro$texto <- paste0(.nombre_en_mapa(dentro, mapa, ancho)$nombre, "\n",
-                           dentro$texto)
+    dentro$texto <- paste0(dentro$nombre, "\n", dentro$texto)
     capas <- c(capas, list(.g_texto(
       data = dentro, ggplot2::aes(.data$x, .data$y, label = .data$texto),
-      size = 2.8, lineheight = 0.9, colour = tono[!en_costa]
+      size = 2.8, lineheight = 0.9, colour = tono[rotulos$dentro]
     )))
   }
 
-  fuera <- rotulos[en_costa, ]
+  fuera <- rotulos[!rotulos$dentro, ]
   if (nrow(fuera)) {
     fuera <- fuera[order(-fuera$y), ]
-    fuera$y_rotulo <- fuera$y
-    for (i in seq_len(nrow(fuera))[-1]) {
-      fuera$y_rotulo[i] <- min(fuera$y[i],
-                               fuera$y_rotulo[i - 1] - 0.036 * alto)
-    }
-    # Cada rótulo empieza donde termina la costa a su altura.
+    fuera$y_rotulo <- .separar(fuera$y, 0.036 * alto)
+    # Cada rótulo termina donde empieza el mapa a su altura.
     borde <- sf::st_coordinates(mapa)
     fuera$x_rotulo <- vapply(fuera$y_rotulo, function(y) {
       cerca <- abs(borde[, "Y"] - y) < 0.025 * alto
       if (any(cerca)) min(borde[cerca, "X"]) else min(borde[, "X"])
     }, numeric(1)) - 0.03 * ancho
     fuera$texto <- paste(fuera$region, fuera$texto, sep = "  ")
+    linea <- ggplot2::aes(.data$x_rotulo + 0.008 * ancho, .data$y_rotulo,
+                          xend = .data$x, yend = .data$y)
     capas <- c(capas, list(
-      ggplot2::geom_segment(
-        data = fuera, ggplot2::aes(.data$x_rotulo + 0.008 * ancho,
-                                   .data$y_rotulo, xend = .data$x,
-                                   yend = .data$y),
-        colour = .color[["gris"]], linewidth = 0.3
-      ),
+      # El borde blanco separa la línea de las regiones que cruza.
+      ggplot2::geom_segment(data = fuera, linea, colour = "white",
+                            linewidth = 1),
+      ggplot2::geom_segment(data = fuera, linea, colour = .color[["tinta2"]],
+                            linewidth = 0.3),
       ggplot2::geom_point(
-        data = fuera, ggplot2::aes(.data$x, .data$y), size = 1.3,
+        data = fuera, ggplot2::aes(.data$x, .data$y), size = 1.5,
         shape = 21, fill = "white", colour = .color[["tinta2"]], stroke = 0.4
       ),
       .g_texto(

@@ -7,6 +7,11 @@ const RECORRIDOS = {
     { en: "panel", titulo: "Región elegida", texto: "Resumen de sus seis pilares. Al pulsar un pilar, el mapa y la lista cambian a ese dato." },
     { en: "evolucion", titulo: "Evolución", texto: "La región elegida aparece resaltada sobre las demás. El cursor muestra el nombre y el dato de cada línea." },
   ],
+  brechas: [
+    { en: "brecha", titulo: "Evolución de la brecha", texto: "La franja va del puntaje promedio de las cinco regiones más bajas al de las cinco más altas. Las líneas grises son las regiones." },
+    { en: "grupos", titulo: "Regiones de cada grupo", texto: "Las cinco de cada extremo en la primera y en la última edición. Al pulsar una región queda elegida y se resalta en el gráfico." },
+    { en: "comparadas", titulo: "Brecha de cada dato", texto: "Círculo vacío: primera edición. Círculo lleno: última. Al pulsar una fila, el gráfico de arriba cambia a ese dato." },
+  ],
   ponderacion: [
     { en: "rangos", titulo: "Rango de puestos", texto: "La franja va del mejor puesto al más bajo que alcanza cada región cuando cambian los pesos. Una franja ancha indica un puesto que depende de los pesos." },
     { en: "pesos", titulo: "Peso de los pilares", texto: "Cada control va de 0, que deja fuera el pilar, a 3. El porcentaje es su parte en el puntaje general." },

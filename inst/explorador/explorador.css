@@ -303,7 +303,7 @@ svg text { font: 500 12px var(--letra); }
 .carrera .fila-region[aria-pressed=true] { position: relative; z-index: 1; }
 .carrera .barra-dato i { transition: none; }
 
-.accesos { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--e-4); }
+.accesos { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--e-4); }
 .acceso { display: flex; flex-direction: column; gap: 2px; padding: var(--e-4); text-decoration: none; }
 .acceso:hover .acceso-nombre { color: var(--marca); }
 .acceso-muestra { display: flex; align-items: flex-end; height: 64px; margin-bottom: var(--e-3); pointer-events: none; }
@@ -538,6 +538,32 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .nuevo { fill: var(--superficie); stroke: var(--tinta); stroke-width: 1.75; }
 .cifra-rango { fill: var(--tinta); font-size: var(--t-nota); font-weight: 600; }
 .es-elegida :is(.rotulo, .cifra-rango) { fill: var(--marca); font-weight: 600; }
+
+/* Brechas */
+.rejilla-brechas { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--e-4); }
+.rejilla-brechas > .tarjeta { display: flex; flex-direction: column; }
+.banda { fill: #c9d1f9; opacity: .5; }
+.cifras-brecha { display: flex; flex-wrap: wrap; gap: var(--e-3) var(--e-7); margin-bottom: var(--e-4); }
+.cifras-brecha .cifra-caja { padding: 0; border: 0; }
+.g-brecha { flex: 1 0 360px; margin-bottom: var(--e-2); }
+.g-brechas { height: calc(var(--filas) * 40px + 26px); margin-bottom: var(--e-3); }
+.grupos-brecha { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
+.grupos-brecha button { display: flex; justify-content: space-between; gap: var(--e-2); width: calc(100% + var(--e-4)); min-height: 30px; margin: 0 calc(var(--e-2) * -1); padding: 5px var(--e-2); border: 0; border-radius: 6px; background: none; font-size: var(--t-apoyo); text-align: left; }
+.grupos-brecha button:is(:hover, .es-sobre) { background: var(--superficie-2); }
+.grupos-brecha button[aria-pressed=true] { background: var(--marca-fondo); color: var(--marca); font-weight: 600; }
+.rejilla-brechas h3 { display: flex; align-items: center; gap: var(--e-2); margin: 0 0 var(--e-2); }
+.rejilla-brechas h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--marca); }
+.rejilla-brechas h3.es-alto::before { background: var(--dato-fuerte); }
+.rejilla-brechas h3.es-bajo { margin-top: var(--e-5); }
+.fila-brecha { cursor: pointer; }
+.fila-brecha .fondo-fila { fill: transparent; }
+.fila-brecha:hover .fondo-fila { fill: var(--superficie-2); }
+.fila-brecha.es-elegida .fondo-fila { fill: var(--marca-fondo); }
+.fila-brecha .tramo { stroke: var(--dato-fuerte); stroke-width: 2.5; }
+.fila-brecha .inicio { fill: var(--superficie); stroke: var(--dato-fuerte); stroke-width: 2; }
+.fila-brecha .fin { fill: var(--dato-fuerte); }
+.es-aumento .tramo, .es-aumento .inicio { stroke: var(--marca); }
+.es-aumento .fin { fill: var(--marca); }
 .mini-rango { stroke: var(--dato); stroke-width: 2; stroke-linecap: round; }
 .punto-eje { fill: var(--dato); opacity: .35; }
 .punto-eje.es-sobre { opacity: 1; }
@@ -635,7 +661,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1200px) { .es-ayuda span, .es-codigo.boton span { display: none; } .es-ayuda, .boton.es-codigo { width: var(--alto-control); padding: 0; } }
 @media (max-width: 1640px) { .pestanas .icono { display: none; } }
 @media (max-width: 1360px) {
-  .accesos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .portada-inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .portada-inicio > .portada-carrera { grid-column: 1 / -1; grid-row: 3; padding: var(--e-6) var(--lado); }
   .portada-inicio .portada-carrera > .boton { display: inline-flex; }
@@ -663,6 +689,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .lista-pilares { grid-template-columns: 1fr 1fr; }
   .rejilla-simulador { grid-template-columns: minmax(0, 1fr) 300px; }
   .rejilla-ponderacion { grid-template-columns: 300px minmax(0, 1fr); }
+  .rejilla-brechas { grid-template-columns: minmax(0, 1fr) 320px; }
   .rejilla-relacion { grid-template-columns: minmax(0, 1fr) 260px; }
   .rejilla-tres > :last-child { grid-column: 1 / -1; }
   .lectura .tarjeta { grid-column: span 3; }
@@ -696,6 +723,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .g-cambios { height: 330px; }
   .buscador-grande kbd { display: none; }
   .accesos { grid-template-columns: 1fr 1fr; gap: var(--e-3); }
+  .accesos > :last-child { grid-column: 1 / -1; }
   .portada-inicio .carrera { height: 440px; }
   .anio.es-grande { left: var(--e-4); bottom: 104px; font-size: 48px; }
   .muestra .portada-carrera { display: none; }
@@ -733,8 +761,9 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .barra .segmentado { flex: 1; }
   .barra > .boton.al-final { width: 100%; }
   .barra .segmentado button { flex: 1; justify-content: center; }
-  .rejilla-panorama, .rejilla-tres, .rejilla-dos, .rejilla-relacion, .rejilla-simulador, .rejilla-ponderacion, .lista-pilares { grid-template-columns: minmax(0, 1fr); }
+  .rejilla-panorama, .rejilla-tres, .rejilla-dos, .rejilla-relacion, .rejilla-simulador, .rejilla-ponderacion, .rejilla-brechas, .lista-pilares { grid-template-columns: minmax(0, 1fr); }
   .rejilla-tres > :last-child { grid-column: auto; }
+  .cifras-brecha { gap: var(--e-3) var(--e-5); }
   .siguiente { grid-column: auto; }
   .rejilla-simulador > :first-child { grid-row: auto; }
   .g-matriz, .g-matriz-pilar { height: 860px; }
@@ -788,7 +817,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .salto { min-height: 44px; }
   select, .edicion select, .campo select, .entrada input { font-size: 16px; }
   .tarjeta > header select, .edicion .boton, .edicion select, :is(.pestanas, .segmentado) button { min-height: 44px; }
-  .pilares-breves button, .panel-region .pilares-breves button, .fila-region, .panel-region .lista-breve button, .lista-breve button { min-height: 44px; }
+  .pilares-breves button, .panel-region .pilares-breves button, .fila-region, .panel-region .lista-breve button, .lista-breve button, .grupos-brecha button { min-height: 44px; }
   .tabla-datos tbody th a, tbody th a { display: flex; align-items: center; min-height: 44px; }
   .tabla-datos tbody td span { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; }
   .lista-pilares-texto { row-gap: 0; }

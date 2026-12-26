@@ -110,11 +110,14 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
 | Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
+| Brechas | Distancia entre las regiones con mayor y menor puntaje, por pilar e indicador |
 | Ponderación | Puntaje y puesto con otros pesos para los pilares, y rango de puestos de cada región |
 | Datos | Tabla ordenable y descarga en CSV |
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
 ![Pantalla de inicio de IncoreR Web](explorador.png)
+
+![Pantalla Brechas de IncoreR Web](explorador-brechas.png)
 
 ![Pantalla Simulador de IncoreR Web](explorador-simulador.png)
 
@@ -327,7 +330,7 @@ general_media(2025, regiones = "gr_sur", promedio_nacional = TRUE)
 general_mapa(2025)
 ```
 
-Cada región lleva su nombre y su dato. En las regiones del interior donde el nombre no entra se escribe el código, que se explica al pie. Con `etiquetas = "texto"` se muestra solo el dato y con `"ninguna"`, el mapa sin rótulos.
+Cada región lleva su nombre y su dato. Si el nombre no entra en la región, se escribe a la izquierda del mapa, con una línea que lo une a ella. Con `etiquetas = "texto"` se muestra solo el dato y con `"ninguna"`, el mapa sin rótulos.
 
 En el puntaje, los límites de la escala de color son siempre 0 y 10, de modo que dos mapas se pueden comparar. El color cambia más rápido entre 3 y 8, donde está la mayoría de los puntajes generales.
 
@@ -626,6 +629,36 @@ simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
 ```
 
 Todo lo demás se mantiene igual, también en las otras regiones. El resultado describe un escenario y no predice lo que ocurrirá.
+
+# Brecha entre regiones {#brechas}
+
+El puntaje promedio puede subir mientras algunas regiones se alejan de las demás. `brecha_regiones()` calcula en cada edición el puntaje promedio de las cinco regiones más altas y el de las cinco más bajas. La diferencia entre ambos es la brecha. `n` cambia el número de regiones de cada grupo.
+
+```{r}
+brecha_regiones(c(2016, 2025)) |>
+  dplyr::select(nombre, edicion, superior, inferior, brecha)
+```
+
+`general_brechas()` dibuja la evolución. De 2016 a 2025 la brecha de Infraestructura bajó de 3.90 a 2.88 puntos. La de Salud subió de 2.77 a 3.36, porque las regiones más altas avanzaron más que las más bajas.
+
+```{r}
+#| fig-cap: "Brecha entre regiones por pilar, INCORE 2016 a 2025"
+#| fig-height: 6.2
+general_brechas(2016:2025)
+```
+
+Con un pilar, el gráfico muestra cada uno de sus indicadores.
+
+```{r}
+#| fig-cap: "Brecha entre regiones en los indicadores de Salud, INCORE 2018 a 2025"
+#| fig-height: 7
+general_brechas(2018:2025, pilar = "SAL")
+```
+
+Hay dos condiciones para interpretar estos resultados:
+
+- El índice agregó indicadores en 2017, 2018 y 2021. Para que la brecha no cambie por ese motivo, el cálculo usa solo los que tienen dato en todas las ediciones elegidas, y sus puntajes pueden diferir de los publicados. Si el periodo empieza en 2021, se usan los 42.
+- Un puntaje no pasa de 10. Cuando las regiones más altas se acercan a ese límite, la brecha se reduce aunque el valor del indicador siga aumentando en ellas.
 
 # Peso de los pilares {#ponderacion}
 

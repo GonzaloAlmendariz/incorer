@@ -24,7 +24,7 @@ function enRenglones(texto, ancho, px, peso) {
 }
 
 // Tamaño de cada imagen. No depende de la ventana, así que un teléfono descarga la misma.
-const MEDIDAS = { mapa: [640, 760], evolucion: [980, 500], puestos: [980, 520], cambios: [1220, 420], perfil: [900, 420], rangos: [980, 760], dispersion: [980, 620], matriz: [1480, 1000], "matriz-pilar": [1080, 1000] };
+const MEDIDAS = { mapa: [640, 760], evolucion: [980, 500], puestos: [980, 520], cambios: [1220, 420], perfil: [900, 420], rangos: [980, 760], brecha: [980, 480], brechas: [980, 420], dispersion: [980, 620], matriz: [1480, 1000], "matriz-pilar": [1080, 1000] };
 
 // Dibuja el gráfico con esa medida fuera de la vista, donde sí se le aplican los estilos
 function dibujoSuelto(marco, w, h) {

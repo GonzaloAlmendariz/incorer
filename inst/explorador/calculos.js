@@ -152,9 +152,39 @@ function crearIndice(datos) {
   const otraEscala = (codigo) =>
     datos.otra_escala.filter((x) => x.startsWith(`${codigo} `)).map((x) => Number(x.split(" ")[1]));
 
+  // Puntaje con la escala habitual del indicador, la de la edición más reciente que la usa
+  const conEscalaHabitual = (codigo, e) => {
+    const p = fila(codigo, "puntaje", e), otras = otraEscala(codigo);
+    if (!otras.includes(Number(e))) return p;
+    const s = [...datos.ediciones].reverse().filter((x) => !otras.includes(x)).map((x) => escala(codigo, x)).find(Boolean);
+    return fila(codigo, "valor", e).map((v, i) => (conDato(v) && conDato(p[i]) ? Math.min(10, Math.max(0, s.origen + s.pendiente * v)) : null));
+  };
+  // Promedio de las n regiones con mayor y con menor puntaje en cada edición, como en brecha_regiones().
+  // Usa los indicadores con dato en todas las ediciones y una misma escala.
+  const brechas = (desde, hasta, n = 5) => {
+    const ediciones = datos.ediciones.filter((x) => x >= desde && x <= hasta);
+    const usados = datos.indicadores.filter((i) => ediciones.every((x) => fila(i.c, "puntaje", x).some(conDato)));
+    const propios = Object.fromEntries(usados.map((i) => [i.c, ediciones.map((x) => conEscalaHabitual(i.c, x))]));
+    const junta = (partes) => ediciones.map((_, k) => datos.regiones.map((_, i) => promedio(partes.map((p) => p[k][i]))));
+    const conIndicadores = pilares.filter((p) => usados.some((i) => i.p === p));
+    const porPilar = Object.fromEntries(conIndicadores.map((p) => [p, junta(usados.filter((i) => i.p === p).map((i) => propios[i.c]))]));
+    const resumen = (filas) => {
+      const niveles = filas.map((f) => {
+        const orden = f.map((v, i) => i).filter((i) => conDato(f[i])).sort((a, b) => f[b] - f[a] || a - b);
+        if (orden.length < 2 * n) return { alto: null, bajo: null, brecha: null, altas: [], bajas: [] };
+        const [altas, bajas] = [orden.slice(0, n), orden.slice(-n)], [alto, bajo] = [altas, bajas].map((g) => promedio(g.map((i) => f[i])));
+        return { alto, bajo, brecha: alto - bajo, altas, bajas };
+      });
+      return { filas, niveles, inicio: niveles[0].brecha, fin: niveles.at(-1).brecha };
+    };
+    const salida = { GEN: resumen(junta(Object.values(porPilar))) };
+    for (const [c, f] of [...Object.entries(porPilar), ...Object.entries(propios)]) salida[c] = resumen(f);
+    return { ediciones, usados: usados.map((i) => i.c), de: salida };
+  };
+
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas,
     indicador: (c) => porCodigo.get(c),
   };
 }

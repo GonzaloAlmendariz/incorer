@@ -1,6 +1,6 @@
 // Estado, navegación y eventos ---------------------------------------------------------
 
-const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, matriz, relacion, simulador, ponderacion, datos };
+const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, matriz, relacion, simulador, ponderacion, brechas, datos };
 const app = document.getElementById("app"), globo = document.getElementById("globo"), aviso = document.getElementById("aviso");
 const ATAJO = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i].c).join(",");
@@ -69,7 +69,7 @@ function graficos() {
 
 let pantallaPintada = null;
 
-const GRUPOS_MENU = [["", ["inicio"]], ["Consulta", ["panorama", "region", "comparacion"]], ["Análisis", ["matriz", "relacion", "simulador", "ponderacion"]], ["Referencia", ["datos", "acerca"]]];
+const GRUPOS_MENU = [["", ["inicio"]], ["Consulta", ["panorama", "region", "comparacion"]], ["Análisis", ["matriz", "relacion", "brechas", "simulador", "ponderacion"]], ["Referencia", ["datos", "acerca"]]];
 
 // Marco común --------------------------------------------------------------------------
 
@@ -78,15 +78,15 @@ function marco() {
   const { p, e } = Q, k = I.edicion(e), pantalla = PANTALLAS.find((x) => x.id === p);
   const destino = (x, breve) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}>${icono(x.id)}<span>${breve ?? x.breve ?? x.n}</span></a>`;
   const paso = (n, nombre, i) => { const otra = D.ediciones[k + i]; return `<button type="button" class="boton es-icono es-plano" ${otra ? `data-h="${esc(aqui({ e: otra }))}" data-reemplazar aria-label="Edición ${otra}"` : `disabled aria-label="${nombre}" title="${i < 0 ? "Es la primera edición" : "Es la edición más reciente"}"`}>${icono(n, 18)}</button>`; };
-  const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "ponderacion", "datos", "acerca"]];
-  const pasos = RECORRIDOS[p];
+  const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"]];
+  const vista = VISTAS[p](), pasos = RECORRIDOS[p]?.some((x) => vista.includes(`data-ayuda="${x.en}"`)) && RECORRIDOS[p];
   return `<nav class="lateral" aria-label="Pantallas"><a class="marca" href="#/inicio" aria-label="IncoreR Web, inicio">${huella([5, 7.500, 10, 8.500, 6, 9], { alto: 26, barra: 4 })}<span><b>IncoreR</b><small>Web</small></span></a>${GRUPOS_MENU.map(([nombre, ids]) => `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}"><p aria-hidden="true">${nombre}</p>` : ">"}${ids.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}<a class="externo" href="${SITIO}" target="_blank" rel="noopener">${icono("salir", 18)}<span>La Datáfora</span></a></nav>
     <div class="cuerpo"><header class="encabezado"><div class="titulo-pantalla"><h1>${pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve">Fuente: IPE</span></button></div>
       <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar">${icono("buscar", 18)}<span>Buscar</span><kbd>${ATAJO}</kbd></button>
         <div class="edicion">${paso("atras", "Edición anterior", -1)}<label><span>Edición</span><select data-q="e" data-reemplazar>${opciones(D.ediciones.map((x) => [String(x), String(x)]).reverse(), e)}</select></label>${paso("adelante", "Edición siguiente", 1)}</div>
         <button type="button" class="boton es-codigo" data-accion="codigo" data-ayuda="codigo" aria-label="Código de R">${icono("codigo", 18)}<span>Código de R</span></button>
         ${pasos ? `<button type="button" class="boton es-ayuda" data-recorrido="${p}" data-pasos="${pasos.filter((x) => x.en !== "codigo").length}" aria-label="Ver cómo funciona">${icono("ayuda", 18)}<span>Ver cómo funciona</span></button>` : ""}</div></header>
-      <main id="contenido" tabindex="-1" class="pantalla es-${p}" data-k="${p}">${VISTAS[p]()}</main></div>
+      <main id="contenido" tabindex="-1" class="pantalla es-${p}" data-k="${p}">${vista}</main></div>
     <nav class="inferior" aria-label="Pantallas">${barraInferior.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}<button type="button" data-accion="mas"${resto.includes(p) ? ' aria-current="page"' : ""}>${icono("menu")}<span>Más</span></button></nav>`;
 }
 
@@ -148,12 +148,12 @@ function globoDeLineas(marco, ev) {
 document.addEventListener("pointermove", (ev) => {
   if (ev.pointerType === "touch" || ev.buttons) return;
   puntero = [ev.clientX, ev.clientY];
-  const t = ev.target.closest?.("[data-tip], [data-celda], [data-orden], [data-r], .g-evolucion, .g-puestos");
+  const t = ev.target.closest?.("[data-tip], [data-celda], [data-orden], [data-r], .g-evolucion, .g-puestos, .g-brecha");
   if (!t) return globo.hidden && !sobre ? undefined : ocultarGlobo();
   if (t.dataset.tip) return mostrarGlobo(((x) => [x[0], `${x[1]}|${x[2]}`])(t.dataset.tip.split("|")), ev.clientX, ev.clientY);
   if (t.dataset.celda) return mostrarGlobo(globoDeCelda(t.dataset.celda), ev.clientX, ev.clientY);
   if (t.dataset.orden) return mostrarGlobo([I.nombre(t.dataset.orden)], ev.clientX, ev.clientY);
-  const lineas = ev.target.closest(".g-evolucion, .g-puestos");
+  const lineas = ev.target.closest(".g-evolucion, .g-puestos, .g-brecha");
   if (lineas) return globoDeLineas(lineas, ev);
   resaltar(t.dataset.r);
   if (t.closest("svg") && globoDeRegion) mostrarGlobo(globoDeRegion(t.dataset.r), ev.clientX, ev.clientY); else globo.hidden = true;
@@ -196,7 +196,7 @@ function descargar(archivo, nombre) {
 const ACCIONES = {
   buscar: abrirBuscador,
   mas() {
-    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "ponderacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
+    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
       .querySelector("[data-ver-codigo]").addEventListener("click", (ev) => { ev.target.closest("dialog").close(); ACCIONES.codigo(); });
   },
   codigo() {
@@ -270,7 +270,7 @@ document.addEventListener("click", (ev) => {
   const t = ev.target;
   if (conDedo) {
     ocultarGlobo();
-    const lineas = t.closest(".g-evolucion, .g-puestos"), punto = t.closest("[data-tip]");
+    const lineas = t.closest(".g-evolucion, .g-puestos, .g-brecha"), punto = t.closest("[data-tip]");
     if (lineas) return globoDeLineas(lineas, ev);
     if (punto) { const [a, b, c] = punto.dataset.tip.split("|"); return mostrarGlobo([a, `${b}|${c}`], ev.clientX, ev.clientY); }
   }
@@ -282,6 +282,8 @@ document.addEventListener("click", (ev) => {
   if (recorrido) return iniciarRecorrido(RECORRIDOS[recorrido.dataset.recorrido]);
   const quitar = t.closest("[data-quitar]");
   if (quitar) { const c = leerCambios(Q.s); delete c[quitar.dataset.quitar]; return ir(aqui({ s: escribirCambios(c) }), { reemplazar: true }); }
+  const brecha = t.closest("[data-brecha]");
+  if (brecha) return ir(aqui({ d: brecha.dataset.brecha }));
   const celda = t.closest("[data-celda]");
   if (celda) { const [cr, cd] = celda.dataset.celda.split("|"); return ir(direccion("panorama", { r: cr, d: cd, o: "" })); }
   const columna = t.closest("[data-orden]");
