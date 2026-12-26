@@ -3,9 +3,9 @@
 #' Explorador interactivo
 #'
 #' Genera IncoreR Web, una página para consultar el índice sin escribir código, y
-#' la abre en el navegador. Parte de una pantalla de inicio y tiene seis
-#' secciones: panorama, región, comparación, relación entre indicadores,
-#' simulador y datos. Cada una muestra el código de R que produce el mismo
+#' la abre en el navegador. Parte de una pantalla de inicio y tiene
+#' siete secciones: panorama, región, comparación, matriz, relación entre
+#' indicadores, simulador y datos. Cada una muestra el código de R que produce el mismo
 #' resultado con el paquete.
 #'
 #' La dirección terminada en `#/muestra` abre una vista breve, sin menú, para
@@ -70,7 +70,8 @@ explorar_incore <- function(archivo = NULL, abrir = interactive()) {
     DATOS = gsub("</", "<\\/", .explorador_json(), fixed = TRUE),
     CODIGO = paste(leer("calculos.js"), leer("graficos.js"),
                    leer("ayuda.js"),
-                   leer("pantallas.js"), leer("explorador.js"), sep = "\n")
+                   leer("pantallas.js"), leer("pelicula.js"),
+                   leer("explorador.js"), sep = "\n")
   )
   pagina <- leer("explorador.html")
   for (parte in names(partes)) {

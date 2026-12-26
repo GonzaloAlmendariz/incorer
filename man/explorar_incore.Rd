@@ -17,9 +17,9 @@ La ruta del archivo, de forma invisible.
 }
 \description{
 Genera IncoreR Web, una página para consultar el índice sin escribir código, y
-la abre en el navegador. Parte de una pantalla de inicio y tiene seis
-secciones: panorama, región, comparación, relación entre indicadores,
-simulador y datos. Cada una muestra el código de R que produce el mismo
+la abre en el navegador. Parte de una pantalla de inicio y tiene
+siete secciones: panorama, región, comparación, matriz, relación entre
+indicadores, simulador y datos. Cada una muestra el código de R que produce el mismo
 resultado con el paquete.
 }
 \details{

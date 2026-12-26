@@ -10,6 +10,7 @@ const RECORRIDOS = {
   simulador: [
     { en: "controles", titulo: "Valores de los indicadores", texto: "Cada control va del valor que recibe 0 puntos al que recibe 10. La marca indica el valor publicado." },
     { en: "resultado", titulo: "Resultado", texto: "El puntaje general, el puesto y los pilares se calculan con cada cambio, como en simular_puntaje()." },
+    { en: "siguiente", titulo: "Puesto siguiente", texto: "Valor que necesita cada indicador del pilar, por sí solo, para superar a la región que está encima. Al pulsarlo pasa al simulador." },
     { en: "codigo", titulo: "Código de R", texto: "La instrucción que produce el mismo resultado en R, con los valores que has cambiado." },
   ],
 };

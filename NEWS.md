@@ -1,3 +1,24 @@
+# incorer 0.4.0
+
+IncoreR Web:
+
+* Las pantallas ocupan todo el ancho de la ventana.
+* En Inicio, el mapa y la lista de puestos recorren las ediciones al abrir la
+  página, de la primera a la más reciente. El botón "Recorrer ediciones" se
+  retira. En la línea de ediciones se puede pulsar un año o arrastrar.
+* Inicio tiene una portada de ancho completo, con el resumen de la región elegida
+  por pilar y un gráfico del cambio de cada región desde la edición anterior.
+* Los colores, los títulos y las superficies son los de la página web de IncoreR.
+* En el teléfono, la línea de ediciones es un solo control que se desliza y las
+  tablas mantienen fija la primera columna.
+* La pantalla "Matriz" muestra el puntaje de las 25 regiones en todos los pilares
+  e indicadores, y ordena las regiones por cualquiera de ellos.
+* En "Región", el cambio del puntaje general entre dos ediciones se descompone en
+  el aporte de cada pilar.
+* En "Panorama", el gráfico de evolución puede mostrar el puesto.
+* En "Simulador", "Puesto siguiente" indica el valor que necesita cada indicador
+  para superar a la región que está encima.
+
 # incorer 0.3.0
 
 * La página de `explorar_incore()` pasa a llamarse IncoreR Web y tiene una

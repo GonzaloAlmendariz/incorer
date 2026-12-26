@@ -17,7 +17,7 @@ function tono(valor, [min, max]) {
 function tintaSobre(color) {
   const c = color.startsWith("#") ? rgb(color) : color.match(/\d+/g).map(Number);
   const luz = c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * luz[0] + 0.7152 * luz[1] + 0.0722 * luz[2] > 0.2 ? "#331723" : "#ffffff";
+  return 0.2126 * luz[0] + 0.7152 * luz[1] + 0.0722 * luz[2] > 0.2 ? "#2b1420" : "#ffffff";
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -36,7 +36,7 @@ function anchoTexto(texto, px = 12, peso = 500) {
 function marcas([min, max], n) {
   const paso0 = (max - min) / n || 1;
   const base = 10 ** Math.floor(Math.log10(paso0));
-  const paso = [1, 2, 2.5, 5, 10].map((k) => k * base).find((k) => k >= paso0);
+  const paso = [1, 2, 2.5, 5, 10].map((k) => k * base).find((k) => k >= paso0 * 0.85);
   const salida = [];
   for (let v = Math.ceil(min / paso - 1e-9) * paso; v <= max + paso * 1e-9; v += paso) salida.push(Number(v.toFixed(10)));
   return { paso, valores: salida, d: Math.max(0, -Math.floor(Math.log10(paso) + 1e-9) + (/25/.test(String(paso)) && paso < 10 ? 1 : 0)) };
@@ -102,7 +102,7 @@ function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codig
     const clase = `codigo${atenuada(r.c) ? " es-atenuada" : ""}`;
     if (!mar) return `<text data-k="t${r.c}" class="${clase}" x="${x}" y="${y + 4}" fill="${atenuada(r.c) ? "#5e4651" : tintaSobre(tono(valores[i], limites))}">${r.c}</text>`;
     const [mx, my] = [Math.max(16, x + mar[0]), Math.min(h - 6, Math.max(12, y + mar[1]))];
-    return `<g data-k="t${r.c}" class="${clase}"><path class="guia" d="M${x} ${y}L${mx + anchoTexto(r.c) / 2 + 3} ${my}"/><text x="${mx}" y="${my + 4}" fill="#331723">${r.c}</text></g>`;
+    return `<g data-k="t${r.c}" class="${clase}"><path class="guia" d="M${x} ${y}L${mx + anchoTexto(r.c) / 2 + 3} ${my}"/><text x="${mx}" y="${my + 4}" fill="#2b1420">${r.c}</text></g>`;
   }).join("");
   return svg(w, h, `<g transform="translate(${dx} ${dy}) scale(${k})">${areas}</g><g class="codigos">${textos}</g>`, "mapa");
 }
@@ -148,7 +148,7 @@ function dibujarPerfil({ w, h }, { filas, grupos }) {
   s += filas.map((f, i) => {
     const y = paso * (i + 0.5);
     const puntos = f.puntos.map((v, k) => (v === null ? "" : `<circle data-k="${grupos[k].id}" data-tip="${esc(`${grupos[k].n}|${f.n}|${numero(v, 2)}`)}" cx="${x(v)}" cy="${y}" r="7" fill="${grupos[k].color}" class="punto-perfil"/>`)).join("");
-    return `<g data-k="${f.id}"><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><line class="rango" x1="${x(f.min)}" x2="${x(f.max)}" y1="${y}" y2="${y}"/><line class="promedio" x1="${x(f.promedio)}" x2="${x(f.promedio)}" y1="${y - 9}" y2="${y + 9}"/>${puntos}</g>`;
+    return `<g data-k="${f.id}"><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><line class="rango" x1="${x(f.min)}" x2="${x(f.max)}" y1="${y}" y2="${y}"/><line class="promedio" x1="${x(f.promedio)}" x2="${x(f.promedio)}" y1="${y - 13}" y2="${y + 13}"/>${puntos}</g>`;
   }).join("");
   return svg(w, h, s, "perfil");
 }
@@ -189,6 +189,30 @@ function recortar(texto, ancho, px = 12) {
   if (anchoTexto(texto, px) <= ancho) return texto;
   while (texto.length > 4 && anchoTexto(`${texto}…`, px) > ancho) texto = texto.slice(0, -1);
   return `${texto.trimEnd()}…`;
+}
+
+// Cambio de cada región entre dos ediciones, de mayor a menor. En un marco angosto van
+// los cinco primeros y los cinco últimos, en horizontal y con su nombre.
+function dibujarCambios({ w, h }, { filas, elegida, promedio }) {
+  const formato = (v) => conSigno(v, 2), clase = (f) => `cambio-region${f.v < 0 ? " es-baja" : ""}${f.r === elegida ? " es-elegida" : ""}`;
+  const [min, max] = extremos([0, promedio, ...filas.map((f) => f.v)]);
+  if (w < 700) {
+    const lista = [...filas.slice(0, 5), null, ...filas.slice(-5)], paso = h / lista.length, x0 = 104, x1 = w - 48;
+    const x = (v) => x0 + ((v - min) / (max - min || 1)) * (x1 - x0);
+    return svg(w, h, lista.map((f, i) => {
+      const y = paso * (i + 0.5);
+      if (!f) return `<line class="cuadricula" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`;
+      return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="0" y="${y - paso / 2}" width="${w}" height="${paso}" fill="transparent"/><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><rect class="barra-cambio" x="${Math.min(x(0), x(f.v))}" y="${y - 6}" width="${Math.max(1, Math.abs(x(f.v) - x(0)))}" height="12" rx="3"/><text class="cifra-cambio" x="${w}" y="${y + 4}" text-anchor="end">${formato(f.v)}</text></g>`;
+    }).join(""));
+  }
+  const lado = Math.ceil(anchoTexto(`Promedio ${formato(promedio)}`)) + 12, paso = (w - lado) / filas.length, girar = paso < 46, pie = girar ? 48 : 24;
+  const [y0, y1] = [18, h - pie - (min < 0 ? 16 : 0)], y = (v) => y1 - ((v - min) / (max - min || 1)) * (y1 - y0), ancho = Math.min(40, paso - 6);
+  const barras = filas.map((f, i) => {
+    const cx = paso * (i + 0.5), alto = Math.max(1, Math.abs(y(f.v) - y(0)));
+    const codigo = girar ? `<text class="codigo-cambio" transform="translate(${cx + 4} ${h - 2}) rotate(-90)">${f.r}</text>` : `<text class="codigo-cambio" x="${cx}" y="${h - 6}" text-anchor="middle">${f.r}</text>`;
+    return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="${cx - paso / 2}" y="0" width="${paso}" height="${h}" fill="transparent"/><rect class="barra-cambio" x="${cx - ancho / 2}" y="${Math.min(y(0), y(f.v))}" width="${ancho}" height="${alto}" rx="3"/>${paso > 38 ? `<text class="cifra-cambio" x="${cx}" y="${f.v < 0 ? y(f.v) + 15 : y(f.v) - 6}" text-anchor="middle">${formato(f.v)}</text>` : ""}${codigo}</g>`;
+  }).join("");
+  return svg(w, h, `<line class="cuadricula" x1="0" x2="${w - lado}" y1="${y(0)}" y2="${y(0)}"/><line class="recta" x1="0" x2="${w - lado + 4}" y1="${y(promedio)}" y2="${y(promedio)}"/>${barras}<text class="rotulo" x="${w}" y="${y(promedio) + 4}" text-anchor="end">Promedio <tspan class="cifra">${formato(promedio)}</tspan></text>`);
 }
 
 // Versiones reducidas para los accesos de la pantalla de inicio

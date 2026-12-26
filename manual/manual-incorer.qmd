@@ -536,10 +536,11 @@ explorar_incore()
 | --- | --- |
 | Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
 | Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador |
-| Región | Pilares, indicadores, puestos por edición y regiones similares |
+| Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Hasta cinco regiones por pilar, por edición y por indicador |
+| Matriz | Puntaje de todas las regiones en cada pilar e indicador |
 | Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
-| Simulador | Puntaje y puesto de una región si cambian sus indicadores |
+| Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
 | Datos | Tabla ordenable y descarga en CSV |
 | Acerca del índice | Cálculo, regiones, fuentes y condiciones de uso |
 
@@ -547,7 +548,7 @@ explorar_incore()
 
 ![Pantalla Simulador de IncoreR Web](explorador-simulador.png)
 
-En los mapas de Inicio y Panorama, el botón "Recorrer ediciones" muestra una edición tras otra. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
+Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
 
 La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
 
