@@ -395,7 +395,7 @@ function region() {
       <section class="tarjeta" data-ayuda="extremos"><header><h2>Indicadores con mejor puesto</h2></header>${listaBreve(porPuesto.slice(0, 12), (c) => direccion("panorama", c))}</section>
       <section class="tarjeta"><header><h2>Indicadores con peor puesto</h2></header>${listaBreve(porPuesto.slice(-12).reverse(), (c) => direccion("panorama", c))}</section>
       <section class="tarjeta" data-ayuda="similares"><header><h2>Regiones con un perfil similar</h2><p class="nota">Barras: puntaje de los seis pilares</p></header><ul class="lista-similares">${[{ r, distancia: 0 }, ...I.similares(e, r)].map((x) => `<li data-k="${x.r}"><button type="button" data-h="${esc(aqui({ r: x.r }))}" aria-pressed="${x.r === r}">${huella(I.pilares.map((p) => I.fila(p, "puntaje", e)[I.region(x.r)]), { alto: 26, barra: 5 })}<span class="nombre">${esc(regionDe(x.r).n)}</span><span class="detalle">${x.r === r ? "Región elegida" : `Distancia ${numero(x.distancia, 2)}`}</span></button></li>`).join("")}</ul>
-        <p class="nota">Distancia: diferencia típica por pilar, en puntos.</p></section>
+        <p class="nota">Distancia: diferencia típica por pilar, en puntos. Es un cálculo propio, no del IPE.</p></section>
     </div>${PIE}`;
 }
 
@@ -425,7 +425,7 @@ function tarjetaCambio(e, r) {
   return `<section class="tarjeta" data-ayuda="cambio"><header class="es-centrado"><h2>Cambio del puntaje general</h2><label class="campo"><span>${desde < Number(e) ? "Desde" : "Hasta"}</span><select data-q="a" data-reemplazar aria-label="Edición de comparación">${opciones(otras.map((x) => [String(x), String(x)]), String(desde))}</select></label></header>
     <p class="cambio-total"><b class="${total >= 0 ? "es-alza" : "es-baja"}">${conSigno(total, 2)}</b><span class="nota">de ${numero(I.fila("GEN", "puntaje", antes)[I.region(r)], 2)} en ${antes} a ${numero(I.fila("GEN", "puntaje", luego)[I.region(r)], 2)} en ${luego}</span></p>
     <ul class="aportes" data-mueve>${[...filas].sort((a, b) => b.aporte - a.aporte).map((f) => `<li data-k="${f.p}"><button type="button" data-h="${esc(direccion("panorama", { d: f.p }))}">${icono(f.p, 18)}<span class="nombre">${I.nombre(f.p)}</span><span class="eje-aporte"><i class="${f.aporte < 0 ? "es-negativo" : ""}" style="width:${(Math.abs(f.aporte) / tope) * 50}%"></i></span><span class="valor">${conSigno(f.aporte, 2)}</span></button></li>`).join("")}</ul>
-    <p class="nota">Cada pilar aporta la sexta parte de su propio cambio. ${corregidos.length ? `El aporte de ${corregidos.join(" y ")} se obtiene del puntaje general, porque su puntaje publicado usa otra escala en ${desde === 2025 ? desde : e}.` : ""}</p></section>`;
+    <p class="nota">Cada pilar aporta la sexta parte de su propio cambio. Es un cálculo propio, no del IPE.${corregidos.length ? ` El aporte de ${corregidos.join(" y ")} se obtiene del puntaje general, porque su puntaje publicado usa otra escala en ${desde === 2025 ? desde : e}.` : ""}</p></section>`;
 }
 
 // Matriz -----------------------------------------------------------------------------

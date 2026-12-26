@@ -62,6 +62,7 @@ test_that("el resumen nombra los puestos y el cambio desde la primera edición",
   expect_match(texto, "Su mejor puesto por pilar es el \\d+, en ")
   expect_match(texto, "Desde 2020, su puntaje general (subió|bajó|es el mismo)")
   # La primera edición no tiene con qué compararse.
+  expect_match(texto, "cálculo propio")
   expect_no_match(.texto_resumen("Cusco", 2020), "Desde")
 })
 

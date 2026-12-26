@@ -373,7 +373,7 @@ svg text { font: 500 12px var(--letra); }
 .g-ubicacion .area.es-elegida { fill: var(--marca); stroke: var(--marca); }
 .portada-resumen { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--e-3) var(--e-6); padding-top: var(--e-4); border-top: 1px solid rgb(43 20 32 / .16); }
 .portada .portada-resumen p { max-width: 110ch; color: var(--tinta); line-height: 1.5; text-wrap: pretty; }
-.portada-resumen .boton { flex: none; border-color: transparent; }
+.portada-resumen .boton { flex: 1 0 auto; border-color: transparent; }
 .portada-nombre h2 { font: 600 var(--t-cifra)/1.15 var(--letra-titulo); }
 .portada :is(p, small, .nota) { color: var(--tinta-2); }
 .portada .cifra-caja { border-color: rgb(43 20 32 / .16) !important; }
@@ -829,6 +829,12 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .g-evolucion { height: 280px; }
   .ficha { grid-template-columns: 1fr 1fr; }
   .es-tabla .tabla-marco { max-height: none; }
+  .tabla-datos thead th { min-width: 82px; }
+  .tabla-datos thead button { padding-inline: 0 2px; letter-spacing: -.01em; }
+  .tabla-datos td span { padding-inline: var(--e-2); }
+  .tabla-datos :is(thead, tbody, tfoot) th:first-child { min-width: 0; width: 92px; line-height: 1.2; }
+  .tabla-datos :is(tbody, tfoot) th { padding: 0 var(--e-1) 0 var(--e-3); }
+  .tabla-datos thead th:first-child button { padding-left: var(--e-3); }
   .es-hoja { width: 100vw; max-width: none; margin: auto 0 0; padding-bottom: calc(var(--e-5) + env(safe-area-inset-bottom)); border-radius: var(--r-4) var(--r-4) 0 0; }
   .es-buscador { margin-top: var(--e-4); }
   #aviso { bottom: 84px; }

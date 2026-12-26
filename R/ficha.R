@@ -610,5 +610,5 @@ informe_region <- function(region, edicion, archivo = NULL,
          " puntos, y el pilar que más ",
          if (total > 0) "aportó al aumento" else "influyó en la baja", " fue ",
          .nombre_pilar(names(aporte)[mayor]), " (",
-         sprintf("%+.2f", aporte[mayor]), ").")
+         sprintf("%+.2f", aporte[mayor]), "). El aporte es un cálculo propio.")
 }

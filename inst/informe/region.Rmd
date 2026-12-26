@@ -146,7 +146,7 @@ cat("\n\n</div>\n\n")
 
 ## Regiones con un perfil similar
 
-Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
+Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar. La distancia es un cálculo propio, no del IPE.
 
 ```{r, results = "asis"}
 similares <- regiones_similares(region, edicion)

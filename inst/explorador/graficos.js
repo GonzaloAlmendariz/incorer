@@ -119,7 +119,9 @@ function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, inv
   const x = (i) => (ediciones.length > 1 ? x0 + 8 + (i / (ediciones.length - 1)) * (x1 - x0 - 16) : (x0 + x1) / 2);
   const y = (v) => { const t = (v - min) / (max - min || 1); return invertir ? y0 + t * (y1 - y0) : y1 - t * (y1 - y0); };
   const eje = marcasY ? { valores: marcasY, d: 0 } : marcas([min, max], h > 260 ? 5 : 3);
-  const cadencia = Math.ceil(ediciones.length / Math.max(2, Math.floor((x1 - x0) / 44)));
+  // Años rotulados: un intervalo exacto, para que figuren la primera y la última edición
+  const minima = Math.ceil(ediciones.length / Math.max(2, Math.floor((x1 - x0) / 44)));
+  const cadencia = Array.from({ length: ediciones.length }, (_, i) => i + 1).find((c) => c >= minima && (ediciones.length - 1) % c === 0) ?? minima;
   let s = eje.valores.map((v) => `<line class="cuadricula" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text class="eje" x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end">${numero(v, eje.d)}</text>`).join("");
   s += ediciones.map((e, i) => ((ediciones.length - 1 - i) % cadencia ? "" : `<text class="eje" x="${x(i)}" y="${h - 6}" text-anchor="middle">${e}</text>`)).join("");
   const puntosDe = (v) => v.map((q, i) => (q === null ? null : [x(i), y(q)]));

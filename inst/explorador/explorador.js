@@ -218,7 +218,7 @@ const ACCIONES = {
   },
   imprimir: () => print(),
   async resumen() {
-    await copiar(`${resumenRegion(Q.e, Q.r).join(" ")}\n\n${D.fuente}`);
+    await copiar(`${resumenRegion(Q.e, Q.r).join(" ")}\n\n${D.fuente} El aporte de los pilares y el rango de puestos son cálculos propios.`);
     avisar("Resumen copiado");
   },
   async cita() {
