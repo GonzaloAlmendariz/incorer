@@ -2,6 +2,12 @@
 
 # Indicador único, validado contra el pilar si se indicó.
 .resolver_indicador <- function(indicador, pilar, usar_codigos) {
+  # `pilar` es el segundo argumento de algunas funciones. Si se escribe ahí un
+  # indicador, como en indc_barras(2025, "SAL2"), se usa como tal.
+  if (is.null(indicador) && length(pilar) == 1L && !.es_pilar(pilar, usar_codigos)) {
+    indicador <- pilar
+    pilar <- NULL
+  }
   if (!is.null(pilar)) pilar <- .un_pilar(pilar, usar_codigos)
   .un_indicador(indicador, usar_codigos, pilar)
 }
@@ -23,12 +29,12 @@
 #'
 #' @inheritParams parametros
 #' @param pilar Opcional. Si se indica, se comprueba que el indicador pertenece
-#'   a ese pilar.
+#'   a ese pilar. También admite el indicador, si `indicador` se omite.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
 #' indc_barras(2025, indicador = "EDU2", resaltar = "Cusco")
-#' valor_barras(2025, indicador = "EDU2", incluir_peru = TRUE)
+#' valor_barras(2025, "EDU2", incluir_peru = TRUE)
 #' }
 #' @export
 indc_barras <- function(edicion,

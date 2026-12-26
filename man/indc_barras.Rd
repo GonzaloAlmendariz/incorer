@@ -34,7 +34,7 @@ valor_barras(
 \item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
 
 \item{pilar}{Opcional. Si se indica, se comprueba que el indicador pertenece
-a ese pilar.}
+a ese pilar. También admite el indicador, si \code{indicador} se omite.}
 
 \item{indicador}{Indicador, por código (\code{"EDU2"}), número (\code{"5.2"}) o nombre.
 Los códigos están en \code{\link[=catalogo_indicadores]{catalogo_indicadores()}}.}
@@ -75,6 +75,6 @@ porcentaje mayor es un peor resultado.
 \examples{
 \dontrun{
 indc_barras(2025, indicador = "EDU2", resaltar = "Cusco")
-valor_barras(2025, indicador = "EDU2", incluir_peru = TRUE)
+valor_barras(2025, "EDU2", incluir_peru = TRUE)
 }
 }

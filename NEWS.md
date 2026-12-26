@@ -65,6 +65,13 @@ Tamaño de los gráficos:
 * `ficha_region()` se reduce completa en un espacio menor que el recomendado. Antes
   sus textos se superponían.
 
+Mensajes de error:
+
+* `indc_barras()` y `valor_barras()` aceptan el indicador en segundo lugar, como
+  `indc_barras(2025, "SAL2")`. Antes respondían que no era un pilar.
+* Los errores sugieren el indicador con su código, el grupo de regiones y la parte de
+  Lima que corresponde.
+
 Gráficos por indicador:
 
 * En `indc_largo()`, `valor_largo()`, `indc_distribucion()`, `valor_distribucion()` e

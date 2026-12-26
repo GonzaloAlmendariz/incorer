@@ -281,16 +281,22 @@ traducir_codigo <- function(x, dic) {
   salida
 }
 
-.no_encontrado <- function(x, que, opciones) {
-  cercanas <- unique(unlist(lapply(x, function(v) {
-    opciones[grepl(.simplificar(v), .simplificar(opciones), fixed = TRUE) |
-               agrepl(.simplificar(v), .simplificar(opciones),
-                      max.distance = 0.2)]
-  })))
+# Las opciones que contienen el texto van antes que las de escritura parecida.
+.cercanas <- function(x, opciones) {
+  unlist(lapply(.simplificar(x), function(v) {
+    simple <- .simplificar(opciones)
+    contiene <- grepl(v, simple, fixed = TRUE)
+    if (any(contiene)) return(which(contiene))
+    which(agrepl(v, simple, max.distance = 0.2))
+  }))
+}
+
+.no_encontrado <- function(x, que, opciones, lista, rotulos = opciones) {
+  cercanas <- unique(rotulos[.cercanas(x, opciones)])
   sugerencia <- if (length(cercanas) && length(cercanas) <= 6) {
     paste0(" Opciones parecidas: ", paste(cercanas, collapse = "; "), ".")
   } else {
-    ""
+    paste0(" La lista completa está en ", lista, ".")
   }
   stop("No se reconoce ", que, ": ", paste(x, collapse = ", "), ".",
        sugerencia, call. = FALSE)
@@ -306,15 +312,24 @@ traducir_codigo <- function(x, dic) {
          paste0(.siglas_ipe[partes[, 2]], partes[, 3]))
 }
 
+# Código de cada pilar, o NA si no es un pilar.
+.hallar_pilar <- function(x, usar_codigos = TRUE) {
+  salida <- .buscar_pilar(x)
+  if (!isTRUE(usar_codigos)) return(salida)
+  codigos <- catalogo_pilar()$codigo
+  dplyr::coalesce(
+    codigos[match(.desde_siglas_ipe(toupper(trimws(x))), codigos)], salida
+  )
+}
+
+.es_pilar <- function(x, usar_codigos = TRUE) {
+  !is.na(.hallar_pilar(as.character(x), usar_codigos))
+}
+
 .codigo_pilar <- function(x, usar_codigos = TRUE) {
   x <- as.character(x)
   dic <- catalogo_pilar()
-  salida <- .buscar_pilar(x)
-  if (isTRUE(usar_codigos)) {
-    por_codigo <- dic$codigo[match(.desde_siglas_ipe(toupper(trimws(x))),
-                                   dic$codigo)]
-    salida <- dplyr::coalesce(por_codigo, salida)
-  }
+  salida <- .hallar_pilar(x, usar_codigos)
   if (anyNA(salida)) {
     stop("No se reconoce el pilar: ", paste(x[is.na(salida)], collapse = ", "),
          ". Opciones: ",
@@ -339,7 +354,9 @@ traducir_codigo <- function(x, dic) {
     salida <- dplyr::coalesce(por_codigo, salida)
   }
   if (anyNA(salida)) {
-    .no_encontrado(x[is.na(salida)], "el indicador", dic$etiqueta)
+    .no_encontrado(x[is.na(salida)], "el indicador", dic$etiqueta,
+                   "catalogo_indicadores()",
+                   paste0(dic$etiqueta, " (", dic$codigo, ")"))
   }
   salida <- unique(salida)
   if (!is.null(pilar)) {
