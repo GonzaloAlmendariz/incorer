@@ -174,9 +174,12 @@ function dibujarDispersion({ w, h }, { puntos, elegida, apagadas, ejeX, ejeY, re
   const orden = [...validos].sort((a, b) => (b.r === elegida) - (a.r === elegida));
   const textos = new Map();
   for (const p of orden) {
-    const t = p.r === elegida || w > 760 ? p.n : p.r, tw = anchoTexto(t, 12, p.r === elegida ? 600 : 500);
+    const t = p.r === elegida || w > 640 ? p.n : p.r, tw = anchoTexto(t, 12, p.r === elegida ? 600 : 500);
     const lugares = [[9, -7], [-9 - tw, -7], [-tw / 2, -23], [-tw / 2, 9], [8, -20], [8, 5], [-8 - tw, -20], [-8 - tw, 5]].map(([dx, dy]) => [p.cx + dx, p.cy + dy, p.cx + dx + tw, p.cy + dy + 14]);
-    const libre = lugares.find((c) => !choca(c)) ?? (p.r === elegida ? lugares[0] : null);
+    // Sin lugar junto al punto, el rótulo se aleja y una línea los une
+    const lejos = [30, 44, 60].flatMap((d) => [[-tw / 2, d], [-tw / 2, -d - 14], [-d - tw, -7], [d, -7], [-d - tw, d * 0.6], [d, d * 0.6]]).map(([dx, dy]) => [p.cx + dx, p.cy + dy, p.cx + dx + tw, p.cy + dy + 14]);
+    const cerca = lugares.find((c) => !choca(c)), libre = cerca ?? lejos.find((c) => !choca(c)) ?? (p.r === elegida ? lugares[0] : null);
+    if (libre && !cerca) s += `<line class="guia" x1="${p.cx}" y1="${p.cy}" x2="${Math.max(libre[0], Math.min(libre[2], p.cx))}" y2="${Math.max(libre[1], Math.min(libre[3], p.cy))}"/>`;
     if (libre) { ocupado.push(libre); textos.set(p.r, [libre[0], libre[1] + 11, t]); }
   }
   s += validos.sort((a, b) => (a.r === elegida) - (b.r === elegida)).map((p) => {
@@ -205,11 +208,11 @@ function dibujarCambios({ w, h }, { filas, elegida, promedio }) {
       return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="0" y="${y - paso / 2}" width="${w}" height="${paso}" fill="transparent"/><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><rect class="barra-cambio" x="${Math.min(x(0), x(f.v))}" y="${y - 6}" width="${Math.max(1, Math.abs(x(f.v) - x(0)))}" height="12" rx="3"/><text class="cifra-cambio" x="${w}" y="${y + 4}" text-anchor="end">${formato(f.v)}</text></g>`;
     }).join(""));
   }
-  const lado = Math.ceil(anchoTexto(`Promedio ${formato(promedio)}`)) + 12, paso = (w - lado) / filas.length, girar = paso < 46, pie = girar ? 48 : 24;
+  const lado = Math.ceil(anchoTexto(`Promedio ${formato(promedio)}`)) + 12, margen = 44, paso = (w - lado - margen) / filas.length, girar = paso < 40, pie = girar ? 48 : 78;
   const [y0, y1] = [18, h - pie - (min < 0 ? 16 : 0)], y = (v) => y1 - ((v - min) / (max - min || 1)) * (y1 - y0), ancho = Math.min(40, paso - 6);
   const barras = filas.map((f, i) => {
-    const cx = paso * (i + 0.5), alto = Math.max(1, Math.abs(y(f.v) - y(0)));
-    const codigo = girar ? `<text class="codigo-cambio" transform="translate(${cx + 4} ${h - 2}) rotate(-90)">${f.r}</text>` : `<text class="codigo-cambio" x="${cx}" y="${h - 6}" text-anchor="middle">${f.r}</text>`;
+    const cx = margen + paso * (i + 0.5), alto = Math.max(1, Math.abs(y(f.v) - y(0)));
+    const codigo = girar ? `<text class="codigo-cambio" transform="translate(${cx + 4} ${h - 2}) rotate(-90)">${f.r}</text>` : `<text class="codigo-cambio" transform="translate(${cx + 5} ${h - pie + 16}) rotate(-38)" text-anchor="end">${esc(f.n)}</text>`;
     return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="${cx - paso / 2}" y="0" width="${paso}" height="${h}" fill="transparent"/><rect class="barra-cambio" x="${cx - ancho / 2}" y="${Math.min(y(0), y(f.v))}" width="${ancho}" height="${alto}" rx="3"/>${paso > 38 ? `<text class="cifra-cambio" x="${cx}" y="${f.v < 0 ? y(f.v) + 15 : y(f.v) - 6}" text-anchor="middle">${formato(f.v)}</text>` : ""}${codigo}</g>`;
   }).join("");
   return svg(w, h, `<line class="cuadricula" x1="0" x2="${w - lado}" y1="${y(0)}" y2="${y(0)}"/><line class="recta" x1="0" x2="${w - lado + 4}" y1="${y(promedio)}" y2="${y(promedio)}"/>${barras}<text class="rotulo" x="${w}" y="${y(promedio) + 4}" text-anchor="end">Promedio <tspan class="cifra">${formato(promedio)}</tspan></text>`);
