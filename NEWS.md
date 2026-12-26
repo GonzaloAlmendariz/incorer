@@ -80,6 +80,8 @@ IncoreR Web, al elegir un indicador en "Panorama":
 * La imagen del mapa incluye la lista de regiones con su código, puesto y dato.
 * Al imprimir, los gráficos se ajustan a la hoja, "Datos" incluye las 25 regiones y cada página indica la edición.
 * "Región" y el informe distinguen los datos del IPE de los cálculos propios.
+* En "Inicio", los rótulos del gráfico acompañan a la línea y muestran el valor de la
+  edición que se ve. Antes mostraban siempre el de la última.
 * En el teléfono, "Datos" muestra tres columnas a la vez.
 * Los gráficos de evolución rotulan siempre la primera y la última edición.
 * En el teléfono, las listas largas de "Región" muestran cinco indicadores y un botón

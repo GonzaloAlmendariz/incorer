@@ -65,6 +65,7 @@ function graficos() {
     const w = Math.floor(marco.clientWidth), h = Math.floor(marco.clientHeight);
     if (w > 0 && h > 0) hijos(marco, desdeTexto(G[marco.dataset.g]({ w, h, marco })));
   }
+  if (enPelicula() && pelicula.valores) dibujarCuadro(pelicula.t); // conserva la edición que se ve
 }
 
 let pantallaPintada = null;

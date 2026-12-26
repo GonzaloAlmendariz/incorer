@@ -138,7 +138,7 @@ function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, inv
   s += rotulos.map(({ q, y: ry }) => `<g data-k="r${q.id}"><circle cx="${x1 + 6}" cy="${ry}" r="3.5" fill="${q.color ?? "#5e4651"}"/><text class="rotulo" x="${x1 + 14}" y="${ry + 4}">${esc(q.n)} <tspan class="cifra">${formato(q.v[fin(q)])}</tspan></text></g>`).join("");
   s += notas.map((n) => { const i = ediciones.indexOf(n); return i < 0 ? "" : `<text class="eje es-nota" x="${x(i)}" y="${y0}" text-anchor="middle">*</text>`; }).join("");
   s += `<line class="cursor" x1="-9" x2="-9" y1="${y0}" y2="${y1}"/><circle class="cursor-punto" cx="-9" cy="-9" r="5"/>`;
-  marco.geometria = { x: ediciones.map((_, i) => x(i)), y, series, ediciones, formato, tope: x1 };
+  marco.geometria = { x: ediciones.map((_, i) => x(i)), y, series, ediciones, formato, tope: x1, rotulos, y0, y1 };
   return svg(w, h, s, "lineas");
 }
 const ultimo = (v) => v.findLast((q) => q !== null) ?? null;
