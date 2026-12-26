@@ -246,7 +246,7 @@ const ACCIONES = {
     d.querySelector("[data-copiar=cita]").focus();
   },
   async imagen(boton) {
-    const { de, titulo, detalle } = boton.dataset, nombre = `incore-${de}-${sinTildes(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png`;
+    const { de, titulo, detalle } = boton.dataset, texto = sinTildes(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), nombre = `incore-${texto.startsWith(de) ? "" : `${de}-`}${texto}.png`;
     try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen en este navegador"); }
   },
 };

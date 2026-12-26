@@ -19,6 +19,7 @@ Diferencia entre dos regiones:
   diferencia exacta.
 * IncoreR Web muestra ese reparto en "Comparación", con los indicadores que más
   favorecen a cada región. En el teléfono, la tabla de tres regiones cabe completa.
+  La tarjeta se descarga como imagen.
 
 Ediciones nuevas del INCORE:
 

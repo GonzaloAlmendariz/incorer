@@ -403,6 +403,8 @@ svg text { font: 500 12px var(--letra); }
 .aportes.es-lista .barra-dato i { transition: width var(--m-panel) var(--curva-entra); }
 .diferencia-partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-6); }
 .diferencia-partes h3 { margin: 6px 0 var(--e-3); font-size: var(--t-cuerpo); font-weight: 600; }
+.g-diferencia { display: none; }
+.rotulo.es-fuerte { font-weight: 600; }
 .par-regiones { display: flex; align-items: center; gap: var(--e-2); }
 .con-punto > i { width: 10px; height: 10px; border-radius: 50%; }
 .eje-aporte i.es-negativo { left: auto; right: 50%; border-radius: 3px 0 0 3px; background: var(--mal); }
@@ -824,6 +826,9 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tabla-comparacion :is(th, td):last-child { display: none; }
   .diferencia-partes { grid-template-columns: minmax(0, 1fr); }
   .par-regiones { width: 100%; }
+  .diferencia { position: relative; }
+  .diferencia .al-lado { width: 100%; }
+  .diferencia .es-imagen { position: absolute; top: var(--e-2); right: var(--e-2); }
   .par-regiones .campo { flex: 1; }
   .tabla-comparacion th:first-child { position: sticky; left: 0; background: var(--superficie); }
   .tabla-comparacion .es-total th:first-child { background: var(--superficie-2); }

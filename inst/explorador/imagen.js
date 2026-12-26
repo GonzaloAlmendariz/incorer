@@ -24,7 +24,7 @@ function enRenglones(texto, ancho, px, peso) {
 }
 
 // Tamaño de cada imagen. No depende de la ventana, así que un teléfono descarga la misma.
-const MEDIDAS = { mapa: [640, 760], evolucion: [980, 500], puestos: [980, 520], cambios: [1220, 420], perfil: [900, 420], rangos: [980, 760], brecha: [980, 480], brechas: [980, 420], dispersion: [980, 620], matriz: [1480, 1000], "matriz-pilar": [1080, 1000] };
+const MEDIDAS = { mapa: [640, 760], evolucion: [980, 500], puestos: [980, 520], cambios: [1220, 420], perfil: [900, 420], rangos: [980, 760], brecha: [980, 480], brechas: [980, 420], diferencia: [1220, 300], dispersion: [980, 620], matriz: [1480, 1000], "matriz-pilar": [1080, 1000] };
 
 // Datos que acompañan a un dibujo que solo lleva códigos, como el mapa. Cada pantalla deja los suyos.
 const LISTAS = {};
@@ -40,7 +40,7 @@ function listaDeImagen(filas, x, y, estilo) {
 function dibujoSuelto(marco, w, h) {
   const nombre = marco.dataset.g, sonda = marco.cloneNode(false);
   sonda.removeAttribute("data-g");
-  sonda.style.cssText = `position:absolute;left:-9999px;width:${w}px;max-width:none;height:${h}px`;
+  sonda.style.cssText = `display:block;position:absolute;left:-9999px;width:${w}px;max-width:none;height:${h}px`;
   sonda.append(desdeTexto(G[nombre]({ w, h, marco: {} })));
   marco.after(sonda);
   const copia = copiaConEstilos(sonda.querySelector("svg"));
@@ -52,7 +52,7 @@ async function imagenDe(marco, titulo, detalle) {
   const [ancho, h] = MEDIDAS[marco.dataset.g], m = 28, lista = LISTAS[marco.dataset.g];
   const w = ancho + (lista ? ANCHO_LISTA + m : 0), W = w + m * 2;
   const estilo = (px, peso, color, familia = "Inter") => `font-family="${familia}" font-size="${px}" font-weight="${peso}" fill="${color}"`;
-  const leyenda = marco.dataset.g === "perfil" ? Q.rs.split(",").map((r, i) => ({ n: regionDe(r).n, color: COLORES[i] })) : [];
+  const leyenda = ["perfil", "diferencia"].includes(marco.dataset.g) ? Q.rs.split(",").map((r, i) => ({ n: regionDe(r).n, color: COLORES[i] })).filter((g) => marco.dataset.g === "perfil" || titulo.includes(g.n)) : [];
   const escala = marco.closest(".tarjeta").querySelector(".escala");
   let y = m, cabeza = "";
   for (const t of enRenglones(titulo, w * 0.92, 24, 600)) { y += 24; cabeza += `<text x="${m}" y="${y}" ${estilo(24, 600, "#2b1420", "Literata")}>${esc(t)}</text>`; y += 6; }

@@ -245,6 +245,22 @@ function dibujarBrechas({ w, h }, { filas, elegida }) {
   }).join(""), "brechas");
 }
 
+// Aporte de pilares e indicadores a la diferencia entre dos regiones. Solo para la imagen:
+// en la pantalla, la tarjeta lleva los mismos datos con enlaces.
+function dibujarDiferencia({ w, h }, { a, b, pilares, aFavor, enContra }) {
+  const separa = 36, ancho = (w - separa * 2) / 3, alto = 42, inicio = 40, valor = 46;
+  const columna = (i, titulo, filas, { rotulo, color, limite, dosLados = false }) => {
+    const x0 = i * (ancho + separa), x1 = x0 + rotulo + 12, largo = ancho - rotulo - 12 - valor, eje = dosLados ? x1 + largo / 2 : x1, util = dosLados ? largo / 2 : largo;
+    return `<text class="rotulo es-fuerte" x="${x0}" y="16">${esc(titulo)}</text>${filas.length ? "" : `<text class="eje" x="${x0}" y="${inicio + 24}">Ningún indicador</text>`}${filas.map((f, k) => {
+      const y = inicio + alto * (k + 0.5), t = (Math.abs(f.v) / limite) * util, nombre = enRenglones(f.n, rotulo, 12, 500);
+      return `${nombre.map((q, j) => `<text class="rotulo" x="${x0}" y="${y + 4 + (j - (nombre.length - 1) / 2) * 14}">${esc(q)}</text>`).join("")}<rect x="${f.v < 0 && dosLados ? eje - t : eje}" y="${y - 7}" width="${Math.max(t, 1)}" height="14" rx="2" style="fill:${color(f)}"/><text class="rotulo es-fuerte" x="${x0 + ancho}" y="${y + 4}" text-anchor="end">${numero(Math.abs(f.v), 2)}</text>`;
+    }).join("")}${filas.length ? `<line class="cuadricula" x1="${eje}" x2="${eje}" y1="${inicio}" y2="${inicio + alto * filas.length}"/>` : ""}`;
+  };
+  const maximo = (l) => Math.max(...l.map((f) => Math.abs(f.v)), 0.01), limite = maximo([...aFavor, ...enContra]), signos = new Set(pilares.map((f) => f.v < 0));
+  return svg(w, h, columna(0, "Pilares", pilares, { rotulo: 130, limite: maximo(pilares), color: (f) => (f.v < 0 ? b.color : a.color), dosLados: signos.size > 1 })
+    + columna(1, `Indicadores a favor de ${a.n}`, aFavor, { rotulo: 216, limite, color: () => a.color }) + columna(2, `Indicadores a favor de ${b.n}`, enContra, { rotulo: 216, limite, color: () => b.color }), "diferencia");
+}
+
 // Versiones reducidas para los accesos de la pantalla de inicio
 function miniLineas({ w, h }, series) {
   const [min, max] = extremos(series.flatMap((s) => s.v)), n = series[0].v.length - 1;
