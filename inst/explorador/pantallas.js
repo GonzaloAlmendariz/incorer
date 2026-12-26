@@ -10,6 +10,9 @@ const G = {}; // funciones que dibujan los gráficos de la pantalla abierta
 let globoDeRegion = null; // texto del globo para una región en la pantalla abierta
 
 const trazos = {
+  inicio: "M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6",
+  acerca: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+  reproducir: "M8 5.5v13l11-6.5z", detener: "M8 6v12M16 6v12", salir: "M9 7h8v8M17 7 7 17",
   panorama: "M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13",
   region: "M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   comparacion: "M5 20V11M10 20V5M14 20v-6M19 20V8",
@@ -32,12 +35,14 @@ const trazos = {
 const icono = (n, px = 20) => `<svg class="icono" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><path d="${trazos[n]}"/></svg>`;
 
 const PANTALLAS = [
+  { id: "inicio", n: "Inicio", alias: "portada" },
   { id: "panorama", n: "Panorama", alias: "mapa puestos ranking inicio" },
   { id: "region", n: "Región", alias: "ficha perfil departamento" },
   { id: "comparacion", n: "Comparación", alias: "comparar regiones" },
   { id: "relacion", n: "Relación", alias: "dispersión correlación" },
   { id: "simulador", n: "Simulador", alias: "escenario simular puntaje" },
   { id: "datos", n: "Datos", alias: "tabla descargar csv" },
+  { id: "acerca", n: "Acerca del índice", breve: "Acerca de", alias: "metodología cálculo fuentes autor licencia" },
 ];
 
 // Dirección: solo se escribe lo que difiere del valor inicial
@@ -117,6 +122,90 @@ function evolucion(codigo, medida, elegidas, { fondo = true, w = 0 } = {}) {
 
 const PIE = `<p class="pie">Fuente: Índice de Competitividad Regional (INCORE), Instituto Peruano de Economía. "Lima*" reúne la provincia de Lima y el Callao. "s. d." significa sin dato.</p>`;
 
+// Inicio ------------------------------------------------------------------------
+
+function inicio() {
+  const { e, r } = Q, puntajes = I.fila("GEN", "puntaje", e), puestos = I.puestosDe("GEN", e), limites = limitesDe("GEN", "puntaje");
+  const orden = I.orden("GEN", e), previa = edicionPrevia(), j = I.region(r);
+  const cambios = previa ? D.regiones.map((x, i) => ({ r: x.c, n: x.n, d: puntajes[i] - I.fila("GEN", "puntaje", previa)[i] })).sort((a, b) => b.d - a.d) : [];
+  const primeras = orden.slice(0, 3).map((i, k) => ({ r: D.regiones[i].c, color: COLORES[k] }));
+  const cor = I.relacion(I.fila(Q.x, medidaRelacion(Q.x), e), I.fila(Q.y, medidaRelacion(Q.y), e));
+  globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `Puntaje general|${numero(puntajes[i], 2)}`, `Puesto|${puestos[i]} de ${TOTAL}`]; };
+  const acceso = (id, texto, muestra) => `<a class="tarjeta acceso" data-k="${id}" href="${esc(direccion(id))}"><span class="acceso-muestra" aria-hidden="true">${muestra}</span><span class="acceso-nombre">${PANTALLAS.find((x) => x.id === id).n}</span><span class="nota">${texto}</span></a>`;
+  const fila = (c) => `<li><button type="button" data-h="${esc(direccion("region", { r: c.r }))}" data-r="${c.r}"><span class="nombre">${esc(c.n)}</span><span class="cifra-puesto ${c.d >= 0 ? "es-alza" : "es-baja"}">${conSigno(c.d, 2)}</span></button></li>`;
+
+  return `<section class="tarjeta portada-inicio">
+      <div class="portada-texto"><h2>Índice de Competitividad Regional del Perú</h2>
+        <p>Puntaje de 0 a 10 de ${TOTAL} regiones en ${D.pilares.length} pilares y ${D.indicadores.length} indicadores. Ediciones ${D.ediciones[0]} a ${EDICION}.</p>
+        <button type="button" class="buscador-grande" data-accion="buscar">${icono("buscar")}<span>Buscar una región o un indicador</span><kbd>${ATAJO}</kbd></button>
+        <div class="elegida"><div class="elegida-nombre"><b>${esc(D.regiones[j].n)}</b><span class="nota">Edición ${e}</span></div>
+          <dl class="par">${cifra("Puntaje general", numero(puntajes[j], 2), "", "es-principal")}${cifra("Puesto", `${puestos[j]}<small> de ${TOTAL}</small>`, "", "es-principal")}</dl>
+          ${huellaConNombres(j, e)}
+          ${figura("trayectoria", (c) => dibujarLineas(c, { formato: (v) => numero(v, 2), ediciones: D.ediciones, series: [{ id: "prom", n: "Promedio", v: seriePromedio("GEN", "puntaje"), tipo: "promedio" }, { id: r, n: regionDe(r).c, v: I.serie("GEN", "puntaje", r), tipo: "elegida", color: COLORES[0] }] }), `Puntaje general de ${D.regiones[j].n} y promedio de regiones, de ${D.ediciones[0]} a ${EDICION}`)}
+          <a class="boton es-principal" href="${esc(direccion("region"))}">Ver la región</a></div></div>
+      <div class="portada-mapa">${escalaColor(limites, (v) => numero(v, 1))}
+        ${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa }), `Mapa del puntaje general, edición ${e}`)}${reproductor()}</div>
+    </section>
+    <nav class="accesos" aria-label="Consultas">
+      ${acceso("panorama", "Mapa, puestos y evolución de cada dato", `<span class="mini-lista">${orden.slice(0, 5).map((i) => `<i style="width:${(puntajes[i] / puntajes[orden[0]]) * 100}%;background:${tono(puntajes[i], limites)}"></i>`).join("")}</span>`)}
+      ${acceso("region", "Pilares, indicadores y puestos de una región", huella(I.pilares.map((p) => I.fila(p, "puntaje", e)[j]), { alto: 64, barra: 14, hueco: 6 }))}
+      ${acceso("comparacion", "Hasta cinco regiones, por pilar y edición", figura("mini-lineas", (c) => miniLineas(c, primeras.map((x) => ({ v: I.serie("GEN", "puntaje", x.r), color: x.color }))), ""))}
+      ${acceso("relacion", "Asociación entre dos indicadores", figura("mini-puntos", (c) => miniPuntos(c, I.fila(Q.x, medidaRelacion(Q.x), e), I.fila(Q.y, medidaRelacion(Q.y), e), cor), ""))}
+      ${acceso("simulador", "Puntaje si cambia el valor de un indicador", figura("mini-eje", (c) => dibujarEje(c, { puntajes, j, luego: puntajes[j] + 0.6, marcas: false }), ""))}
+      ${acceso("datos", "Tablas de cada edición en CSV", `<span class="mini-tabla">${orden.slice(0, 4).flatMap((i) => I.pilares.map((p) => `<i style="background:${tono(I.fila(p, "puntaje", e)[i], [0, 10])}"></i>`)).join("")}</span>`)}
+    </nav>
+    ${previa ? `<div class="rejilla-dos"><section class="tarjeta"><header><h2>Mayores aumentos</h2><p class="nota">Puntaje general, de ${previa} a ${e}</p></header><ul class="lista-breve es-relacion">${cambios.slice(0, 5).map(fila).join("")}</ul></section>
+      <section class="tarjeta"><header><h2>${cambios.at(-1).d < 0 ? "Menores cambios y descensos" : "Menores aumentos"}</h2><p class="nota">Puntaje general, de ${previa} a ${e}</p></header><ul class="lista-breve es-relacion">${cambios.slice(-5).reverse().map(fila).join("")}</ul></section></div>` : ""}${PIE}`;
+}
+
+const medidaRelacion = (c) => (I.esIndicador(c) ? "valor" : "puntaje");
+const huellaConNombres = (j, e) => `<ul class="huella-nombres">${I.pilares.map((p) => { const v = I.fila(p, "puntaje", e)[j]; return `<li><span class="columna" title="${esc(I.nombre(p))}: ${numero(v, 2)}"><i style="height:${v * 10}%"></i></span><b>${numero(v, 1)}</b>${icono(p, 16)}<span class="oculto">${esc(I.nombre(p))}</span></li>`; }).join("")}</ul>`;
+
+// Recorre las ediciones en el mapa cuando la persona lo pide
+function reproductor() {
+  const activo = reproduccion.activa;
+  return `<div class="reproductor"><button type="button" class="boton" data-accion="reproducir">${icono(activo ? "detener" : "reproducir", 16)}<span>${activo ? "Detener" : "Recorrer ediciones"}</span></button><ol aria-label="Ediciones">${D.ediciones.map((x) => `<li><button type="button" data-h="${esc(aqui({ e: x }))}" data-reemplazar aria-label="Edición ${x}"${String(x) === Q.e ? ' aria-current="true"' : ""}><span>${String(x).slice(2)}</span></button></li>`).join("")}</ol></div>`;
+}
+const reproduccion = { activa: false, reloj: 0 };
+
+// Vista breve, sin menú, para mostrarla dentro de otra página
+function muestra() {
+  const { e, r } = Q, puntajes = I.fila("GEN", "puntaje", e), puestos = I.puestosDe("GEN", e), limites = limitesDe("GEN", "puntaje"), j = I.region(r);
+  globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `Puntaje general|${numero(puntajes[i], 2)}`, `Puesto|${puestos[i]} de ${TOTAL}`]; };
+  return `<div class="muestra-mapa">${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa, codigos: c.w > 300 }), `Mapa del puntaje general, edición ${e}`)}</div>
+    <div class="muestra-datos"><p class="nota">Puntaje general, edición ${e}</p><h2>${esc(D.regiones[j].n)}</h2>
+      <dl class="par">${cifra("Puntaje", numero(puntajes[j], 2), "", "es-principal")}${cifra("Puesto", `${puestos[j]}<small> de ${TOTAL}</small>`, "", "es-principal")}</dl>
+      ${huellaConNombres(j, e)}
+      <a class="boton es-principal" target="_top" href="${esc(direccion("region"))}">Abrir en IncoreR Web</a></div>
+    ${reproductor()}`;
+}
+
+// Acerca del índice ----------------------------------------------------------------
+
+function acerca() {
+  const otra = D.indicadores.filter((i) => I.otraEscala(i.c).length);
+  globoDeRegion = null;
+  const externo = (url, texto) => `<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
+  return `<div class="lectura">
+    <section class="tarjeta"><h2>Índice</h2><p>El Índice de Competitividad Regional (INCORE) lo elabora cada año el ${externo("https://incoreperu.pe", "Instituto Peruano de Economía")}. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${D.indicadores.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
+      <ul class="lista-pilares-texto">${D.pilares.map((p) => `<li>${icono(p.c)}<a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}</a></li>`).join("")}</ul></section>
+    <section class="tarjeta"><h2>Cálculo del puntaje</h2><ol class="pasos">
+      <li><b>Indicador.</b> Su valor se convierte en un puntaje de 0 a 10 con una escala lineal. Los límites de cada escala aparecen en Panorama, al elegir un indicador.</li>
+      <li><b>Pilar.</b> Promedio simple de los puntajes de sus indicadores con dato.</li>
+      <li><b>Puntaje general.</b> Promedio simple de los ${D.pilares.length} pilares.</li></ol>
+      <p>El puesto 1 corresponde al puntaje más alto y los empates comparten puesto. El simulador aplica estas mismas reglas.</p>
+      ${otra.map((i) => `<p class="advertencia">"${esc(i.n)}" usa otra escala en las ediciones ${I.otraEscala(i.c).join(" y ")}. Sus puntajes no son comparables con los de las demás.</p>`).join("")}</section>
+    <section class="tarjeta"><h2>Regiones</h2><p>Son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de regiones es simple, sin ponderar por población.</p></section>
+    <section class="tarjeta"><h2>Paquete de R</h2><p>IncoreR Web forma parte del paquete incorer, versión ${D.version}. El botón "Código de R" de cada pantalla muestra la instrucción que produce el mismo resultado.</p>
+      <pre tabindex="0"><code>remotes::install_github("GonzaloAlmendariz/incorer")
+incorer::explorar_incore()</code></pre>
+      <div class="acciones"><a class="boton" href="https://github.com/GonzaloAlmendariz/incorer" target="_blank" rel="noopener">Repositorio en GitHub</a><a class="boton" href="${SITIO}manual-incorer.html" target="_blank" rel="noopener">Manual del paquete</a></div></section>
+    <section class="tarjeta"><h2>Autoría y fuentes</h2><p>Desarrollado por ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del Instituto Peruano de Economía.</p>
+      <dl class="ficha"><div class="es-ancha"><dt>Datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía. Se prohíbe su uso con fines comerciales sin autorización del IPE.</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>GADM 4.1, para uso académico y no comercial.</dd></div></dl></section>
+  </div>`;
+}
+const SITIO = "https://gonzaloalmendariz.github.io/ladatafora/";
+
 // Panorama ----------------------------------------------------------------------
 
 function panorama() {
@@ -154,6 +243,7 @@ function panorama() {
     <div class="rejilla-panorama">
       <section class="tarjeta" data-ayuda="mapa"><header><h2>Mapa</h2>${escalaColor(limites, formato)}</header>
         ${hay ? figura("mapa", (c) => dibujarMapa(c, { valores, limites, elegida: r, regiones: D.regiones, mapa: D.mapa, apagadas: grupo ? D.regiones.map((x) => x.c).filter((x) => !grupo.includes(x)) : [] }), `Mapa de ${titulo}, edición ${e}. La lista de regiones contiene los mismos datos.`) : sinDatos(d, e)}
+        ${reproductor()}
       </section>
       <section class="tarjeta" data-ayuda="lista"><header><h2>Regiones</h2><select data-q="g" aria-label="Grupo de regiones">${opcionesGrupo(g)}</select><p class="nota">${previa ? `Puesto, ${m} y cambio de puesto desde ${previa}` : `Puesto y ${m}`}</p></header>
         <ol class="lista-regiones">${orden.map((i) => {
@@ -349,10 +439,10 @@ function simulador() {
     </div>${PIE}`;
 }
 
-function dibujarEje({ w, h }, { puntajes, j, luego }) {
+function dibujarEje({ w, h }, { puntajes, j, luego, marcas = true }) {
   const [min, max] = extremos([...puntajes, luego]), x = (v) => 10 + ((v - min) / (max - min || 1)) * (w - 20), y = h / 2 - 6;
   const puntos = puntajes.map((v, i) => (i === j ? "" : `<circle data-k="${D.regiones[i].c}" data-r="${D.regiones[i].c}" class="punto-eje" cx="${x(v)}" cy="${y}" r="5"/>`)).join("");
-  return svg(w, h, `<line class="cuadricula" x1="10" x2="${w - 10}" y1="${y}" y2="${y}"/>${puntos}<circle class="punto-antes" cx="${x(puntajes[j])}" cy="${y}" r="6"/><circle data-k="sim" data-r="${D.regiones[j].c}" class="punto-luego" cx="${x(luego)}" cy="${y}" r="7"/><text class="eje" x="10" y="${h - 2}">${numero(min, 2)}</text><text class="eje" x="${w - 10}" y="${h - 2}" text-anchor="end">${numero(max, 2)}</text>`);
+  return svg(w, h, `<line class="cuadricula" x1="10" x2="${w - 10}" y1="${y}" y2="${y}"/>${puntos}<circle class="punto-antes" cx="${x(puntajes[j])}" cy="${y}" r="6"/><circle data-k="sim" data-r="${D.regiones[j].c}" class="punto-luego" cx="${x(luego)}" cy="${y}" r="7"/>${marcas ? `<text class="eje" x="10" y="${h - 2}">${numero(min, 2)}</text><text class="eje" x="${w - 10}" y="${h - 2}" text-anchor="end">${numero(max, 2)}</text>` : ""}`);
 }
 
 // Datos ---------------------------------------------------------------------------------
@@ -390,12 +480,15 @@ function codigoR() {
   const periodo = `${D.ediciones[0]}:${EDICION}`;
   const { p, e, d, r, x, y } = Q, m = medidaDe(d), pilar = I.pilarDe(d), n = (c) => `"${regionDe(c).n}"`;
   const regiones = Q.g && p !== "datos" ? `, regiones = "${Q.g}"` : "";
+  // Inicio muestra siempre el puntaje general de todas las regiones
+  if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`];
   if (p === "panorama") {
     if (d === "GEN") return [`general_mapa(${e}${regiones})`, `general_barras(${e}${regiones})`, `general_puestos(${periodo}, resaltar = ${n(r)})`];
     if (!I.esIndicador(d)) return [`general_barras(${e}, pilar = "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];
     const f = m === "valor" ? "valor" : "indc";
     return [`${f}_mapa(${e}, "${d}"${regiones})`, `${f}_barras(${e}, indicador = "${d}"${regiones})`, `${f}_largo(${periodo}, pilar = "${pilar}", indicadores = "${d}", regiones = ${n(r)})`];
   }
+  if (p === "acerca") return ["catalogo_indicadores()", `escala_indicadores(${e})`, "verificar_base()"];
   if (p === "region") return [`ficha_region(${n(r)}, ${e})`, `informe_region(${n(r)}, ${e})`, `regiones_similares(${n(r)}, ${e})`];
   if (p === "comparacion") {
     const rs = `c(${Q.rs.split(",").filter(Boolean).map(n).join(", ")})`;

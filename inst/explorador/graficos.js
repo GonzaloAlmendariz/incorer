@@ -84,7 +84,8 @@ function trazo(puntos) {
 }
 
 // Regiones costeras o angostas: el código va en el mar, unido con una línea
-const EN_EL_MAR = { TUM: [-44, -14], LAM: [-52, 6], LAL: [-50, 12], LIMPR: [-66, -12], "LIM*": [-56, 14], MOQ: [-46, 34], TAC: [-40, 40] };
+const EN_EL_MAR = { TUM: [-44, -14], LAM: [-52, 6], LAL: [-50, 12], LIMPR: [-66, -12], "LIM*": [-56, 14], MOQ: [-64, 26], TAC: [-36, 40] };
+const EN_EL_MAR_CHICO = { ICA: [-38, 8], ANC: [-40, 6] }; // no caben en un mapa pequeño
 
 function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codigos = true, regiones, mapa }) {
   const margen = codigos ? 14 : 2;
@@ -97,7 +98,7 @@ function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codig
     return `<path data-k="${r}" data-r="${r}" class="area${r === elegida ? " es-elegida" : ""}${atenuada(r) ? " es-atenuada" : ""}" fill="${tono(valores[i], limites)}" d="${mapa.trazos[i]}"/>`;
   }).join("");
   const textos = !codigos ? "" : regiones.map((r, i) => {
-    const x = mapa.x[i] * k + dx, y = mapa.y[i] * k + dy, mar = EN_EL_MAR[r.c];
+    const x = mapa.x[i] * k + dx, y = mapa.y[i] * k + dy, mar = EN_EL_MAR[r.c] ?? (mapa.alto * k < 440 ? EN_EL_MAR_CHICO[r.c] : null);
     const clase = `codigo${atenuada(r.c) ? " es-atenuada" : ""}`;
     if (!mar) return `<text data-k="t${r.c}" class="${clase}" x="${x}" y="${y + 4}" fill="${atenuada(r.c) ? "#5e4651" : tintaSobre(tono(valores[i], limites))}">${r.c}</text>`;
     const [mx, my] = [Math.max(16, x + mar[0]), Math.min(h - 6, Math.max(12, y + mar[1]))];
@@ -188,4 +189,16 @@ function recortar(texto, ancho, px = 12) {
   if (anchoTexto(texto, px) <= ancho) return texto;
   while (texto.length > 4 && anchoTexto(`${texto}…`, px) > ancho) texto = texto.slice(0, -1);
   return `${texto.trimEnd()}…`;
+}
+
+// Versiones reducidas para los accesos de la pantalla de inicio
+function miniLineas({ w, h }, series) {
+  const [min, max] = extremos(series.flatMap((s) => s.v)), n = series[0].v.length - 1;
+  const punto = (v, i) => (v === null ? null : [4 + (i / Math.max(1, n)) * (w - 8), h - 5 - ((v - min) / (max - min || 1)) * (h - 10)]);
+  return svg(w, h, series.map((s) => `<path class="mini-linea" stroke="${s.color}" d="${trazo(s.v.map(punto))}"/>`).join(""));
+}
+function miniPuntos({ w, h }, vx, vy, recta) {
+  const [ex, ey] = [extremos(vx), extremos(vy)], x = (v) => 6 + ((v - ex[0]) / (ex[1] - ex[0] || 1)) * (w - 12), y = (v) => h - 6 - ((v - ey[0]) / (ey[1] - ey[0] || 1)) * (h - 12);
+  const linea = recta.r === null ? "" : `<line class="recta" x1="${x(ex[0])}" x2="${x(ex[1])}" y1="${y(recta.origen + recta.pendiente * ex[0])}" y2="${y(recta.origen + recta.pendiente * ex[1])}"/>`;
+  return svg(w, h, linea + vx.map((v, i) => (v === null || vy[i] === null ? "" : `<circle class="mini-punto" cx="${x(v)}" cy="${y(vy[i])}" r="3.5"/>`)).join(""));
 }

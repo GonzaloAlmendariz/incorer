@@ -1,3 +1,14 @@
+# incorer 0.3.0
+
+* La página de `explorar_incore()` pasa a llamarse IncoreR Web y tiene una
+  pantalla de inicio, con buscador, mapa, resumen de una región y accesos a las
+  demás.
+* El mapa recorre las ediciones con el botón "Recorrer ediciones".
+* La pantalla "Acerca del índice" describe el cálculo, las regiones, las fuentes
+  y sus condiciones de uso.
+* La dirección terminada en `#/muestra` abre una vista breve, sin menú, para
+  insertarla en otra página.
+
 # incorer 0.2.0
 
 Se conservan todas las funciones de la versión anterior, con sus argumentos en el

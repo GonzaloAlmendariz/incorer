@@ -2,10 +2,14 @@
 
 #' Explorador interactivo
 #'
-#' Genera una página web para consultar el índice sin escribir código y la abre
-#' en el navegador. Tiene seis secciones: panorama, región, comparación, relación
-#' entre indicadores, simulador y datos. Cada una muestra el código de R que
-#' produce el mismo resultado con el paquete.
+#' Genera IncoreR Web, una página para consultar el índice sin escribir código, y
+#' la abre en el navegador. Parte de una pantalla de inicio y tiene seis
+#' secciones: panorama, región, comparación, relación entre indicadores,
+#' simulador y datos. Cada una muestra el código de R que produce el mismo
+#' resultado con el paquete.
+#'
+#' La dirección terminada en `#/muestra` abre una vista breve, sin menú, para
+#' insertarla en otra página con un `iframe`.
 #'
 #' La página es un solo archivo HTML con la base elegida con [incore_base()]
 #' incluida. Funciona sin conexión y sin una sesión de R abierta, por lo que se
@@ -21,12 +25,12 @@
 #' explorar_incore()
 #'
 #' # Copia para guardar o compartir
-#' explorar_incore("explorador-incore.html")
+#' explorar_incore("incorer-web.html")
 #' }
 #' @export
 explorar_incore <- function(archivo = NULL, abrir = interactive()) {
   if (is.null(archivo)) {
-    archivo <- file.path(tempdir(), "explorador-incore.html")
+    archivo <- file.path(tempdir(), "incorer-web.html")
   }
   if (!is.character(archivo) || length(archivo) != 1L ||
       !grepl("\\.html?$", archivo, ignore.case = TRUE)) {

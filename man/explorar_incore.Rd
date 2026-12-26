@@ -16,12 +16,16 @@ borra al cerrar la sesión.}
 La ruta del archivo, de forma invisible.
 }
 \description{
-Genera una página web para consultar el índice sin escribir código y la abre
-en el navegador. Tiene seis secciones: panorama, región, comparación, relación
-entre indicadores, simulador y datos. Cada una muestra el código de R que
-produce el mismo resultado con el paquete.
+Genera IncoreR Web, una página para consultar el índice sin escribir código, y
+la abre en el navegador. Parte de una pantalla de inicio y tiene seis
+secciones: panorama, región, comparación, relación entre indicadores,
+simulador y datos. Cada una muestra el código de R que produce el mismo
+resultado con el paquete.
 }
 \details{
+La dirección terminada en \verb{#/muestra} abre una vista breve, sin menú, para
+insertarla en otra página con un \code{iframe}.
+
 La página es un solo archivo HTML con la base elegida con \code{\link[=incore_base]{incore_base()}}
 incluida. Funciona sin conexión y sin una sesión de R abierta, por lo que se
 puede guardar o enviar. El IPE prohíbe redistribuir su base con fines
@@ -32,6 +36,6 @@ comerciales sin autorización.
 explorar_incore()
 
 # Copia para guardar o compartir
-explorar_incore("explorador-incore.html")
+explorar_incore("incorer-web.html")
 }
 }
