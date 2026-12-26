@@ -64,3 +64,14 @@ test_that("el resumen nombra los puestos y el cambio desde la primera edición",
   # La primera edición no tiene con qué compararse.
   expect_no_match(.texto_resumen("Cusco", 2020), "Desde")
 })
+
+test_that("la primera edición muestra el lugar de la región entre las demás", {
+  usar_base_sintetica()
+  primera <- .datos_ficha("Cusco", 2020)
+  p <- .g_ficha_general(primera)
+  expect_equal(nrow(p$data), primera$total)
+  expect_equal(p$data$region[p$data$propia], "Cusco")
+  expect_match(.titulo_ficha_general(primera), "^Puntaje general de las")
+  expect_equal(.titulo_ficha_general(.datos_ficha("Cusco", 2025)),
+               "Evolución del puntaje general")
+})

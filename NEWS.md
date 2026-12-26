@@ -39,6 +39,8 @@ Informe:
 * Empieza con un resumen escrito de la región, igual al de IncoreR Web.
 * En el teléfono, el nombre del indicador ocupa todo el ancho y el gráfico de rangos
   tiene letra más grande.
+* En la primera edición, donde no hay evolución, la ficha y el informe muestran el
+  puntaje de la región entre las demás.
 * En Word, las tablas ya no se dividen entre páginas ni se separan de su título.
 * Cada página lleva la fuente y su número al pie, y las imágenes tienen texto
   alternativo. Los puestos sin dato aparecen como "s. d.".

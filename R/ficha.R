@@ -177,12 +177,7 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
 }
 
 .g_ficha_pilares_y_serie <- function(x) {
-  evolucion <- if (nrow(x$serie) > 1) {
-    .g_ficha_serie(x$serie, x$region)
-  } else {
-    patchwork::plot_spacer()
-  }
-  patchwork::wrap_plots(.g_ficha_pilares(x$pilares), evolucion,
+  patchwork::wrap_plots(.g_ficha_pilares(x$pilares), .g_ficha_general(x),
                         widths = c(1.25, 1))
 }
 
@@ -254,6 +249,51 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
     )
 }
 
+# Puntaje general de la región: su evolución o, en la primera edición, su lugar entre
+# las demás.
+.g_ficha_general <- function(x) {
+  if (nrow(x$serie) > 1) return(.g_ficha_serie(x$serie, x$region))
+  .g_ficha_orden(x$region, x$edicion)
+}
+
+.titulo_ficha_general <- function(x) {
+  if (nrow(x$serie) > 1) return("Evolución del puntaje general")
+  paste("Puntaje general de las", x$total, "regiones")
+}
+
+.g_ficha_orden <- function(region, edicion) {
+  df <- .un_valor(.datos("puntaje", edicion, "GEN", "GEN"))
+  df <- df[order(-df$valor), ]
+  df$orden <- seq_len(nrow(df))
+  df$propia <- df$region == region
+  ggplot2::ggplot(df, ggplot2::aes(.data$orden, .data$valor)) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$propia), width = 0.72) +
+    ggplot2::geom_hline(yintercept = mean(df$valor), linewidth = 0.8,
+                        linetype = "42", colour = .color[["tinta2"]]) +
+    ggplot2::scale_fill_manual(
+      values = c(`FALSE` = "#C3CBFA", `TRUE` = .color[["magenta"]]),
+      guide = "none"
+    ) +
+    ggplot2::scale_x_continuous(
+      breaks = c(1, seq(5, nrow(df), 5)),
+      expand = ggplot2::expansion(mult = c(0.01, 0.02))
+    ) +
+    ggplot2::scale_y_continuous(
+      limits = c(0, 10), breaks = seq(0, 10, 2),
+      expand = ggplot2::expansion(mult = c(0, 0))
+    ) +
+    ggplot2::labs(
+      title = paste("Puntaje general de las", nrow(df), "regiones"), x = NULL,
+      y = NULL, subtitle = paste0("Barra destacada: ", region,
+                                  ". Línea discontinua: promedio")
+    ) +
+    .tema_ficha() +
+    ggplot2::theme(
+      panel.grid.major.y = ggplot2::element_line(colour = .color[["suave"]]),
+      panel.grid.major.x = ggplot2::element_blank()
+    )
+}
+
 .g_ficha_serie <- function(df, region) {
   limites <- .limites_puntaje(c(df$valor, df$promedio), aire = 0.4)
   extremos <- df[df$edicion %in% range(df$edicion), ]
@@ -263,7 +303,8 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
   # El primero no debe tapar los números del eje.
   extremos$ajuste <- ifelse(extremos$edicion == min(df$edicion) & nrow(df) > 1,
                             0.1, 0.25)
-  marcas <- df$edicion[(nrow(df) - seq_len(nrow(df))) %% 3 == 0]
+  salto <- if (nrow(df) > 5) 3 else 1
+  marcas <- df$edicion[(nrow(df) - seq_len(nrow(df))) %% salto == 0]
   ggplot2::ggplot(df, ggplot2::aes(.data$edicion)) +
     ggplot2::geom_line(ggplot2::aes(y = .data$promedio), linewidth = 0.8,
                        linetype = "42", colour = .color[["tinta2"]]) +
@@ -497,14 +538,15 @@ informe_region <- function(region, edicion, archivo = NULL,
     paste0("<tr>", primera, paste0("<td", marca[-1], ">", celdas[-1], "</td>",
                                    collapse = ""), "</tr>")
   }, character(1))
+  # Como bloque literal: pandoc interpreta de otro modo las celdas con "s. d.".
   paste0(
-    "<div class=\"tabla\"><table class=\"", clase, "\">",
+    "\n```{=html}\n<div class=\"tabla\"><table class=\"", clase, "\">",
     if (!is.null(titulo)) paste0("<caption>", .html(titulo), "</caption>"),
     "<thead><tr>",
     paste0("<th scope=\"col\"", marca, ">", .html(names(tabla)), "</th>",
            collapse = ""),
     "</tr></thead><tbody>", paste(filas, collapse = ""),
-    "</tbody></table></div>"
+    "</tbody></table></div>\n```\n"
   )
 }
 

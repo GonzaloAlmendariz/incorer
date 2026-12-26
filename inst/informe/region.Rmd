@@ -59,7 +59,7 @@ tabla_word(stats::setNames(as.data.frame(t(grandes)), cifras$rotulo),
 
 `r .texto_resumen(region, edicion)`
 
-```{r, fig.width = 10, fig.height = 4.8, eval = !web, fig.alt = paste("Puntaje de", region, "en cada pilar y evolución de su puntaje general")}
+```{r, fig.width = 10, fig.height = 4.8, eval = !web, fig.alt = paste("Puntaje de", region, "en cada pilar y", .minuscula(.titulo_ficha_general(datos)))}
 .g_ficha_pilares_y_serie(datos)
 ```
 
@@ -76,8 +76,8 @@ listas <- .partes_listas(region, edicion, 5, datos$total)
 .g_ficha_pilares(datos$pilares)
 ```
 
-```{r, fig.width = 5.4, fig.height = 3.8, eval = web && nrow(datos$serie) > 1, fig.alt = paste("Evolución del puntaje general de", region)}
-.g_ficha_serie(datos$serie, region)
+```{r, fig.width = 5.4, fig.height = 3.8, eval = web, fig.alt = paste0(.titulo_ficha_general(datos), ". Se destaca ", region)}
+.g_ficha_general(datos)
 ```
 
 ```{r, fig.width = 5.4, fig.height = 3.5, eval = web, fig.alt = paste("Indicadores en los que", region, "ocupa los primeros puestos")}
