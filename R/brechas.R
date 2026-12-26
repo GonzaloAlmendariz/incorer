@@ -1,14 +1,12 @@
 # Brecha entre regiones: diferencia entre los puntajes más altos y los más bajos.
 
-# Puntaje de los indicadores con dato en todas las ediciones y con una sola escala.
-# Un pilar puede cambiar solo porque se le agrega un indicador, y un indicador,
-# porque cambia su escala. Aquí se evitan los dos efectos.
-.puntajes_comparables <- function(ediciones) {
+# Puntajes con una sola escala por indicador. En dos ediciones, un indicador se
+# publicó con otra escala y su puntaje se calcula aquí con la habitual.
+.puntajes_una_escala <- function(ediciones) {
   todas <- .puntaje_y_valor()
   escala <- .calcular_escala(todas)
   otras <- .otra_escala(escala)
   df <- todas[todas$edicion %in% ediciones, ]
-
   ajustar <- paste(df$ind_cod, df$edicion) %in% otras
   if (any(ajustar)) {
     habitual <- escala[!paste(escala$ind_cod, escala$edicion) %in% otras, ]
@@ -17,7 +15,14 @@
     df$puntaje[ajustar] <- .a_puntaje(df$valor[ajustar], habitual$origen[i],
                                       habitual$pendiente[i])
   }
+  df
+}
 
+# Puntaje de los indicadores con dato en todas las ediciones y con una sola escala.
+# Un pilar puede cambiar solo porque se le agrega un indicador, y un indicador,
+# porque cambia su escala. Aquí se evitan los dos efectos.
+.puntajes_comparables <- function(ediciones) {
+  df <- .puntajes_una_escala(ediciones)
   con_dato <- unique(df[!is.na(df$puntaje), c("ind_cod", "edicion")])
   veces <- table(con_dato$ind_cod)
   completos <- names(veces)[veces == length(ediciones)]

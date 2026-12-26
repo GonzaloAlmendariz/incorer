@@ -159,6 +159,18 @@ function crearIndice(datos) {
     const s = [...datos.ediciones].reverse().filter((x) => !otras.includes(x)).map((x) => escala(codigo, x)).find(Boolean);
     return fila(codigo, "valor", e).map((v, i) => (conDato(v) && conDato(p[i]) ? Math.min(10, Math.max(0, s.origen + s.pendiente * v)) : null));
   };
+  // Aporte de cada pilar e indicador a la diferencia entre dos regiones, como en diferencia_regiones()
+  const diferencia = (e, a, b) => {
+    const [i, j] = [region(a), region(b)];
+    // Si los pilares publicados no cuadran con el general, algún indicador se publicó con otra escala
+    const puntajes = pilaresCoherentes(e, a).some((x) => x.ajustado) ? conEscalaHabitual : (c) => fila(c, "puntaje", e);
+    const partes = pilares.map((p) => {
+      const propios = indicadoresDe(p).map((x) => ({ c: x.c, f: puntajes(x.c, e) })).filter((x) => conDato(x.f[i]) && conDato(x.f[j]));
+      const indicadores = propios.map((x) => ({ c: x.c, a: x.f[i], b: x.f[j], aporte: (x.f[i] - x.f[j]) / propios.length / pilares.length }));
+      return { p, indicadores, aporte: indicadores.reduce((s, x) => s + x.aporte, 0) };
+    });
+    return { pilares: partes, indicadores: partes.flatMap((x) => x.indicadores), total: partes.reduce((s, x) => s + x.aporte, 0) };
+  };
   // Promedio de las n regiones con mayor y con menor puntaje en cada edición, como en brecha_regiones().
   // Usa los indicadores con dato en todas las ediciones y una misma escala.
   const brechas = (desde, hasta, n = 5) => {
@@ -184,7 +196,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia,
     indicador: (c) => porCodigo.get(c),
   };
 }

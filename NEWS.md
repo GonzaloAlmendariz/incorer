@@ -9,6 +9,14 @@ Brecha entre regiones:
 * IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
   grupo y el cambio por pilar o indicador.
 
+Diferencia entre dos regiones:
+
+* `diferencia_regiones()` reparte la diferencia del puntaje general entre los pilares
+  y los indicadores, y `general_diferencia()` lo dibuja. Los aportes suman la
+  diferencia exacta.
+* IncoreR Web muestra ese reparto en "Comparación", con los indicadores que más
+  favorecen a cada región. En el teléfono, la tabla de tres regiones cabe completa.
+
 Ediciones nuevas del INCORE:
 
 * Los indicadores se reconocen por su nombre. Antes valía el número, y si el IPE

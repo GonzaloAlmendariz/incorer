@@ -64,7 +64,7 @@ small { font-size: var(--t-cuerpo); font-weight: 500; color: var(--tinta-3); }
 .fuente::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 26px; transform: translateY(-50%); }
 @media (pointer: coarse) { .fuente::after { height: 44px; } }
 .fuente:hover { color: var(--marca); }
-.fuente .es-breve { display: none; }
+.es-breve { display: none; }
 .pie b { color: var(--tinta-2); font-weight: 600; }
 .es-cita > :is(p, h3, .cita) { margin: var(--e-4) 0 0; max-width: none; line-height: 1.55; }
 .es-cita footer { gap: var(--e-2); }
@@ -393,7 +393,14 @@ svg text { font: 500 12px var(--letra); }
 .eje-aporte { position: relative; height: 14px; }
 .eje-aporte::before { content: ""; position: absolute; left: 50%; top: -13px; bottom: -13px; width: 1px; background: var(--linea-control); }
 .eje-aporte i { position: absolute; left: 50%; height: 100%; border-radius: 0 3px 3px 0; background: var(--bien); transition: width var(--m-panel) var(--curva-entra); }
+.aportes.es-lista button { grid-template-columns: minmax(0, 1fr) minmax(48px, 26%) 34px; }
+.aportes.es-lista .barra-dato i { transition: width var(--m-panel) var(--curva-entra); }
+.diferencia-partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-6); }
+.diferencia-partes h3 { margin: 6px 0 var(--e-3); font-size: var(--t-cuerpo); font-weight: 600; }
+.par-regiones { display: flex; align-items: center; gap: var(--e-2); }
+.con-punto > i { width: 10px; height: 10px; border-radius: 50%; }
 .eje-aporte i.es-negativo { left: auto; right: 50%; border-radius: 3px 0 0 3px; background: var(--mal); }
+.es-un-lado .eje-aporte::before, .es-un-lado .eje-aporte i { left: 0; }
 .tarjeta > header.es-centrado { align-items: center; }
 
 /* Matriz */
@@ -737,8 +744,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .inferior button .icono { stroke-width: 3; }
   .inferior [aria-current] { color: var(--marca); background: var(--marca-fondo); }
   .encabezado { height: 56px; }
-  .fuente .es-completa { display: none; }
-  .fuente .es-breve { display: inline; }
+  .es-completa { display: none; }
+  .es-breve { display: inline; text-decoration: none; }
   h1 { font-size: 20px; }
   .herramientas { gap: 6px; }
   .herramientas .es-ayuda, .buscador { min-width: 44px; }
@@ -800,7 +807,11 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .controles .entrada span { min-width: 16px; }
   .controles .boton { grid-column: 2; grid-row: 1; }
   .tabla-comparacion { min-width: 0; table-layout: auto; }
-  .tabla-comparacion :is(th, td) { padding-left: 10px; padding-right: 10px; }
+  .tabla-comparacion :is(th, td) { padding-left: 6px; padding-right: 6px; }
+  .tabla-comparacion :is(th, td):last-child { display: none; }
+  .diferencia-partes { grid-template-columns: minmax(0, 1fr); }
+  .par-regiones { width: 100%; }
+  .par-regiones .campo { flex: 1; }
   .tabla-comparacion th:first-child { position: sticky; left: 0; background: var(--superficie); }
   .tabla-comparacion .es-total th:first-child { background: var(--superficie-2); }
   .g-dispersion { height: 460px; }

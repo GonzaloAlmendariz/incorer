@@ -357,7 +357,7 @@ function region() {
       <dl class="cifras">${cifra("Puntaje general", numero(general, 2), conDato(antes) ? `${conSigno(general - antes, 2)} desde ${previa}` : "Sin edición anterior", "es-principal")}
         ${cifra("Puesto", `${puesto}<small> de ${TOTAL}</small>`, conDato(puestoAntes) ? (puestoAntes === puesto ? `Mismo puesto que en ${previa}` : `${puestoAntes} en ${previa}`) : "Sin edición anterior", "es-principal")}
         ${cifra("Promedio de regiones", numero(I.promedio(puntajes), 2), `${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos ${general >= I.promedio(puntajes) ? "menos" : "más"} que ${esc(regionDe(r).n)}`, "es-principal")}</dl>
-      <div class="portada-resumen"><p>${esc(resumenRegion(e, r).slice(1).join(" "))}</p><button type="button" class="boton" data-accion="resumen">${icono("copiar", 18)}Copiar resumen</button></div>
+      <div class="portada-resumen"><p>${esc(resumenRegion(e, r).slice(1).join(" "))}</p><div class="acciones"><a class="boton" href="${esc(direccion("ponderacion", { o: "" }))}">${icono("ponderacion", 18)}Rango de puestos</a><button type="button" class="boton" data-accion="resumen">${icono("copiar", 18)}Copiar resumen</button></div></div>
     </section>
     <div class="rejilla-region" data-ayuda="pilares">
       <section class="tarjeta"><header><h2>Pilares</h2><p class="nota">La marca vertical es el promedio de regiones</p></header>
@@ -469,10 +469,31 @@ function comparacion() {
       <section class="tarjeta"><header><h2>Evolución</h2><div class="al-lado"><p class="nota">${pilar === "GEN" ? "Puntaje general" : esc(I.nombre(pilar))}</p>${botonImagen("evolucion", I.nombre(pilar), `Puntaje de 0 a 10, ediciones ${D.ediciones[0]} a ${EDICION}`)}</div></header>
         ${figura("evolucion", (c) => dibujarLineas(c, evolucion(pilar, "puntaje", elegidas, { fondo: false, w: c.w })), "Evolución del puntaje de las regiones elegidas")}</section>
     </div>
+    ${rs.length > 1 ? tarjetaDiferencia(elegidas) : ""}
     <section class="tarjeta" data-ayuda="detalle"><header><h2>Detalle</h2></header><div class="barra es-interna">${pestanas("d", pilar)}${pilar === "GEN" ? "" : segmentado("Medida", "m", Q.m, [["puntaje", "Puntaje"], ["valor", "Valor"]])}</div>${avisoEscala(pilar)}
-      <div class="tabla-marco" tabindex="0" role="region" aria-label="Tabla de la comparación"><table class="tabla-comparacion"><thead><tr><th scope="col">${pilar === "GEN" ? "Pilar" : "Indicador"}</th>${elegidas.map((x) => `<th scope="col" class="num"><span class="con-color"><i style="background:${x.color}"></i>${esc(x.n)}</span></th>`).join("")}<th scope="col" class="num">Promedio</th></tr></thead><tbody>
+      <div class="tabla-marco" tabindex="0" role="region" aria-label="Tabla de la comparación"><table class="tabla-comparacion"><thead><tr><th scope="col">${pilar === "GEN" ? "Pilar" : "Indicador"}</th>${elegidas.map((x) => `<th scope="col" class="num"><span class="con-color"><i style="background:${x.color}"></i><span class="es-completa">${esc(x.n)}</span><abbr class="es-breve" title="${esc(x.n)}">${esc(x.r)}</abbr></span></th>`).join("")}<th scope="col" class="num">Promedio</th></tr></thead><tbody>
         ${filas.map((f, n) => { const m = medidaDe(f.c), ft = formatoDe(f.c, m), v = I.fila(f.c, m, e), q = I.fila(f.c, "puntaje", e), mejor = Math.max(...rs.map((r) => q[I.region(r)] ?? -1)); return `<tr data-k="${f.c}"${n ? "" : ' class="es-total"'}><th scope="row">${esc(f.n)}</th>${rs.map((r) => { const k = I.region(r); return `<td class="num${rs.length > 1 && conDato(q[k]) && q[k] >= mejor - MARGEN ? " es-mejor" : ""}">${ft(v[k])}<span class="detalle">${conDato(q[k]) ? `Puesto ${I.puestos(q)[k]}` : ""}</span></td>`; }).join("")}<td class="num">${ft(I.promedio(v))}</td></tr>`; }).join("")}
       </tbody></table></div><p class="nota">En negrita, el puntaje más alto de cada fila.</p></section>`}${PIE}`;
+}
+
+// Aporte de los pilares y de los indicadores a la diferencia entre dos de las regiones elegidas
+function tarjetaDiferencia(elegidas) {
+  const { e } = Q, par = Q.o.split("-"), de = (r) => elegidas.find((x) => x.r === r);
+  const [a, b] = de(par[0]) && de(par[1]) && par[0] !== par[1] ? par.map(de) : elegidas;
+  const x = I.diferencia(e, a.r, b.r), con = (s, n) => [...s].sort((p, q) => q.aporte - p.aporte).slice(0, n);
+  const escala = (filas) => Math.max(...filas.map((f) => Math.abs(f.aporte)), 0.01), tope = escala(x.pilares);
+  const aFavor = con(x.indicadores.filter((i) => i.aporte > 0), 5), enContra = con(x.indicadores.filter((i) => i.aporte < 0).map((i) => ({ ...i, aporte: -i.aporte })), 5), topeInd = escala([...aFavor, ...enContra]);
+  // Elegir la región del otro lado intercambia las dos
+  const elegir = (lado, propia, otra) => `<label class="campo con-punto"><i style="background:${propia.color}"></i><select data-q="o" data-reemplazar aria-label="${lado}">${elegidas.map((y) => { const resto = y.r === otra.r ? propia.r : otra.r; return `<option value="${esc((lado === "Primera región" ? [y.r, resto] : [resto, y.r]).join("-"))}"${y.r === propia.r ? " selected" : ""}>${esc(y.n)}</option>`; }).join("")}</select></label>`;
+  const unLado = x.pilares.every((f) => f.aporte >= 0) || x.pilares.every((f) => f.aporte <= 0); // el eje va a la izquierda
+  const barra = (v, limite, color) => `<i style="width:${(Math.abs(v) / limite) * (unLado ? 100 : 50)}%;background:${color}"${v < 0 && !unLado ? ' class="es-negativo"' : ""}></i>`;
+  const lista = (y, filas) => `<div><h3>A favor de ${esc(y.n)}</h3>${filas.length ? `<ul class="aportes es-lista">${filas.map((i) => `<li data-k="${i.c}"><button type="button" data-h="${esc(direccion("panorama", { d: i.c, o: "" }))}"><span class="nombre">${esc(I.nombre(i.c))}</span><span class="barra-dato"><i style="width:${(i.aporte / topeInd) * 100}%;background:${y.color}"></i></span><span class="valor">${numero(i.aporte, 2)}</span></button></li>`).join("")}</ul>` : '<p class="nota">Ningún indicador.</p>'}</div>`;
+  const [mayor, menor] = x.total >= 0 ? [a, b] : [b, a], ajustado = I.aportes(e, e, a.r).filter((f) => f.ajustado).map((f) => I.nombre(f.p));
+  return `<section class="tarjeta diferencia" data-ayuda="diferencia"><header class="es-centrado"><h2>Diferencia entre dos regiones</h2><div class="par-regiones">${elegir("Primera región", a, b)}<span>y</span>${elegir("Segunda región", b, a)}</div></header>
+    <div class="diferencia-partes"><div><p class="cambio-total"><b>${numero(Math.abs(x.total), 2)}</b><span class="nota">puntos ${Math.abs(x.total) < 0.005 ? "de diferencia" : `más en ${esc(mayor.n)} que en ${esc(menor.n)}`}</span></p>
+      <ul class="aportes${unLado ? " es-un-lado" : ""}">${con(x.pilares, 6).map((f) => `<li data-k="${f.p}"><button type="button" data-h="${esc(aqui({ d: f.p }))}" data-reemplazar>${icono(f.p, 18)}<span class="nombre">${I.nombre(f.p)}</span><span class="eje-aporte">${barra(f.aporte, tope, f.aporte < 0 ? b.color : a.color)}</span><span class="valor">${numero(Math.abs(f.aporte), 2)}</span></button></li>`).join("")}</ul></div>
+      ${lista(a, aFavor)}${lista(b, enContra)}</div>
+    <p class="nota">Puntos del puntaje general. Cada pilar aporta la sexta parte de su diferencia y la reparte entre sus indicadores. Es un cálculo propio, no del IPE.${ajustado.length ? ` En ${ajustado.join(" y ")} se usa la escala del puntaje general, distinta de la publicada en ${e}.` : ""}</p></section>`;
 }
 
 // Relación --------------------------------------------------------------------------
@@ -701,7 +722,8 @@ function codigoR() {
   if (p === "region") return [`ficha_region(${n(r)}, ${e})`, `informe_region(${n(r)}, ${e})`, `regiones_similares(${n(r)}, ${e})`];
   if (p === "comparacion") {
     const rs = `c(${Q.rs.split(",").filter(Boolean).map(n).join(", ")})`;
-    return Q.rs ? [`general_radar(${e}, regiones = ${rs})`, `general_largo(${periodo}, regiones = ${rs})`, ...(pilar === "GEN" ? [] : [`${Q.m === "valor" ? "valor" : "indc"}_tabla(${e}, "${pilar}", regiones = ${rs})`])] : ["catalogo_region()"];
+    const l = Q.rs.split(",").filter(Boolean), par = Q.o.split("-"), [a, b] = par.length === 2 && par.every((c) => l.includes(c)) && par[0] !== par[1] ? par : l;
+    return Q.rs ? [...(l.length > 1 ? [`diferencia_regiones(${e}, ${n(a)}, ${n(b)})`, `general_diferencia(${e}, ${n(a)}, ${n(b)}${pilar === "GEN" ? "" : `, pilar = "${pilar}"`})`] : []), `general_radar(${e}, regiones = ${rs})`, `general_largo(${periodo}, regiones = ${rs})`, ...(pilar === "GEN" ? [] : [`${Q.m === "valor" ? "valor" : "indc"}_tabla(${e}, "${pilar}", regiones = ${rs})`])] : ["catalogo_region()"];
   }
   if (p === "relacion") return I.esIndicador(x) && I.esIndicador(y) ? [`bivalor_dispersion(${e}, "${x}", "${y}"${regiones})`] : [`general_tabla(${e}${regiones})`];
   if (p === "simulador") {

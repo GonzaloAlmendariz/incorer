@@ -106,7 +106,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
 | Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador |
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
-| Comparación | Hasta cinco regiones por pilar, por edición y por indicador |
+| Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
 | Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
@@ -116,6 +116,8 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
 ![Pantalla de inicio de IncoreR Web](explorador.png)
+
+![Pantalla Comparación de IncoreR Web](explorador-comparacion.png)
 
 ![Pantalla Brechas de IncoreR Web](explorador-brechas.png)
 
@@ -617,6 +619,35 @@ informe_region("Cusco", 2025, "cusco.docx")
 ```{r}
 regiones_similares("Cusco", 2025, n = 4)
 ```
+
+## Diferencia entre dos regiones {#diferencia}
+
+El puntaje general es el promedio de seis pilares y cada pilar, el promedio de sus indicadores. Por eso la diferencia entre dos regiones se puede repartir de forma exacta entre ellos. `general_diferencia()` dibuja el reparto. En 2025 Moquegua tiene 3.17 puntos más que Puno, y los seis pilares favorecen a Moquegua.
+
+```{r}
+#| fig-cap: "Aporte de cada pilar a la diferencia entre Moquegua y Puno, INCORE 2025"
+#| fig-height: 3.6
+general_diferencia(2025, "Moquegua", "Puno")
+```
+
+Con un pilar, el gráfico muestra sus indicadores. En Instituciones, la conflictividad social favorece a Puno.
+
+```{r}
+#| fig-cap: "Aporte de los indicadores de Instituciones a la diferencia entre Moquegua y Puno, INCORE 2025"
+#| fig-height: 4.4
+general_diferencia(2025, "Moquegua", "Puno", pilar = "INS")
+```
+
+`diferencia_regiones()` devuelve los mismos datos en una tabla. Un aporte positivo favorece a la primera región.
+
+```{r}
+diferencia_regiones(2025, "Moquegua", "Puno") |>
+  dplyr::filter(nivel == "Indicador") |>
+  dplyr::slice_max(aporte, n = 5) |>
+  dplyr::select(nombre, puntaje_region, puntaje_otra, aporte)
+```
+
+El reparto es un cálculo propio y no un dato del IPE. Describe cómo se forma el índice y no indica la causa de la diferencia.
 
 ## Simulación
 
