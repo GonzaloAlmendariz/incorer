@@ -92,3 +92,29 @@ test_that("una leyenda larga se reparte en filas", {
   expect_identical(filas(16), 1)
   expect_gt(filas(5), 1)
 })
+
+test_that("en un panel pequeño se reduce todo el gráfico y en uno normal, nada", {
+  usar_base_sintetica()
+  cuerpo <- function(g, texto, ancho, alto) {
+    x <- .en_archivo(g, ancho, alto)
+    x$cuerpo[x$texto == texto][1]
+  }
+  g <- general_barras(2025)
+  titulo <- "Índice de Competitividad Regional"
+  expect_lt(cuerpo(g, titulo, 4, 4), cuerpo(g, titulo, 7, 5))
+  expect_equal(cuerpo(g, titulo, 7, 5), cuerpo(g, titulo, 12, 9))
+  # El gráfico original no cambia al dibujarlo.
+  antes <- g$layers[[1]]$aes_params
+  .en_archivo(g, 3.5, 3)
+  expect_identical(g$layers[[1]]$aes_params, antes)
+})
+
+test_that("los argumentos propios de cada marca se conservan", {
+  usar_base_sintetica()
+  franja <- general_ponderacion(2025)$layers[[1]]
+  expect_true("lineend" %in% franja$geom$parameters())
+  expect_identical(franja$geom_params$lineend, "round")
+  rotulo <- Filter(function(k) inherits(k$geom, "GeomTextRepel"),
+                   general_largo(c(2024, 2025), regiones = c("Cusco", "Puno"))$layers)
+  expect_true("seed" %in% rotulo[[1]]$geom$parameters())
+})

@@ -21,6 +21,7 @@ ggplot_add.incore_tema <- function(object, plot, ...) {
 #' @exportS3Method ggplot2::ggplot_build
 ggplot_build.incore_grafico <- function(plot, ...) {
   class(plot) <- setdiff(class(plot), "incore_grafico")
+  plot <- .a_escala(plot, .escala_dispositivo())
   tema <- plot$theme
   marcar <- function(tema, partes, clase) {
     for (parte in partes) {
@@ -36,10 +37,65 @@ ggplot_build.incore_grafico <- function(plot, ...) {
                                "axis.title.x", "axis.title.y", "strip.text",
                                "strip.text.x"),
                        "incore_rotulos")
+  if (!inherits(plot$facet, "FacetNull")) {
+    plot$theme <- marcar(plot$theme, "axis.text.x", "incore_borde")
+  }
   hecho <- ggplot2::ggplot_build(plot)
   filas <- .filas_leyenda(hecho$plot)
   if (!length(filas)) return(hecho)
   ggplot2::ggplot_build(plot + do.call(ggplot2::guides, filas))
+}
+
+# En un panel pequeño, como el de RStudio en una laptop, los textos de tamaño fijo
+# dejan poco espacio a los datos. Por debajo de estas pulgadas, la letra, los puntos y
+# las líneas se reducen en la misma proporción.
+.medida_minima <- c(ancho = 5.6, alto = 4.8)
+
+.escala_dispositivo <- function() {
+  if (grDevices::dev.cur() == 1L) return(1)
+  max(0.6, min(1, grDevices::dev.size("in") / .medida_minima))
+}
+
+.reemplazar_escala <- function(plot, original, escala) {
+  paleta <- original$palette
+  nueva <- original$clone()
+  nueva$palette <- function(...) paleta(...) * escala
+  suppressMessages(plot + nueva)
+}
+
+.a_escala <- function(plot, escala) {
+  if (escala >= 1) return(plot)
+  letra <- ggplot2::calc_element("text", ggplot2::theme_get() + plot$theme)$size
+  tema <- list(text = ggplot2::element_text(size = letra * escala))
+  # Los tamaños relativos siguen a `text`. Los fijados en puntos se reducen aparte.
+  for (parte in names(plot$theme)) {
+    elemento <- plot$theme[[parte]]
+    if (parte != "text" && inherits(elemento, "element_text") &&
+        is.numeric(elemento$size) && !inherits(elemento$size, "rel")) {
+      tema[[parte]] <- ggplot2::element_text(size = elemento$size * escala)
+    } else if (parte %in% c("legend.key.size", "legend.key.width",
+                            "legend.key.height", "legend.key.spacing.x",
+                            "panel.spacing", "panel.spacing.x",
+                            "panel.spacing.y") &&
+               grid::is.unit(elemento)) {
+      tema[[parte]] <- elemento * escala
+    }
+  }
+  plot$theme <- plot$theme + do.call(ggplot2::theme, tema)
+  plot$layers <- lapply(plot$layers, function(capa) {
+    if (isTRUE(capa$letra_propia)) return(capa)
+    fijos <- capa$aes_params
+    for (n in intersect(names(fijos), c("size", "linewidth", "stroke"))) {
+      if (is.numeric(fijos[[n]])) fijos[[n]] <- fijos[[n]] * escala
+    }
+    ggplot2::ggproto(NULL, capa, aes_params = fijos)
+  })
+  for (estetica in c("size", "linewidth")) {
+    escala_capa <- plot$scales$get_scales(estetica)
+    if (is.null(escala_capa) || !escala_capa$is_discrete()) next
+    plot <- .reemplazar_escala(plot, escala_capa, escala)
+  }
+  plot
 }
 
 # Una leyenda horizontal más ancha que el gráfico se reparte en filas. Su tamaño se
@@ -96,6 +152,36 @@ element_grob.incore_rotulos <- function(element, ...) {
     class(dibujo) <- c("incore_rotulos_grob", class(dibujo))
   }
   dibujo
+}
+
+# Con varios paneles en una fila, el último año de uno y el primero del siguiente se
+# tocan. Los de los extremos se acercan al centro de su panel.
+#' @exportS3Method ggplot2::element_grob
+element_grob.incore_borde <- function(element, ...) {
+  class(element) <- setdiff(class(element), "incore_borde")
+  dibujo <- ggplot2::element_grob(element, ...)
+  if (inherits(dibujo, "titleGrob")) {
+    class(dibujo) <- c("incore_borde_grob", class(dibujo))
+  }
+  dibujo
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.incore_borde_grob <- function(x) {
+  class(x) <- setdiff(class(x), "incore_borde_grob")
+  x <- grid::makeContent(x)
+  texto <- x$children[[1]]
+  n <- length(texto$label)
+  if (n < 2 || is.expression(texto$label) || length(texto$x) != n ||
+      texto$rot[1] %% 180 != 0) {
+    return(x)
+  }
+  mitad <- vapply(as.character(texto$label), .ancho_texto, 0, texto$gp) / 2
+  lugar <- grid::convertX(texto$x, "pt", valueOnly = TRUE)
+  # Hasta 2 puntos fuera del panel, para que quede espacio entre un panel y otro
+  borde <- .puntos(grid::unit(1, "npc")) + 2
+  x$children[[1]]$x <- grid::unit(pmin(pmax(lugar, mitad - 2), borde - mitad), "pt")
+  x
 }
 
 .puntos <- function(x, lado = c("ancho", "alto")) {
@@ -176,12 +262,43 @@ makeContent.incore_dentro_grob <- function(x) {
   grid::setChildren(x, grid::gList(texto))
 }
 
+# Marcas que ocupan una fila cada una, como la franja y el punto de una región. No
+# pasan de `parte` del alto de su fila.
+.en_su_fila <- function(capa, filas, parte = 0.72) {
+  original <- capa$geom
+  capa$geom <- ggplot2::ggproto(
+    NULL, original,
+    # Sin esto, ggplot2 no pasa los argumentos propios del geom, como `lineend`.
+    parameters = function(self, extra = FALSE) original$parameters(extra),
+    draw_panel = function(self, ...) {
+      grid::gTree(marca = original$draw_panel(...), filas = filas, parte = parte,
+                  cl = "incore_fila_grob")
+    }
+  )
+  capa
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.incore_fila_grob <- function(x) {
+  libre <- x$parte * .puntos(grid::unit(1, "npc"), "alto") / x$filas
+  marca <- x$marca
+  if (inherits(marca, "points")) {
+    marca$gp$fontsize <- pmin(marca$gp$fontsize, libre * 1.3)
+  } else if (!is.null(marca$gp$lwd)) {
+    # lwd se mide en 1/96 de pulgada
+    marca$gp$lwd <- pmin(marca$gp$lwd, libre * 96 / 72.27)
+  }
+  grid::setChildren(x, grid::gList(marca))
+}
+
 # El nombre y el dato al final de cada línea, con la misma regla
 .g_repel_dentro <- function(...) {
   capa <- .g_repel(...)
   original <- capa$geom
   capa$geom <- ggplot2::ggproto(
     NULL, original,
+    # Sin esto, ggplot2 no pasa los argumentos propios del geom, como `lineend`.
+    parameters = function(self, extra = FALSE) original$parameters(extra),
     draw_panel = function(self, ...) {
       dibujo <- original$draw_panel(...)
       class(dibujo) <- c("incore_repel_grob", class(dibujo))
@@ -211,7 +328,11 @@ makeContent.incore_repel_grob <- function(x) {
 
 # Los rótulos de un mapa se ubican en proporción a su tamaño. Si el mapa se
 # dibuja en menos de 4.3 pulgadas, la letra se reduce con él.
-.g_texto_mapa <- function(...) .g_texto_escala(..., pulgadas = 4.3, por_ancho = 0.7)
+.g_texto_mapa <- function(...) {
+  capa <- .g_texto_escala(..., pulgadas = 4.3, por_ancho = 0.7)
+  capa$letra_propia <- TRUE
+  capa
+}
 
 # La letra se reduce si el panel mide menos de `pulgadas`. `por_ancho` es el peso del
 # ancho frente al alto, y con 0 solo cuenta el alto.
@@ -323,7 +444,7 @@ makeContent.incore_rotulos_grob <- function(x) {
     cabe <- min(diff(sort(lugar))) / (ancho + 3)
   }
   if (is.finite(cabe) && cabe > 0 && cabe < 1) {
-    x$children[[1]]$gp$fontsize <- max(gp$fontsize * cabe, 5)
+    x$children[[1]]$gp$fontsize <- max(gp$fontsize * cabe, 4)
   }
   x
 }

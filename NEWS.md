@@ -70,6 +70,9 @@ Tamaño de los gráficos:
   Antes se cortaban en un panel pequeño, como el de RStudio.
 * Los nombres de las regiones y los títulos de ejes y paneles se reducen cuando no
   hay espacio suficiente, para que no se superpongan.
+* En un gráfico de menos de 5.6 por 4.8 pulgadas, la letra, los puntos y las líneas se
+  reducen en la misma proporción. Los datos conservan su espacio en el panel de
+  RStudio de una laptop.
 * En un gráfico angosto, la leyenda se reparte en filas, y los nombres y valores junto
   a los datos se reducen. Antes se cortaban en el borde.
 * En un mapa pequeño, los nombres se reducen con él y no salen de su región.

@@ -167,17 +167,17 @@ general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL
   total <- nrow(df)
   peso <- function(x) format(round(x, 2), nsmall = 0, trim = TRUE)
   ggplot2::ggplot(df, ggplot2::aes(y = .data$region)) +
-    ggplot2::geom_segment(
+    .en_su_fila(ggplot2::geom_segment(
       ggplot2::aes(x = .data$puesto_mejor, xend = .data$puesto_menor,
                    yend = .data$region, colour = .data$frente),
       linewidth = 3.6, lineend = "round"
-    ) +
-    ggplot2::geom_point(
+    ), total) +
+    .en_su_fila(ggplot2::geom_point(
       ggplot2::aes(.data$puesto, fill = .data$frente), shape = 21, size = 3.4,
       colour = "white", stroke = 0.8
-    ) +
-    .g_texto(ggplot2::aes(total + 3.4, label = .data$texto), hjust = 1,
-             size = 3.3, fontface = letra, colour = .color[["tinta"]]) +
+    ), total) +
+    .g_texto_dentro(ggplot2::aes(total + 3.4, label = .data$texto), hjust = 1,
+                    size = 3.3, fontface = letra, colour = .color[["tinta"]]) +
     ggplot2::scale_colour_manual(
       values = c(`FALSE` = .color[["claro"]], `TRUE` = "#E3B3C7"),
       guide = "none"
