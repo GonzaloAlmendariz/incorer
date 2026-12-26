@@ -42,3 +42,10 @@ test_that("el tema se puede cambiar después", {
   expect_true(31 %in% x$cuerpo)
   expect_s3_class(g, "ggplot")
 })
+
+test_that("un mapa acercado no sale de su recuadro", {
+  usar_base_sintetica()
+  recorte <- function(...) general_mapa(2025, ...)$coordinates$clip
+  expect_identical(recorte(zoom = TRUE), "on")
+  expect_identical(recorte(zoom = FALSE), "off")
+})
