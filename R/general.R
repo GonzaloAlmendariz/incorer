@@ -135,8 +135,8 @@ general_media <- function(edicion,
 #'   no se simplifican.
 #' @param zoom Si es `TRUE`, acerca el mapa a las regiones seleccionadas.
 #' @param expand_zoom Margen alrededor de las regiones, como proporción.
-#' @param etiquetas Rótulos: `"repel"` muestra el dato sin superposiciones,
-#'   `"texto"` lo ubica dentro de cada región, `"region"` agrega el nombre y
+#' @param etiquetas Rótulos: `"region"` muestra el nombre y el dato, `"repel"`
+#'   solo el dato sin superposiciones, `"texto"` el dato dentro de cada región y
 #'   `"ninguna"` los omite.
 #' @return Un gráfico de ggplot2.
 #' @examples
@@ -154,7 +154,7 @@ general_mapa <- function(edicion,
                          simplificar = 0,
                          zoom = FALSE,
                          expand_zoom = 0.04,
-                         etiquetas = c("repel", "texto", "region", "ninguna"),
+                         etiquetas = c("region", "repel", "texto", "ninguna"),
                          pilar = NULL) {
   edicion <- .una_edicion(edicion)
   paleta <- .elegir(paleta, .paletas_continuas)

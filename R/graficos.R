@@ -28,7 +28,7 @@
 .color_region <- function(regiones, paleta, resaltadas = character(0)) {
   regiones <- as.character(regiones)
   if (length(resaltadas)) {
-    colores <- rep(.color[["gris"]], length(regiones))
+    colores <- rep(.color[["tenue"]], length(regiones))
     names(colores) <- regiones
     orden <- c("magenta", "azul", "ocre", "verde", "petroleo", "lila",
                "terracota")
@@ -51,6 +51,18 @@
   colores
 }
 
+# Tramo del eje del puntaje que contiene los datos, en números enteros. Se usa en
+# los gráficos de puntos y líneas. Las barras empiezan siempre en 0.
+.limites_puntaje <- function(x, aire = 0) {
+  rango <- range(x, na.rm = TRUE) + c(-aire, aire)
+  c(max(0, floor(rango[1])), min(10, ceiling(rango[2])))
+}
+
+.marcas_puntaje <- function(limites) {
+  salto <- if (diff(limites) > 6) 2 else 1
+  seq(ceiling(limites[1] / salto) * salto, limites[2], salto)
+}
+
 # Barras ------------------------------------------------------------------------
 
 .g_barras <- function(df, titulo, subtitulo, nota, paleta, leyenda, resaltar,
@@ -63,20 +75,24 @@
   if (length(resaltadas)) resaltadas <- rev(niveles[niveles %in% resaltadas])
   colores <- if (length(resaltadas)) {
     base <- .color_region(niveles, "incorer", resaltadas)
+    base[] <- .color[["claro"]]
+    if ("Perú" %in% niveles) base[["Perú"]] <- .color[["tinta"]]
     base[resaltadas] <- .color[["magenta"]]
     base
   } else {
     .color_region(niveles, paleta)
   }
   con_leyenda <- isTRUE(leyenda) && paleta != "incorer" && !length(resaltadas)
+  df$letra <- ifelse(df$region %in% resaltadas, "bold", "plain")
 
   ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$region,
                                    fill = .data$region)) +
     ggplot2::geom_col(width = 0.72, show.legend = con_leyenda) +
-    ggplot2::geom_text(
+    .g_texto(
       ggplot2::aes(label = .data$texto,
-                   hjust = ifelse(.data$valor < 0, 1.15, -0.15)),
-      size = 3.1, colour = .color[["tinta"]]
+                   fontface = .data$letra,
+                   hjust = ifelse(.data$valor < 0, 1.15, -0.2)),
+      size = 3.2, colour = .color[["tinta"]]
     ) +
     ggplot2::scale_fill_manual(values = colores, name = "Región") +
     ggplot2::scale_x_continuous(
@@ -119,7 +135,12 @@
     tope <- max(abs(df$dif), 0.01)
     escala <- ggplot2::scale_colour_gradient2(
       low = color_abajo, mid = "grey75", high = color_arriba,
-      limits = c(-tope, tope), name = "Diferencia con el promedio"
+      limits = c(-tope, tope), name = "Diferencia con el promedio",
+      guide = ggplot2::guide_colourbar(theme = ggplot2::theme(
+        legend.key.width = ggplot2::unit(120, "pt"),
+        legend.key.height = ggplot2::unit(8, "pt"),
+        legend.title.position = "top"
+      ))
     )
   } else if (esquema == "semaforo") {
     bandas <- c("Más de 0.25 por debajo", "Hasta 0.25 de diferencia",
@@ -148,22 +169,24 @@
     escala <- ggplot2::scale_colour_manual(values = c(unico = color_mono))
   }
 
+  limites <- .limites_puntaje(c(df$valor, promedio), aire = 0.35)
   ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$region,
                                    colour = .data$color)) +
-    ggplot2::geom_vline(xintercept = promedio, linetype = 2, linewidth = 0.5,
-                        colour = .color[["tinta"]]) +
+    ggplot2::geom_vline(xintercept = promedio, linetype = "42",
+                        linewidth = 0.5, colour = .color[["tinta2"]]) +
     ggplot2::geom_segment(
       ggplot2::aes(x = promedio, xend = .data$valor, yend = .data$region),
-      linewidth = 0.8
+      linewidth = 1.1
     ) +
-    ggplot2::geom_point(size = 3) +
-    ggplot2::geom_text(
+    ggplot2::geom_point(size = 3.4) +
+    .g_texto(
       ggplot2::aes(label = .data$texto,
-                   hjust = ifelse(.data$dif < 0, 1.4, -0.4)),
-      size = 3.1, colour = .color[["tinta"]]
+                   hjust = ifelse(.data$dif < 0, 1.45, -0.45)),
+      size = 3.2, colour = .color[["tinta"]]
     ) +
     escala +
-    ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2)) +
+    ggplot2::scale_x_continuous(limits = limites,
+                                breaks = .marcas_puntaje(limites)) +
     ggplot2::labs(
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(subtitulo, ". ", texto_promedio, ": ",
@@ -229,13 +252,22 @@
 
   p <- ggplot2::ggplot(df, grupo)
   if (nrow(capas[[1]])) {
-    p <- p + ggplot2::geom_line(data = capas[[1]], linewidth = 0.5,
-                                alpha = 0.7)
+    p <- p + ggplot2::geom_line(data = capas[[1]], linewidth = 0.45,
+                                alpha = if (length(visibles)) 1 else 0.55)
   }
   if (nrow(capas[[2]])) {
-    p <- p + ggplot2::geom_line(data = capas[[2]], linewidth = 1)
+    p <- p + ggplot2::geom_line(data = capas[[2]], linewidth = 1.1,
+                                lineend = "round", linejoin = "round")
     if (isTRUE(puntos)) {
-      p <- p + ggplot2::geom_point(data = capas[[2]], size = 1.9)
+      # Todas las ediciones llevan un punto y la última, uno mayor.
+      final <- capas[[2]]$edicion == max(capas[[2]]$edicion)
+      p <- p +
+        ggplot2::geom_point(data = capas[[2]][!final, ], size = 1.6) +
+        ggplot2::geom_point(data = capas[[2]][final, ], shape = 21,
+                            ggplot2::aes(fill = .data$region), size = 2.8,
+                            colour = "white", stroke = 0.7,
+                            show.legend = FALSE) +
+        ggplot2::scale_fill_manual(values = colores, guide = "none")
     }
   }
 
@@ -244,10 +276,12 @@
   if (rotular) {
     fin <- df[df$frente, ]
     fin <- dplyr::slice_max(fin, .data$edicion, n = 1, by = "region")
-    p <- p + ggrepel::geom_text_repel(
-      data = fin, ggplot2::aes(label = .data$region),
-      hjust = 0, nudge_x = diff(range(ediciones)) * 0.02, direction = "y",
-      size = 3.4, fontface = "bold", segment.colour = NA, seed = 1,
+    fin$rotulo <- paste(fin$region, .formato_valor(fin$valor, fin$unidad),
+                        sep = "  ")
+    p <- p + .g_repel(
+      data = fin, ggplot2::aes(label = .data$rotulo),
+      hjust = 0, nudge_x = diff(range(ediciones)) * 0.025, direction = "y",
+      size = 3.5, fontface = "bold", segment.colour = NA, seed = 1,
       xlim = c(max(ediciones), NA)
     )
   }
@@ -261,9 +295,11 @@
 
   # Marcas que caben en el ancho de cada panel.
   marcas <- ediciones
-  if (length(marcas) > 6 && paneles > 1) {
-    marcas <- marcas[(length(marcas) - seq_along(marcas)) %% 3 == 0]
+  if (paneles > 1 && length(marcas) > 4) {
+    salto <- if (length(marcas) > 6) 3 else 2
+    marcas <- marcas[(length(marcas) - seq_along(marcas)) %% salto == 0]
   }
+  limites <- if (libre) NULL else .limites_puntaje(df$valor)
   p +
     ggplot2::scale_colour_manual(
       values = colores, breaks = visibles, name = NULL,
@@ -271,15 +307,16 @@
     ) +
     ggplot2::scale_x_continuous(
       breaks = marcas,
-      expand = ggplot2::expansion(mult = c(0.03, if (rotular) 0.22 else 0.05))
+      expand = ggplot2::expansion(mult = c(0.02, if (rotular) 0.25 else 0.05))
     ) +
     ggplot2::scale_y_continuous(
-      limits = if (libre) NULL else c(0, 10),
-      breaks = if (libre) ggplot2::waiver() else seq(0, 10, 2)
+      limits = limites,
+      breaks = if (libre) ggplot2::waiver() else .marcas_puntaje(limites)
     ) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = NULL, y = eje, linetype = NULL, caption = nota) +
-    tema_incore()
+    tema_incore() +
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank())
 }
 
 # Mapa de calor -------------------------------------------------------------------
@@ -305,14 +342,14 @@
   limites <- c(0, 10)
   p <- ggplot2::ggplot(df, ggplot2::aes(.data$columna, .data$region,
                                         fill = .data$valor)) +
-    ggplot2::geom_tile(colour = "white", linewidth = 0.6) +
+    ggplot2::geom_tile(colour = "white", linewidth = 0.9) +
     .escala_continua(paleta, limites, "Puntaje (0 a 10)")
   if (isTRUE(anotar)) {
     datos <- df[!is.na(df$valor), ]
-    p <- p + ggplot2::geom_text(
+    p <- p + .g_texto(
       data = datos,
       ggplot2::aes(label = sprintf("%.1f", .data$valor)),
-      colour = .texto_sobre(datos$valor, paleta, limites), size = 3
+      colour = .texto_sobre(datos$valor, paleta, limites), size = 3.1
     )
   }
   p +
@@ -384,7 +421,7 @@
   p <- ggplot2::ggplot() +
     ggplot2::geom_polygon(
       data = malla, ggplot2::aes(.data$x, .data$y, group = .data$nivel),
-      fill = NA, colour = "#DDD6D9", linewidth = 0.4
+      fill = NA, colour = "#DDD6D9", linewidth = 0.35
     ) +
     ggplot2::geom_segment(
       data = rayos, ggplot2::aes(x = 0, y = 0, xend = .data$x, yend = .data$y),
@@ -393,20 +430,22 @@
     ggplot2::geom_polygon(
       data = df, ggplot2::aes(.data$x, .data$y, fill = .data$region,
                               colour = .data$region),
-      alpha = alpha, linewidth = 0.9
+      alpha = alpha, linewidth = 1.1, linejoin = "round"
     )
   if (isTRUE(puntos)) {
     p <- p + ggplot2::geom_point(
-      data = df, ggplot2::aes(.data$x, .data$y, colour = .data$region), size = 2
+      data = df, ggplot2::aes(.data$x, .data$y, fill = .data$region),
+      shape = 21, colour = "white", stroke = 0.7, size = 3, show.legend = FALSE
     )
   }
   p +
-    ggplot2::geom_text(
+    .g_repel(
       data = data.frame(nivel = seq(2, 10, 2)),
       ggplot2::aes(x = 0.25, y = .data$nivel, label = .data$nivel),
-      size = 2.8, hjust = 0, vjust = 1.2, colour = "#7D6B73"
+      size = 2.9, hjust = 0, vjust = 1.2, colour = .color[["tinta3"]],
+      bg.colour = "white", bg.r = 0.2, force = 0, seed = 1
     ) +
-    ggplot2::geom_text(
+    .g_texto(
       data = rotulos,
       ggplot2::aes(.data$x, .data$y, label = .data$texto,
                    hjust = ifelse(abs(.data$x) < 0.5, 0.5,
@@ -429,6 +468,25 @@
                    axis.text = ggplot2::element_blank())
 }
 
+# Un panel por indicador, con su escala. El nombre va en el rótulo del panel y la
+# unidad debajo, con letra corriente.
+.paneles_libres <- function(df) {
+  unidades <- unique(df[c("panel", "unidad_txt")])
+  unidades$lineas <- stringr::str_count(unidades$unidad_txt, "\n") + 1
+  list(
+    .g_texto(data = unidades, inherit.aes = FALSE,
+             ggplot2::aes(-Inf, Inf, label = .data$unidad_txt), hjust = 0,
+             vjust = 1, size = 3.1, lineheight = 1.05,
+             colour = .color[["tinta2"]]),
+    ggplot2::facet_wrap(~panel, scales = "free", ncol = 2),
+    ggplot2::scale_y_discrete(
+      labels = NULL,
+      expand = ggplot2::expansion(add = c(0.45, 0.6 + 0.45 *
+                                            max(unidades$lineas)))
+    )
+  )
+}
+
 # Dispersión por categorías ---------------------------------------------------------
 
 .g_puntos <- function(df, titulo, subtitulo, nota, paleta, resaltar,
@@ -446,12 +504,19 @@
       data = df[!df$frente, ], ggplot2::aes(colour = .data$region),
       position = ggplot2::position_jitter(width = alto, height = ancho,
                                           seed = 1),
-      size = 2.4, alpha = 0.65
+      size = 2.8, alpha = if (length(resaltadas)) 0.75 else 0.6, stroke = 0
     )
   if (any(df$frente)) {
     p <- p + ggplot2::geom_point(
-      data = df[df$frente, ], ggplot2::aes(colour = .data$region), size = 3.2
-    )
+      data = df[df$frente, ], ggplot2::aes(fill = .data$region), size = 4,
+      shape = 21, colour = "white", stroke = 0.8
+    ) +
+      ggplot2::scale_fill_manual(values = colores, breaks = visibles,
+                                 name = NULL, guide = if (isTRUE(leyenda)) {
+                                   "legend"
+                                 } else {
+                                   "none"
+                                 })
   }
   if (!is.null(promedio)) {
     medias <- dplyr::summarise(df, valor = mean(.data$valor),
@@ -462,15 +527,18 @@
     )
   }
   p <- if (libre) {
-    p + ggplot2::facet_wrap(~panel, scales = "free", ncol = 2) +
-      ggplot2::scale_y_discrete(labels = NULL)
+    p + .paneles_libres(df)
   } else {
     p + ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2))
   }
   p +
     ggplot2::scale_colour_manual(
       values = colores, breaks = visibles, name = NULL,
-      guide = if (length(visibles) && isTRUE(leyenda)) "legend" else "none"
+      guide = if (length(visibles) && !length(resaltadas) && isTRUE(leyenda)) {
+        "legend"
+      } else {
+        "none"
+      }
     ) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = if (libre) NULL else "Puntaje (0 a 10)", y = NULL,
@@ -493,20 +561,20 @@
   if (!libre) df$categoria <- factor(df$categoria, levels = niveles)
 
   colores <- if (paleta == "incorer") {
-    rep("#C9D1F9", length(niveles))
+    rep("#DDE2FC", length(niveles))
   } else {
     grDevices::colorRampPalette(.colores_continuos(paleta))(length(niveles))
   }
   names(colores) <- niveles
 
   geom <- if (tipo == "boxplot") {
-    ggplot2::geom_boxplot(width = 0.55, linewidth = 0.45,
-                          colour = .color[["tinta"]],
+    ggplot2::geom_boxplot(width = 0.55, linewidth = 0.5,
+                          colour = .color[["oscuro"]],
                           outlier.shape = if (isTRUE(jitter)) NA else 19,
                           outlier.size = 1.6)
   } else {
-    ggplot2::geom_violin(width = 0.9, linewidth = 0.45,
-                         colour = .color[["tinta"]])
+    ggplot2::geom_violin(width = 0.9, linewidth = 0.5,
+                         colour = .color[["oscuro"]])
   }
   p <- ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$categoria,
                                         fill = .data$categoria)) +
@@ -514,7 +582,7 @@
   if (isTRUE(jitter)) {
     p <- p + ggplot2::geom_point(
       position = ggplot2::position_jitter(width = 0, height = 0.12, seed = 1),
-      size = 1.5, alpha = 0.5, colour = .color[["tinta"]]
+      size = 1.9, alpha = 0.55, colour = .color[["tinta"]], stroke = 0
     )
   }
   if (isTRUE(linea)) {
@@ -523,15 +591,17 @@
     } else {
       data.frame(valor = mean(df$valor))
     }
-    p <- p + ggplot2::geom_vline(
-      data = medias, ggplot2::aes(xintercept = .data$valor), linetype = 2,
-      linewidth = 0.5, colour = .color[["magenta"]]
+    # En los paneles con unidad, la línea termina debajo de ese texto.
+    p <- p + ggplot2::geom_segment(
+      data = medias, inherit.aes = FALSE,
+      ggplot2::aes(x = .data$valor, xend = .data$valor), y = -Inf,
+      yend = if (libre) 1.5 else Inf, linetype = "42", linewidth = 0.6,
+      colour = .color[["magenta"]]
     )
     subtitulo <- paste0(subtitulo, ". Línea punteada: promedio de las regiones")
   }
   p <- if (libre) {
-    p + ggplot2::facet_wrap(~panel, scales = "free", ncol = 2) +
-      ggplot2::scale_y_discrete(labels = NULL)
+    p + .paneles_libres(df)
   } else {
     p + ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2))
   }

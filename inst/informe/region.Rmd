@@ -1,27 +1,92 @@
 ---
-title: "`r params$region`"
-subtitle: "`r paste('Índice de Competitividad Regional', params$edicion)`"
 lang: es
 params:
   region: Cusco
   edicion: 2025
+  dispositivo: png
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = params$dispositivo, dpi = 200)
+region <- params$region
+edicion <- params$edicion
+web <- knitr::is_html_output()
+datos <- .datos_ficha(region, edicion)
+# La página web tiene sus tablas con barras. Word usa las de pandoc.
+tabla_word <- function(x, ..., anchos = NULL) {
+  lineas <- knitr::kable(x, format = "pipe", row.names = FALSE, ...)
+  # El número de guiones define el ancho relativo de cada columna.
+  if (!is.null(anchos)) {
+    lineas[2] <- paste0("|", paste0(strrep("-", anchos), c("", "", rep(":", 4)),
+                                    collapse = "|"), "|")
+  }
+  cat(lineas, "", sep = "\n")
+}
 ```
 
-```{r, fig.width = 10, fig.height = 8, dpi = 160}
-ficha_region(params$region, params$edicion)
+```{r, results = "asis", eval = web}
+cat(.html_cabecera(region, edicion))
+```
+
+```{r, fig.width = 2.2, fig.height = 3.2, dev.args = list(bg = .color[["franja"]]), eval = web, fig.alt = paste0("Mapa del Perú con la ubicación de ", region)}
+.g_ficha_mapa(region, .color[["franja"]])
+```
+
+```{r, results = "asis", eval = web}
+cat("</header>\n\n<main class=\"contenido\">\n\n")
+```
+
+```{r, results = "asis", eval = !web}
+cifras <- .cifras_ficha(datos)
+tabla_word(stats::setNames(as.data.frame(t(cifras$cifra)), cifras$rotulo),
+           align = "l")
+```
+
+```{r, fig.width = 10, fig.height = 3.9, eval = !web}
+.g_ficha_pilares_y_serie(datos)
+```
+
+```{r, fig.width = 10, fig.height = 3.5, eval = !web}
+.g_ficha_listas(region, edicion, 5, datos$total)
+```
+
+```{r, results = "asis", eval = web}
+cat("<div class=\"graficos\">\n\n")
+listas <- .partes_listas(region, edicion, 5, datos$total)
+```
+
+```{r, fig.width = 5.4, fig.height = 3.8, eval = web, fig.alt = paste("Puntaje de", region, "en cada pilar")}
+.g_ficha_pilares(datos$pilares)
+```
+
+```{r, fig.width = 5.4, fig.height = 3.8, eval = web && nrow(datos$serie) > 1, fig.alt = paste("Evolución del puntaje general de", region)}
+.g_ficha_serie(datos$serie, region)
+```
+
+```{r, fig.width = 5.4, fig.height = 3.5, eval = web, fig.alt = paste("Indicadores en los que", region, "ocupa los primeros puestos")}
+listas[[1]]
+```
+
+```{r, fig.width = 5.4, fig.height = 3.5, eval = web, fig.alt = paste("Indicadores en los que", region, "ocupa los últimos puestos")}
+listas[[2]]
+```
+
+```{r, results = "asis", eval = web}
+cat("\n\n</div>\n\n")
 ```
 
 ## Pilares
 
 El puntaje va de 0 a 10. El puesto es la ubicación entre las 25 regiones, donde 1 es el puntaje más alto.
 
-```{r}
-tabla <- .resumen_pilares(params$region, params$edicion)
-knitr::kable(tabla, align = c("l", rep("r", ncol(tabla) - 1)))
+```{r, results = "asis"}
+if (web) {
+  cat(.html_pilares(region, edicion))
+} else {
+  tabla <- .resumen_pilares(region, edicion)
+  tabla_word(tabla, align = c("l", rep("r", ncol(tabla) - 1)))
+}
 ```
 
 ## Indicadores
@@ -31,8 +96,12 @@ El promedio regional es el promedio simple de las 25 regiones.
 ```{r, results = "asis"}
 for (p in .pilares) {
   cat("\n\n###", .nombre_pilar(p), "\n\n")
-  print(knitr::kable(.detalle_indicadores(params$region, params$edicion, p),
-                     align = "llrrrr", row.names = FALSE))
+  if (web) {
+    cat(.html_indicadores(region, edicion, p), "\n\n")
+  } else {
+    tabla_word(.detalle_indicadores(region, edicion, p), align = "llrrrr",
+               anchos = c(27, 34, 11, 12, 9, 8))
+  }
 }
 ```
 
@@ -40,12 +109,16 @@ for (p in .pilares) {
 
 Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
 
-```{r}
-similares <- regiones_similares(params$region, params$edicion)
+```{r, results = "asis"}
+similares <- regiones_similares(region, edicion)
 names(similares) <- c("Región", "Distancia", .nombre_pilar(.pilares))
-knitr::kable(similares, digits = 2)
+if (web) cat(.html_similares(similares)) else tabla_word(similares, digits = 2)
 ```
 
-::: {.nota}
-Fuente: INCORE `r params$edicion`, Instituto Peruano de Economía (IPE). Informe generado con el paquete incorer, que es independiente del IPE.
+::: {.nota custom-style="Nota"}
+Fuente: INCORE `r edicion`, Instituto Peruano de Economía (IPE). Informe generado con el paquete incorer, que es independiente del IPE.
 :::
+
+```{r, results = "asis", eval = web}
+cat("\n\n</main>\n")
+```

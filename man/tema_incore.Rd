@@ -4,13 +4,20 @@
 \alias{tema_incore}
 \title{Tema de los gráficos del paquete}
 \usage{
-tema_incore(base_size = 12, base_family = getOption("incorer.letra", ""))
+tema_incore(
+  base_size = 12,
+  base_family = getOption("incorer.letra", ""),
+  titulo_family = getOption("incorer.letra_titulo", base_family)
+)
 }
 \arguments{
 \item{base_size}{Tamaño de letra, en puntos.}
 
 \item{base_family}{Tipo de letra. Se puede fijar para toda la sesión con
-\code{options(incorer.letra = "Inter")}.}
+\code{options(incorer.letra = "Inter")} o activar las del paquete con
+\code{\link[=letras_incore]{letras_incore()}}.}
+
+\item{titulo_family}{Tipo de letra del título.}
 }
 \value{
 Un tema de ggplot2.

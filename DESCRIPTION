@@ -44,7 +44,9 @@ Suggests:
     gt,
     knitr,
     patchwork,
+    ragg,
     rmarkdown,
+    systemfonts,
     testthat (>= 3.2.0),
     withr,
     writexl

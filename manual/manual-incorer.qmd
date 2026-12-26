@@ -3,6 +3,8 @@ title: "Manual de incorer"
 subtitle: "Datos y gráficos del Índice de Competitividad Regional"
 author: "Gonzalo Almendariz Villanueva"
 lang: es
+language:
+  title-block-author-single: "Autor"
 format:
   html:
     theme: cosmo
@@ -30,6 +32,7 @@ knitr:
 if (nzchar(Sys.getenv("INCORE_BASE"))) {
   incorer::incore_base(Sys.getenv("INCORE_BASE"))
 }
+incorer::letras_incore()
 ```
 
 El Índice de Competitividad Regional (INCORE) es elaborado por el Instituto Peruano de Economía (IPE). Reúne 42 indicadores en seis pilares y asigna a cada una de las 25 regiones del Perú un puntaje de 0 a 10. El paquete incorer lee la base abierta del índice y genera tablas y gráficos a partir de ella. Es un proyecto independiente del IPE.
@@ -223,21 +226,24 @@ general_media(2025, regiones = "gr_sur", promedio_nacional = TRUE)
 ```{r}
 #| fig-cap: "Puntaje general por región, INCORE 2025"
 #| fig-height: 7
-general_mapa(2025, etiquetas = "region")
+general_mapa(2025)
 ```
+
+Cada región lleva su nombre y su dato. En las regiones del interior donde el nombre no entra se escribe el código, que se explica al pie. Con `etiquetas = "texto"` se muestra solo el dato y con `"ninguna"`, el mapa sin rótulos.
+
+En el puntaje, los límites de la escala de color son siempre 0 y 10, de modo que dos mapas se pueden comparar. El color cambia más rápido entre 3 y 8, donde está la mayoría de los puntajes generales.
 
 Con `zoom = TRUE` el mapa se ajusta a las regiones elegidas.
 
 ```{r}
 #| fig-cap: "Puntaje del pilar Infraestructura en las regiones del sur, INCORE 2025"
 #| fig-height: 6.4
-general_mapa(2025, regiones = "gr_sur", pilar = "INF", zoom = TRUE,
-             etiquetas = "region")
+general_mapa(2025, regiones = "gr_sur", pilar = "INF", zoom = TRUE)
 ```
 
 ### Series
 
-`general_largo()` muestra la evolución del puntaje. Con más de siete regiones destaca la primera y la última de la edición más reciente. `resaltar` permite elegir otras.
+`general_largo()` muestra la evolución del puntaje. Con más de siete regiones destaca la primera y la última de la edición más reciente. `resaltar` permite elegir otras. El eje vertical muestra solo el tramo del puntaje que tiene datos.
 
 ```{r}
 #| fig-cap: "Puntaje general, ediciones 2016 a 2025"
@@ -405,7 +411,7 @@ valor_barras(2025, indicador = "SAL2", incluir_peru = TRUE, resaltar = "Perú")
 ```{r}
 #| fig-cap: "Porcentaje de niños con anemia por región, INCORE 2025"
 #| fig-height: 7
-valor_mapa(2025, "SAL2", etiquetas = "region")
+valor_mapa(2025, "SAL2")
 ```
 
 ### Series
@@ -486,18 +492,18 @@ bivalor_largo(2020:2025, "ECO5", "ECO7")
 
 ### Ficha
 
-`ficha_region()` reúne el puntaje y el puesto en cada pilar, la evolución frente al promedio y los indicadores en los que la región ocupa los primeros y los últimos puestos.
+`ficha_region()` reúne las cifras principales y la ubicación de la región, su puntaje y su puesto en cada pilar, la evolución frente al promedio y los indicadores en los que la región ocupa los primeros y los últimos puestos.
 
 ```{r}
 #| fig-cap: "Ficha de Cusco, INCORE 2025"
 #| fig-width: 10
-#| fig-height: 8
+#| fig-height: 8.6
 ficha_region("Cusco", 2025)
 ```
 
 ### Informe
 
-`informe_region()` genera un documento con la ficha, el detalle de los 42 indicadores y las regiones con un perfil similar. La extensión del archivo define el formato.
+`informe_region()` genera un documento con las cifras y los gráficos de la ficha, el detalle de los 42 indicadores y las regiones con un perfil similar. La extensión del archivo define el formato.
 
 ``` r
 informe_region("Cusco", 2025, "cusco.html")
@@ -589,13 +595,23 @@ general_barras(2025, regiones = "gr_norte") +
   labs(title = "Competitividad en el norte del Perú")
 ```
 
-La letra se define una sola vez por sesión con `options(incorer.letra = "Inter")`, siempre que esté instalada en el equipo.
+### Letras
+
+Los gráficos usan la letra del sistema. `letras_incore()` activa hasta cerrar la sesión las letras de este manual, Inter y Literata, que vienen con el paquete.
+
+``` r
+letras_incore()
+```
+
+Se necesitan los paquetes ragg y systemfonts. En RStudio hay que elegir AGG en las opciones globales, en "General", "Graphics". En un documento de Quarto o R Markdown se indica `dev: ragg_png`. Para usar una letra instalada en el equipo está `options(incorer.letra = "Georgia")`.
 
 ### Exportación
 
 ``` r
+letras_incore()
 grafico <- general_barras(2025)
 ggsave("ranking.png", grafico, width = 8, height = 6, dpi = 300)
+ggsave("cusco.png", ficha_region("Cusco", 2025), width = 10, height = 8.6)
 
 tabla <- general_tabla(2023:2025, gt = TRUE)
 gt::gtsave(tabla, "ranking.docx")

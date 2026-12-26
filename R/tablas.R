@@ -8,6 +8,7 @@
 }
 
 .formato_gt <- function(tabla, titulo, subtitulo, nota) {
+  letras <- c("Inter", "system-ui", "Segoe UI", "Roboto", "sans-serif")
   gt::gt(tabla) |>
     gt::tab_header(title = titulo, subtitle = subtitulo) |>
     gt::cols_label(region = "Región") |>
@@ -15,18 +16,32 @@
     gt::sub_missing(missing_text = "s. d.") |>
     gt::tab_source_note(nota) |>
     gt::opt_align_table_header("left") |>
+    gt::opt_table_font(font = letras) |>
+    gt::tab_style(
+      gt::cell_text(font = c("Literata", "Georgia", "serif"), weight = 600,
+                    color = .color[["tinta"]]),
+      gt::cells_title("title")
+    ) |>
+    gt::tab_style(gt::cell_text(color = .color[["tinta2"]]),
+                  list(gt::cells_title("subtitle"), gt::cells_column_labels())) |>
+    gt::tab_style(gt::cell_text(color = .color[["tinta3"]]),
+                  gt::cells_source_notes()) |>
+    gt::tab_style(gt::cell_text(weight = 500),
+                  gt::cells_body(columns = "region")) |>
     gt::tab_options(
       table.font.size = gt::px(14),
       table.font.color = .color[["tinta"]],
-      heading.title.font.size = gt::px(18),
+      heading.title.font.size = gt::px(21),
       heading.title.font.weight = "bold",
-      column_labels.font.weight = "bold",
+      heading.border.bottom.style = "hidden",
+      column_labels.font.size = gt::px(13),
       column_labels.border.top.style = "hidden",
       column_labels.border.bottom.color = .color[["tinta"]],
       table.border.top.style = "hidden",
-      table.border.bottom.color = .color[["tinta"]],
+      table.border.bottom.style = "hidden",
       table_body.hlines.color = .color[["suave"]],
-      data_row.padding = gt::px(5),
+      table_body.border.bottom.color = .color[["suave"]],
+      data_row.padding = gt::px(7),
       source_notes.font.size = gt::px(12)
     )
 }

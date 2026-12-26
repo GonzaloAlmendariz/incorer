@@ -82,7 +82,7 @@ mapa_peru <- function(path = NULL,
   sf::st_set_crs(plano, crs)
 }
 
-.etiquetas_mapa <- c("repel", "texto", "region", "ninguna")
+.etiquetas_mapa <- c("region", "repel", "texto", "ninguna")
 
 .g_mapa <- function(df, titulo, subtitulo, nota, paleta, limites, titulo_escala,
                     unidad, mapa_sf, simplificar, zoom, expand_zoom,
@@ -103,86 +103,137 @@ mapa_peru <- function(path = NULL,
          call. = FALSE)
   }
 
-  # El punto de rótulo se calcula sobre el plano: basta con que caiga dentro.
-  centros <- sf::st_coordinates(suppressWarnings(sf::st_point_on_surface(
-    sf::st_set_crs(sf::st_geometry(con_dato), NA)
-  )))
+  centros <- .centros(con_dato)
   rotulos <- data.frame(region = con_dato$region, valor = con_dato$valor,
                         x = centros[, 1], y = centros[, 2])
   rotulos$texto <- .formato_valor(rotulos$valor, unidad)
   marco <- sf::st_bbox(if (isTRUE(zoom)) con_dato else mapa)
   ancho <- marco[["xmax"]] - marco[["xmin"]]
   alto <- marco[["ymax"]] - marco[["ymin"]]
-  aire <- if (isTRUE(zoom)) expand_zoom else 0.02
+  zoom <- isTRUE(zoom)
+  aire <- if (zoom) expand_zoom else 0.02
   limites_x <- marco[c("xmin", "xmax")] + c(-1, 1) * ancho * aire
   limites_y <- marco[c("ymin", "ymax")] + c(-1, 1) * alto * aire
 
+  # Espacio para los rótulos que quedan a la izquierda del mapa.
+  if (etiquetas == "region" && any(rotulos$region %in% .costa)) {
+    limites_x[1] <- limites_x[1] - 0.42 * ancho
+  }
+  if (!zoom) {
+    # El mapa del país es angosto. El espacio libre se reparte a los lados, y la
+    # escala de color ocupa el del mar.
+    falta <- 1.12 * diff(limites_y) - diff(limites_x)
+    if (falta > 0) limites_x <- limites_x + c(-0.6, 0.4) * falta
+  }
+
   p <- ggplot2::ggplot(mapa) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$valor), colour = "white",
-                     linewidth = 0.35) +
+                     linewidth = 0.4) +
     .escala_continua(paleta, limites, titulo_escala)
   if (etiquetas != "ninguna") {
     tono <- .texto_sobre(rotulos$valor, paleta, limites)
     capa <- if (etiquetas == "region") {
       .capa_nombres(rotulos, con_dato, tono, ancho, alto)
     } else if (etiquetas == "texto") {
-      ggplot2::geom_text(
+      .g_texto(
         data = rotulos, ggplot2::aes(.data$x, .data$y, label = .data$texto),
-        size = 3, colour = tono
+        size = 3.1, colour = tono
       )
     } else {
       # El borde mantiene legible el texto que queda fuera de su región.
-      ggrepel::geom_text_repel(
+      .g_repel(
         data = rotulos, ggplot2::aes(.data$x, .data$y, label = .data$texto),
-        size = 3, seed = 1, box.padding = 0.12, point.size = NA,
+        size = 3.1, seed = 1, box.padding = 0.12, point.size = NA,
         lineheight = 0.9, colour = .color[["tinta"]], bg.colour = "white",
         bg.r = 0.16, min.segment.length = 0.6, segment.colour = "#7D6B73",
         max.overlaps = Inf
       )
     }
     p <- p + capa
-    if (etiquetas == "region" && any(rotulos$region %in% .costa)) {
-      # Espacio para los rótulos que quedan a la izquierda del mapa.
-      limites_x[1] <- limites_x[1] - 0.42 * ancho
+    if (etiquetas == "region") {
+      nota <- paste0(nota, .nota_codigos(.sin_espacio(rotulos, con_dato, ancho)))
     }
   }
 
   p +
     ggplot2::coord_sf(xlim = limites_x, ylim = limites_y, datum = NA,
                       expand = FALSE) +
-    ggplot2::labs(title = .cortar(titulo, 42), subtitle = .cortar(subtitulo, 52),
+    ggplot2::labs(title = .cortar(titulo, 52), subtitle = .cortar(subtitulo, 75),
                   x = NULL, y = NULL, caption = nota) +
     tema_incore() +
-    ggplot2::theme(panel.grid.major = ggplot2::element_blank())
+    ggplot2::theme(panel.grid.major = ggplot2::element_blank()) +
+    if (!zoom) {
+      ggplot2::theme(
+        legend.position = "inside",
+        legend.position.inside = c(0, 0.02),
+        legend.justification.inside = c(0, 0),
+        legend.direction = "horizontal",
+        legend.background = ggplot2::element_blank()
+      )
+    }
+}
+
+# Punto donde se escribe el rótulo: el centro del mayor círculo que entra en la
+# región. Se calcula sobre el plano.
+.centros <- function(mapa) {
+  plano <- sf::st_set_crs(sf::st_geometry(mapa), NA)
+  circulos <- tryCatch(sf::st_inscribed_circle(plano, 0.01),
+                       error = function(e) NULL)
+  # sf agrega una geometría vacía por cada círculo.
+  if (!is.null(circulos)) circulos <- circulos[!sf::st_is_empty(circulos)]
+  puntos <- if (length(circulos) == length(plano)) {
+    sf::st_centroid(circulos)
+  } else {
+    # GEOS anterior a 3.9 no calcula el círculo.
+    suppressWarnings(sf::st_point_on_surface(plano))
+  }
+  sf::st_coordinates(puntos)
 }
 
 .costa <- c("Tumbes", "Piura", "Lambayeque", "La Libertad", "Áncash", "Lima*",
             "Lima Provincias", "Ica", "Arequipa", "Moquegua", "Tacna")
+
+# Nombre partido en líneas y, si no entra en la región, su código.
+.nombre_en_mapa <- function(rotulos, mapa, ancho) {
+  nombre <- stringr::str_wrap(rotulos$region, 9)
+  largo <- vapply(strsplit(nombre, "\n"), function(x) max(nchar(x)), numeric(1))
+  cajas <- lapply(sf::st_geometry(mapa), sf::st_bbox)
+  espacio <- vapply(cajas[match(rotulos$region, mapa$region)],
+                    function(x) x[["xmax"]] - x[["xmin"]], numeric(1))
+  catalogo <- catalogo_region()
+  codigo <- catalogo$codigo[match(rotulos$region, catalogo$nombre)]
+  corto <- !is.na(codigo) & !rotulos$region %in% .costa &
+    largo * ancho * 0.027 > espacio
+  data.frame(region = rotulos$region, codigo = codigo, corto = corto,
+             nombre = ifelse(corto, codigo, nombre))
+}
+
+.sin_espacio <- function(rotulos, mapa, ancho) {
+  x <- .nombre_en_mapa(rotulos, mapa, ancho)
+  x[x$corto, ]
+}
+
+.nota_codigos <- function(cortos) {
+  if (!nrow(cortos)) return("")
+  paste0("\n", .cortar(paste0(
+    paste0(cortos$codigo, ": ", cortos$region, collapse = ". "), "."
+  ), 110))
+}
 
 # Nombre y dato de cada región. En la costa, donde las regiones son angostas, el
 # rótulo va sobre el mar con una línea hasta la región. En el interior va dentro
 # de la región, con el código si el nombre no entra.
 .capa_nombres <- function(rotulos, mapa, tono, ancho, alto) {
   capas <- list()
-  cajas <- lapply(sf::st_geometry(mapa), sf::st_bbox)
-  names(cajas) <- mapa$region
   en_costa <- rotulos$region %in% .costa
 
   dentro <- rotulos[!en_costa, ]
   if (nrow(dentro)) {
-    nombre <- stringr::str_wrap(dentro$region, 9)
-    largo <- vapply(strsplit(nombre, "\n"), function(x) max(nchar(x)),
-                    numeric(1))
-    espacio <- vapply(cajas[dentro$region],
-                      function(x) x[["xmax"]] - x[["xmin"]], numeric(1))
-    catalogo <- catalogo_region()
-    codigo <- catalogo$codigo[match(dentro$region, catalogo$nombre)]
-    corto <- !is.na(codigo) & largo * ancho * 0.027 > espacio
-    nombre[corto] <- codigo[corto]
-    dentro$texto <- paste0(nombre, "\n", dentro$texto)
-    capas <- c(capas, list(ggplot2::geom_text(
+    dentro$texto <- paste0(.nombre_en_mapa(dentro, mapa, ancho)$nombre, "\n",
+                           dentro$texto)
+    capas <- c(capas, list(.g_texto(
       data = dentro, ggplot2::aes(.data$x, .data$y, label = .data$texto),
-      size = 2.5, lineheight = 0.88, colour = tono[!en_costa]
+      size = 2.8, lineheight = 0.9, colour = tono[!en_costa]
     )))
   }
 
@@ -192,7 +243,7 @@ mapa_peru <- function(path = NULL,
     fuera$y_rotulo <- fuera$y
     for (i in seq_len(nrow(fuera))[-1]) {
       fuera$y_rotulo[i] <- min(fuera$y[i],
-                               fuera$y_rotulo[i - 1] - 0.034 * alto)
+                               fuera$y_rotulo[i - 1] - 0.036 * alto)
     }
     # Cada rótulo empieza donde termina la costa a su altura.
     borde <- sf::st_coordinates(mapa)
@@ -206,16 +257,16 @@ mapa_peru <- function(path = NULL,
         data = fuera, ggplot2::aes(.data$x_rotulo + 0.008 * ancho,
                                    .data$y_rotulo, xend = .data$x,
                                    yend = .data$y),
-        colour = "#7D6B73", linewidth = 0.25
+        colour = .color[["gris"]], linewidth = 0.3
       ),
       ggplot2::geom_point(
-        data = fuera, ggplot2::aes(.data$x, .data$y), size = 0.7,
-        colour = "#7D6B73"
+        data = fuera, ggplot2::aes(.data$x, .data$y), size = 1.3,
+        shape = 21, fill = "white", colour = .color[["tinta2"]], stroke = 0.4
       ),
-      ggplot2::geom_text(
+      .g_texto(
         data = fuera, ggplot2::aes(.data$x_rotulo, .data$y_rotulo,
                                    label = .data$texto),
-        size = 2.7, hjust = 1, colour = .color[["tinta"]]
+        size = 3.1, hjust = 1, colour = .color[["tinta"]]
       )
     ))
   }

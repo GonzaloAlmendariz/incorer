@@ -73,3 +73,29 @@ test_that("las tablas con formato se generan", {
   expect_s3_class(indc_tabla(2024:2025, "EDU", gt = TRUE), "gt_tbl")
   expect_s3_class(valor_tabla(2025, "EDU", gt = TRUE), "gt_tbl")
 })
+
+test_that("las letras del paquete se activan y se retiran", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("systemfonts")
+  usar_base_sintetica()
+  withr::defer(letras_incore(FALSE))
+  expect_true(letras_incore())
+  # Una segunda llamada en la misma sesión no falla.
+  expect_true(letras_incore())
+  archivo <- withr::local_tempfile(fileext = ".png")
+  ragg::agg_png(archivo, 800, 600)
+  expect_no_warning(print(general_barras(2025)))
+  grDevices::dev.off()
+  expect_false(letras_incore(FALSE))
+  expect_null(getOption("incorer.letra"))
+})
+
+test_that("el tramo del eje contiene todos los puntajes", {
+  expect_equal(.limites_puntaje(c(3.4, 7.2)), c(3, 8))
+  expect_equal(.limites_puntaje(c(0.1, 9.9), aire = 0.5), c(0, 10))
+  usar_base_sintetica()
+  for (p in list(general_media(2025), general_cambio(2020, 2025),
+                 general_largo(2020:2025))) {
+    expect_no_warning(ggplot2::ggplot_build(p))
+  }
+})

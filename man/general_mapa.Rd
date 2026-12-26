@@ -13,7 +13,7 @@ general_mapa(
   simplificar = 0,
   zoom = FALSE,
   expand_zoom = 0.04,
-  etiquetas = c("repel", "texto", "region", "ninguna"),
+  etiquetas = c("region", "repel", "texto", "ninguna"),
   pilar = NULL
 )
 }
@@ -38,8 +38,8 @@ no se simplifican.}
 
 \item{expand_zoom}{Margen alrededor de las regiones, como proporción.}
 
-\item{etiquetas}{Rótulos: \code{"repel"} muestra el dato sin superposiciones,
-\code{"texto"} lo ubica dentro de cada región, \code{"region"} agrega el nombre y
+\item{etiquetas}{Rótulos: \code{"region"} muestra el nombre y el dato, \code{"repel"}
+solo el dato sin superposiciones, \code{"texto"} el dato dentro de cada región y
 \code{"ninguna"} los omite.}
 
 \item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}

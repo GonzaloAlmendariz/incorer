@@ -1,5 +1,8 @@
 ---
-output: github_document
+output:
+  github_document:
+    pandoc_args: ["--wrap=preserve"]
+    md_extensions: "-implicit_figures"
 ---
 
 <!-- README.md se genera a partir de README.Rmd. Edita este archivo. -->
@@ -19,6 +22,7 @@ knitr::opts_chunk$set(
 if (nzchar(Sys.getenv("INCORE_BASE"))) {
   incorer::incore_base(Sys.getenv("INCORE_BASE"))
 }
+incorer::letras_incore()
 ```
 
 # incorer
@@ -50,17 +54,20 @@ library(incorer)
 general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 ```
 
-```{r mapa, fig.height = 6.4}
-valor_mapa(2025, "SAL2", etiquetas = "region")
+```{r mapa, fig.height = 7}
+valor_mapa(2025, "SAL2")
 ```
 
 ```{r tabla}
 general_tabla(2023:2025, regiones = c("gr_sur", "-Ica"))
 ```
 
+Los gráficos de esta página usan las letras del paquete, que se activan con
+`letras_incore()`.
+
 ### Ficha de una región
 
-```{r ficha, fig.width = 10, fig.height = 8}
+```{r ficha, fig.width = 10, fig.height = 8.6}
 ficha_region("Cusco", 2025)
 ```
 
@@ -104,6 +111,7 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `*_cambio`, `general_puestos` | Comparación entre ediciones |
 | `ficha_region`, `informe_region` | Resumen y detalle de una región |
 | `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
+| `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |
 | `catalogo_*` | Códigos de pilares, indicadores y regiones |

@@ -1,3 +1,27 @@
+# incorer 0.5.0
+
+Gráficos, ficha e informe. Los datos y los cálculos no cambian:
+
+* `letras_incore()` activa las letras Inter y Literata, que vienen con el paquete.
+  Sin esa llamada, los gráficos siguen con la letra del sistema.
+* Todos los gráficos tienen una paleta y un tema comunes con IncoreR Web. La
+  leyenda se alinea con el título, y las regiones que no se destacan van en un
+  azul claro en las barras.
+* Los mapas ocupan más espacio y muestran por defecto el nombre y el dato de cada
+  región. Antes mostraban solo el dato, que se obtiene con `etiquetas = "repel"`.
+  Los códigos que aparecen en el mapa se explican al pie.
+* La escala de color del puntaje mantiene los límites 0 y 10, con más diferencia
+  de tono entre 3 y 8.
+* Las series y los gráficos de puntos con el puntaje ajustan el eje a los datos,
+  en números enteros. Las barras empiezan en 0.
+* Las series con regiones destacadas muestran el último dato junto al nombre.
+* `valor_dispersion()` y `valor_distribucion()` separan el nombre del indicador de
+  su unidad.
+* `ficha_region()` tiene una cabecera con las cifras principales y la ubicación de
+  la región. El tamaño recomendado es de 10 por 8.6 pulgadas.
+* `informe_region()` tiene un diseño nuevo en HTML, que se adapta al teléfono y a
+  la impresión, y una plantilla propia en Word.
+
 # incorer 0.4.0
 
 IncoreR Web:

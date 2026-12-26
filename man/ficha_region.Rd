@@ -17,17 +17,18 @@ ficha_region(region, edicion, n = 5, usar_codigos = TRUE)
 }
 \value{
 Un gráfico compuesto con el paquete patchwork. El tamaño recomendado
-para guardarlo es de 10 por 8 pulgadas.
+para guardarlo es de 10 por 8.6 pulgadas.
 }
 \description{
-Reúne en una sola imagen el puntaje y el puesto de la región en cada pilar, su
-evolución frente al promedio de las 25 regiones y los indicadores en los que
-ocupa los mejores y los últimos puestos.
+Reúne en una sola imagen el puntaje general, el puesto y la ubicación de la
+región, su puntaje y su puesto en cada pilar, la evolución frente al promedio
+de las 25 regiones y los indicadores en los que ocupa los mejores y los
+últimos puestos.
 }
 \examples{
 \dontrun{
 ficha <- ficha_region("Cusco", 2025)
-ggplot2::ggsave("cusco.png", ficha, width = 10, height = 8)
+ggplot2::ggsave("cusco.png", ficha, width = 10, height = 8.6)
 }
 }
 \seealso{
