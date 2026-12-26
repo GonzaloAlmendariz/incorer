@@ -72,3 +72,19 @@ test_that("explorar_incore abre en la pantalla elegida", {
   expect_error(inicio(pantalla = "otra"), "pantalla")
   expect_error(inicio(edicion = 2010), "Ediciones disponibles")
 })
+
+test_that("la fuente aparece en los gráficos de puntajes y de valores", {
+  usar_base_2026()
+  graficos <- list(general_barras(2026), general_largo(2023:2026),
+                   indc_barras(2026, indicador = "SAL2"),
+                   valor_barras(2026, indicador = "SAL2"),
+                   valor_largo(2023:2026, "SAL", "SAL2"),
+                   bivalor_dispersion(2026, "SAL2", "EDU2"))
+  for (g in graficos) {
+    expect_match(gsub("[\\s\u00a0]+", " ", g$labels$caption, perl = TRUE),
+                 "Fuente: INCORE 2026, Instituto Peruano de Economía",
+                 fixed = TRUE)
+  }
+  expect_match(gsub("\n", " ", valor_barras(2026, indicador = "SAL2")$labels$caption),
+               "con datos de")
+})

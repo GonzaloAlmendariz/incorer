@@ -74,7 +74,7 @@ general_tabla <- function(ediciones,
   columnas <- setdiff(names(tabla), "region")
   .formato_gt(tabla, "Índice de Competitividad Regional",
               paste0("Puntaje general (0 a 10), ", .con_edicion(ediciones)),
-              .fuente_ipe) |>
+              .fuente_ipe()) |>
     gt::fmt_number(columns = dplyr::all_of(columnas), decimals = 2) |>
     gt::cols_label(.list = stats::setNames(
       as.list(sub("puntaje_", "", columnas)), columnas
@@ -126,7 +126,7 @@ ind_tabla <- function(ediciones,
   .requiere("gt", "dar formato a las tablas")
   .formato_gt(tabla, "Índice de Competitividad Regional",
               paste0("Puntaje por pilar (0 a 10), INCORE ", edicion),
-              .fuente_ipe) |>
+              .fuente_ipe()) |>
     gt::fmt_number(columns = -"region", decimals = 2)
 }
 

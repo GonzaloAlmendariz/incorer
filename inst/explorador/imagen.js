@@ -61,7 +61,7 @@ async function imagenDe(marco, titulo, detalle) {
     cabeza += `<defs><linearGradient id="tonos">${TONOS.map((c, i) => `<stop offset="${i / (TONOS.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient></defs><text x="${m}" y="${y}" ${estilo(13, 400, "#5e4651")}>${esc(a)}</text><rect x="${x}" y="${y - 9}" width="120" height="9" rx="3" fill="url(#tonos)"/><text x="${x + 128}" y="${y}" ${estilo(13, 400, "#5e4651")}>${esc(b)}</text>`;
   }
   y += 18;
-  const fuente = enRenglones("Fuente: INCORE, Instituto Peruano de Economía. Elaborado con IncoreR Web.", w, 12, 400), H = y + h + 14 + fuente.length * 16 + m;
+  const fuente = enRenglones(`${D.fuente} Elaborado con IncoreR Web.`, w, 12, 400), H = y + h + 14 + fuente.length * 16 + m;
   const dibujo = dibujoSuelto(marco, w, h);
   dibujo.setAttribute("x", m); dibujo.setAttribute("y", y);
   const pie = fuente.map((t, i) => `<text x="${m}" y="${y + h + 26 + i * 16}" ${estilo(12, 400, "#745f69")}>${esc(t)}</text>`).join("");

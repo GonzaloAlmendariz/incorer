@@ -46,6 +46,12 @@ incorer::letras_incore()
 
 El Índice de Competitividad Regional (INCORE) es elaborado por el Instituto Peruano de Economía (IPE). Reúne 42 indicadores en seis pilares y asigna a cada una de las 25 regiones del Perú un puntaje de 0 a 10. El paquete incorer lee la base abierta del índice y genera tablas y gráficos a partir de ella. Es un proyecto independiente del IPE.
 
+::: {.fuente-datos}
+**Fuente de los datos.** Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE) 2025 \[Base de datos\]. <https://incoreperu.pe>
+
+En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore()` devuelve la cita de cada edición.
+:::
+
 Este manual muestra un uso básico de cada función y las opciones que más se emplean. La lista completa de argumentos está en la ayuda de R, por ejemplo con `?general_barras`.
 
 # Primeros pasos

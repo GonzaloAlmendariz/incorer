@@ -14,3 +14,10 @@
                "Tacna", "Ica")
   ), replace = FALSE)
 }
+
+.onAttach <- function(libname, pkgname) {
+  packageStartupMessage(
+    "Los datos del INCORE son del Instituto Peruano de Economía (IPE).\n",
+    "La cita se obtiene con citar_incore()."
+  )
+}

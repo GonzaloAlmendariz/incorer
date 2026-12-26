@@ -191,7 +191,7 @@
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(subtitulo, ". ", texto_promedio, ": ",
                                 sprintf("%.2f", promedio))),
-      x = "Puntaje (0 a 10)", y = NULL, caption = .fuente_ipe
+      x = "Puntaje (0 a 10)", y = NULL, caption = .fuente_ipe()
     ) +
     tema_incore() +
     ggplot2::theme(
@@ -355,7 +355,7 @@
   p +
     ggplot2::scale_x_discrete(position = "top", expand = c(0, 0)) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
-                  x = NULL, y = NULL, caption = .fuente_ipe) +
+                  x = NULL, y = NULL, caption = .fuente_ipe()) +
     tema_incore() +
     ggplot2::theme(
       panel.grid.major = ggplot2::element_blank(),
@@ -462,7 +462,7 @@
     ggplot2::scale_colour_manual(values = colores, name = NULL) +
     ggplot2::scale_fill_manual(values = colores, name = NULL) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
-                  x = NULL, y = NULL, caption = .fuente_ipe) +
+                  x = NULL, y = NULL, caption = .fuente_ipe()) +
     tema_incore() +
     ggplot2::theme(panel.grid.major = ggplot2::element_blank(),
                    axis.text = ggplot2::element_blank())

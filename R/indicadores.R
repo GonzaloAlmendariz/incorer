@@ -47,7 +47,7 @@ indc_barras <- function(edicion,
                incluir_peru)
   df$texto <- .formato_valor(df$valor, .puntaje)
   .g_barras(df, .nombre_indicador(ind),
-            paste0("Puntaje del indicador, INCORE ", edicion), .fuente_ipe,
+            paste0("Puntaje del indicador, INCORE ", edicion), .fuente_ipe(),
             paleta, mostrar_leyenda, resaltar, usar_codigos,
             limites = c(0, 10), eje = "Puntaje (0 a 10)")
 }
@@ -468,7 +468,7 @@ indc_dispersion <- function(edicion,
   if (isTRUE(mostrar_promedio)) {
     subtitulo <- paste0(subtitulo, ". Rombo: promedio de las regiones")
   }
-  .g_puntos(df, .nombre_pilar(pilar), subtitulo, .fuente_ipe, paleta, resaltar,
+  .g_puntos(df, .nombre_pilar(pilar), subtitulo, .fuente_ipe(), paleta, resaltar,
             usar_codigos,
             if (isTRUE(mostrar_promedio)) {
               list(shape = promedio_shape, size = promedio_size,

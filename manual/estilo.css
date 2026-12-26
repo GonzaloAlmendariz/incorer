@@ -71,3 +71,5 @@ table.table > :not(caption) > * > * { padding-right: 2rem; }
   table.table > :not(caption) > * > * { padding-right: 1rem; }
   table.table td code { padding: 0; background: none; font-size: .78em; }
 }
+.fuente-datos { max-width: 76ch; margin: 1.6rem 0; padding: 1rem 1.25rem; border-radius: 8px; background: var(--codigo); }
+.fuente-datos p:last-child { margin: 0; }

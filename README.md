@@ -12,6 +12,17 @@ infraestructura, salud, educación e instituciones. Cada región recibe un punta
 de 0 a 10. El paquete trabaja con esos puntajes y también con el valor de cada
 indicador en su unidad original.
 
+## Fuente de los datos
+
+Los datos son del Instituto Peruano de Economía, que elabora el INCORE. En todo
+trabajo que los use corresponde citar esta fuente:
+
+> Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
+> 2025 \[Base de datos\]. <https://incoreperu.pe>
+
+`citar_incore()` devuelve la cita de cada edición, también en BibTeX. Los gráficos,
+las tablas con formato, la ficha y los informes incluyen la fuente.
+
 ## Instalación
 
 ``` r
@@ -26,6 +37,8 @@ en el equipo.
 
 ``` r
 library(incorer)
+#> Los datos del INCORE son del Instituto Peruano de Economía (IPE).
+#> La cita se obtiene con citar_incore().
 
 general_barras(2025, resaltar = c("Arequipa", "Cusco", "Loreto"))
 ```

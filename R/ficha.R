@@ -64,7 +64,7 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
     ncol = 1, heights = c(0.62, 1, 1)
   ) +
     patchwork::plot_annotation(
-      caption = .fuente_ipe,
+      caption = .fuente_ipe(),
       theme = tema_incore() + ggplot2::theme(
         plot.margin = ggplot2::margin(0, 0, 12, 0),
         plot.caption = ggplot2::element_text(
@@ -469,6 +469,7 @@ informe_region <- function(region, edicion, archivo = NULL,
   paste0(
     "<header class=\"cabecera\"><div><h1>", .html(region), "</h1>",
     "<p>Índice de Competitividad Regional, INCORE ", edicion, "</p>",
+    "<p class=\"fuente\">", .html(.fuente_ipe()), "</p>",
     "<dl>", paste0("<div><dt>", .html(cifras$rotulo), "</dt><dd>",
                    .html(cifras$cifra), "</dd></div>", collapse = ""),
     "</dl></div>"

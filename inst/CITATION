@@ -1,10 +1,20 @@
 bibentry(
+  bibtype = "Misc",
+  title = "Índice de Competitividad Regional (INCORE) 2025",
+  author = person("Instituto Peruano de Economía"),
+  year = "2025",
+  note = "Base de datos",
+  url = "https://incoreperu.pe",
+  header = "La fuente de los datos es el Instituto Peruano de Economía. Para citar la edición 2025:",
+  footer = "Para otra edición se usa citar_incore(), por ejemplo citar_incore(2024)."
+)
+
+bibentry(
   bibtype = "Manual",
   title = "incorer: Datos y gráficos del Índice de Competitividad Regional (INCORE)",
   author = person("Gonzalo", "Almendariz Villanueva"),
   year = "2026",
   note = paste("Paquete de R, versión", meta$Version),
   url = "https://github.com/GonzaloAlmendariz/incorer",
-  header = "Para citar el paquete incorer:",
-  footer = "Los datos son del Instituto Peruano de Economía. Su cita se obtiene con citar_incore()."
+  header = "Para citar además el paquete incorer:"
 )

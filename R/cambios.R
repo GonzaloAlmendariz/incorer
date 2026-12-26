@@ -110,7 +110,7 @@ general_cambio <- function(desde, hasta, pilar = NULL, regiones = "ALL",
   general <- pilar == "GEN"
   .g_cambio(df, ediciones, .nombre_pilar(pilar),
             if (general) "Puntaje general" else "Puntaje del pilar",
-            .fuente_ipe, "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
+            .fuente_ipe(), "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
 }
 
 #' @rdname cambio
@@ -123,7 +123,7 @@ indc_cambio <- function(desde, hasta, indicador, regiones = "ALL",
   df <- .datos("puntaje", ediciones, .pilares, ind, regiones, usar_codigos,
                incluir_peru)
   .g_cambio(df, ediciones, .nombre_indicador(ind), "Puntaje del indicador",
-            .fuente_ipe, "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
+            .fuente_ipe(), "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
 }
 
 #' @rdname cambio
@@ -213,7 +213,7 @@ general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
           "Puesto en el puntaje del pilar",
         ", ", .con_edicion(ediciones)
       ),
-      x = NULL, y = NULL, caption = .fuente_ipe
+      x = NULL, y = NULL, caption = .fuente_ipe()
     ) +
     tema_incore() +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())

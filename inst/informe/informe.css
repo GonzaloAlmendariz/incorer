@@ -10,6 +10,7 @@ h1, h2, h3 { font-family: Literata, Georgia, serif; font-weight: 600; line-heigh
 .cabecera > div { flex: 1; }
 .cabecera h1 { margin: 0; font-size: 3.4rem; letter-spacing: -.015em; }
 .cabecera p { margin: 4px 0 0; }
+.cabecera .fuente { margin-top: 10px; font-size: .9rem; font-weight: 600; }
 .cabecera img { width: auto; height: 250px; }
 dl { display: flex; flex-wrap: wrap; gap: 20px 48px; margin: 32px 0 0; }
 dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }

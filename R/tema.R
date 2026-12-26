@@ -119,7 +119,7 @@ tema_incore <- function(base_size = 12,
       ),
       plot.title.position = "plot",
       plot.caption = ggplot2::element_text(
-        colour = .color[["tinta3"]], size = ggplot2::rel(0.75), hjust = 0,
+        colour = .color[["tinta2"]], size = ggplot2::rel(0.8), hjust = 0,
         lineheight = 1.2, margin = ggplot2::margin(t = 12)
       ),
       plot.caption.position = "plot",
@@ -252,18 +252,18 @@ tema_incore <- function(base_size = 12,
   }
 }
 
-.fuente_ipe <- "Fuente: INCORE, Instituto Peruano de Economía (IPE)."
+# La fuente es la base en uso, que se identifica por su edición más reciente.
+.fuente_ipe <- function() citar_incore(formato = "nota")
 
-# Fuente original de cada indicador y año al que corresponde el dato.
+# Fuente, instituciones que producen el dato y año al que corresponde.
 .nota_fuente <- function(df, tipo = "valor") {
-  if (tipo == "puntaje") return(.fuente_ipe)
+  if (tipo == "puntaje") return(.fuente_ipe())
   fuentes <- unique(sub("\\.$", "", df$fuente[!is.na(df$fuente)]))
-  nota <- if (!length(fuentes)) {
-    .fuente_ipe
-  } else {
-    fuentes <- unique(trimws(sub("\\.?\\s*Cálculos IPE$", "", fuentes)))
-    paste0(if (length(fuentes) > 1) "Fuentes: " else "Fuente: ",
-           paste(fuentes, collapse = "; "), ". Cálculos del IPE.")
+  fuentes <- unique(trimws(sub("\\.?\\s*Cálculos IPE$", "", fuentes)))
+  nota <- .fuente_ipe()
+  if (length(fuentes)) {
+    nota <- paste0(sub("\\.$", "", nota), ", con datos de ",
+                   paste(fuentes, collapse = "; "), ".")
   }
   anios <- sort(unique(df$anio[!is.na(df$anio) & !is.na(df$valor)]))
   if (length(unique(df$edicion)) == 1 && length(anios)) {

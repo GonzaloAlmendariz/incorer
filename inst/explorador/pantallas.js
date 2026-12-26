@@ -133,7 +133,7 @@ function evolucionPuestos(codigo, r) {
   };
 }
 
-const PIE = `<p class="pie">Fuente: Índice de Competitividad Regional (INCORE), Instituto Peruano de Economía. "Lima*" reúne la provincia de Lima y el Callao. "s. d." significa sin dato.</p>`;
+const PIE = `<p class="pie"><b>${esc(D.fuente)}</b> "Lima*" reúne la provincia de Lima y el Callao. "s. d." significa sin dato.</p>`;
 
 // Inicio ------------------------------------------------------------------------
 
@@ -200,7 +200,7 @@ function muestra() {
     <div class="muestra-datos"><p class="nota">Puntaje general, edición <span class="anio">${e}</span></p><h2>${esc(D.regiones[j].n)}</h2>
       <dl class="par">${cifra("Puntaje", `<span class="vivo-puntaje">${numero(puntajes[j], 2)}</span>`, "", "es-principal")}${cifra("Puesto", `<span class="vivo-puesto">${puestos[j]}</span><small> de ${TOTAL}</small>`, "", "es-principal")}</dl>
       ${huellaConNombres(j, e)}
-      <a class="boton es-principal" target="_top" href="${esc(direccion("region"))}">Abrir en IncoreR Web</a></div>
+      <a class="boton es-principal" target="_top" href="${esc(direccion("region"))}">Abrir en IncoreR Web</a><p class="nota">${esc(D.fuente)}</p></div>
     ${lineaTiempo()}`;
 }
 
@@ -215,21 +215,21 @@ function acerca() {
       <p>El ${externo("https://incoreperu.pe", "Instituto Peruano de Economía")} (IPE) elabora el INCORE cada año. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${D.indicadores.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
       <p>Las regiones son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de regiones es simple, sin ponderar por población.</p></div>
       <div><h3>Pilares</h3><ul class="lista-pilares-texto">${D.pilares.map((p) => `<li>${icono(p.c)}<a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}</a><span>${I.indicadoresDe(p.c).length} indicadores</span></li>`).join("")}</ul></div></section>
+    <section class="tarjeta es-media"><h2>Fuente, cita y condiciones de uso</h2><p><b>${esc(D.fuente)}</b></p><p>Los ${externo("https://incoreperu.pe/terminos-y-politica-de-privacidad", "términos del IPE")} admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
+      <blockquote class="cita">${esc(D.cita)}</blockquote>
+      <div class="acciones"><button type="button" class="boton" data-accion="cita">${icono("copiar", 18)}Copiar cita</button></div></section>
     <section class="tarjeta es-media"><h2>Usos del índice</h2><p>El IPE presenta el puntaje como una medida para tres comparaciones:</p>
       <ul class="usos">
         <li><a href="${esc(direccion("panorama", { d: "GEN" }))}">Regiones en una misma edición</a><span>Mapa, puestos y diferencia entre regiones</span></li>
         <li><a href="${esc(direccion("region"))}">Una región en el tiempo</a><span>Evolución y aporte de cada pilar al cambio</span></li>
         <li><a href="${esc(direccion("comparacion"))}">Varias regiones en el tiempo</a><span>Hasta ${COLORES.length} regiones por pilar y por edición</span></li></ul>
       <p>Algunos indicadores repiten el dato de un año anterior o cambian de cobertura. Las notas del IPE aparecen en Panorama, al elegir un indicador.</p></section>
-    <section class="tarjeta es-media"><h2>Cálculo del puntaje</h2><ol class="pasos">
+    <section class="tarjeta"><h2>Cálculo del puntaje</h2><ol class="pasos">
       <li><b>Indicador.</b> Su valor se convierte en un puntaje de 0 a 10 con una escala lineal. Los límites de cada escala aparecen en Panorama, al elegir un indicador.</li>
       <li><b>Pilar.</b> Promedio simple de los puntajes de sus indicadores con dato.</li>
       <li><b>Puntaje general.</b> Promedio simple de los ${D.pilares.length} pilares.</li></ol>
       <p>El puesto 1 corresponde al puntaje más alto y los empates comparten puesto. El simulador aplica estas mismas reglas.</p>
       ${otra.map((i) => `<p class="advertencia">"${esc(i.n)}" usa otra escala en las ediciones ${I.otraEscala(i.c).join(" y ")}. Sus puntajes no son comparables con los de las demás.</p>`).join("")}</section>
-    <section class="tarjeta"><h2>Condiciones de uso y cita</h2><p>Los ${externo("https://incoreperu.pe/terminos-y-politica-de-privacidad", "términos del IPE")} admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
-      <blockquote class="cita">${esc(D.cita)}</blockquote>
-      <div class="acciones"><button type="button" class="boton" data-accion="cita">${icono("copiar", 18)}Copiar cita</button></div></section>
     <section class="tarjeta"><h2>Paquete de R</h2><p>IncoreR Web forma parte del paquete incorer, versión ${D.version}. El botón "Código de R" de cada pantalla muestra la instrucción que produce el mismo resultado.</p>
       <pre tabindex="0"><code>remotes::install_github("GonzaloAlmendariz/incorer")
 incorer::explorar_incore()</code></pre>
@@ -586,8 +586,8 @@ function datos() {
 
 function csv() {
   const columnas = columnasDatos(), campo = (t) => (/[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t);
-  const cab = ["edicion", "codigo_region", "region", ...columnas.map((c) => (I.esIndicador(c.c) ? `${c.c} ${c.n}` : c.n))];
-  const filas = D.regiones.map((r, i) => [Q.e, r.c, r.n, ...columnas.map((c) => c.v[i] ?? "")]);
+  const cab = ["edicion", "codigo_region", "region", ...columnas.map((c) => (I.esIndicador(c.c) ? `${c.c} ${c.n}` : c.n)), "fuente"];
+  const filas = D.regiones.map((r, i) => [Q.e, r.c, r.n, ...columnas.map((c) => c.v[i] ?? ""), D.fuente.replace(/^Fuente: |\.$/g, "")]);
   return "\ufeff" + [cab, ...filas].map((f) => f.map((x) => campo(String(x))).join(",")).join("\r\n");
 }
 

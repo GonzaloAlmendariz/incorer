@@ -181,6 +181,8 @@ explorar_incore <- function(archivo = NULL, abrir = interactive(),
 
   list(
     cita = citar_incore(max(ediciones)),
+    bibtex = citar_incore(max(ediciones), "bibtex"),
+    fuente = citar_incore(max(ediciones), "nota"),
     version = as.character(utils::packageVersion("incorer")),
     ediciones = I(ediciones),
     regiones = data.frame(c = regiones$codigo, n = regiones$nombre),

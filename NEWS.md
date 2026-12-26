@@ -2,11 +2,15 @@
 
 Uso de los datos:
 
+* La fuente aparece primero en todas las salidas. Los gráficos de valores indican el
+  INCORE, el IPE y la institución que produce el dato. El informe la muestra en la
+  cabecera, y al cargar el paquete se indica cómo citarla.
 * `fuentes_indicadores()` reúne la unidad, la fuente, el año del dato y las notas
   del IPE sobre cada indicador, e indica las ediciones que repiten el dato de la
   anterior.
 * `citar_incore()` devuelve la referencia de los datos como texto, nota de un
-  gráfico o BibTeX. `citation("incorer")` devuelve la del paquete.
+  gráfico o BibTeX. `citation("incorer")` devuelve la de los datos y la
+  del paquete.
 * Los nombres de los indicadores se toman de la edición más reciente de la base en
   uso, porque pueden cambiar de una edición a otra.
 * Los códigos de las publicaciones del IPE también se aceptan: `"SA2"` equivale a
@@ -20,6 +24,8 @@ IncoreR Web:
   edición repite los valores de la anterior.
 * "Acerca del índice" incluye los usos del índice, las condiciones del IPE y la
   cita de los datos, que se puede copiar.
+* El encabezado de cada pantalla muestra la fuente y abre la cita. Las imágenes, el
+  CSV y el resumen que se copia también la incluyen.
 * El menú agrupa las pantallas en consulta, análisis y referencia.
 * En "Simulador", los indicadores se distribuyen en dos columnas y el resultado
   queda siempre al lado.

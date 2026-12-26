@@ -38,6 +38,7 @@ cat("</header>\n\n<main class=\"contenido\">\n\n")
 ```
 
 ```{r, results = "asis", eval = !web}
+cat("**", .fuente_ipe(), "**\n\n", sep = "")
 cifras <- .cifras_ficha(datos)
 tabla_word(stats::setNames(as.data.frame(t(cifras$cifra)), cifras$rotulo),
            align = "l")
@@ -116,7 +117,9 @@ if (web) cat(.html_similares(similares)) else tabla_word(similares, digits = 2)
 ```
 
 ::: {.nota custom-style="Nota"}
-Fuente: INCORE `r edicion`, Instituto Peruano de Economía (IPE). Informe generado con el paquete incorer, que es independiente del IPE.
+Cita de los datos: `r citar_incore()`
+
+Informe generado con el paquete incorer, que es independiente del IPE.
 :::
 
 ```{r, results = "asis", eval = web}
