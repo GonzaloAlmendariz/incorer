@@ -845,6 +845,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .lista-pilares-texto { row-gap: 0; }
 }
 
+.contexto-impreso { display: none; }
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
   html { background: #fff; }
@@ -860,6 +861,21 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .rejilla-tres > :last-child { grid-column: auto; }
   .lista-pilares { grid-template-columns: 1fr; }
   .g-puestos { height: 380px; }
+  .boton, .segmentado { display: none !important; }
+  .g-matriz, .g-matriz-pilar { height: 800px; max-width: none; }
+  .es-tabla .tabla-marco, .tabla-marco { max-height: none; overflow: visible; }
+  tr { break-inside: avoid; }
+  .contexto-impreso { display: block; font-size: var(--t-apoyo); font-weight: 600; }
+  .accesos { display: none; }
+  .portada-carrera { break-inside: avoid; }
+  .carrera { min-height: 0 !important; height: 500px !important; }
+  .g-brecha { flex: 1 0 290px; }
+  .rejilla-panorama { grid-template: auto / minmax(0, 1.15fr) minmax(0, 1.05fr) 300px; }
+  .rejilla-panorama > .tarjeta.tarjeta { position: static; grid-column: auto; grid-row: auto; align-self: stretch; order: 0; }
+  .rejilla-panorama .g-mapa { flex: 1; height: auto; min-height: 500px; }
+  .rejilla-panorama .pilares-breves button { padding-block: 3px; }
+  .rejilla-panorama .lista-regiones li > * { min-height: 0; height: 26px; }
+  .controles li { padding-block: var(--e-1); }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 @media (pointer: coarse) and (min-width: 1361px) { .portada-inicio .carrera { min-height: 1100px; } }

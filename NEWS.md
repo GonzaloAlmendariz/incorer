@@ -70,6 +70,8 @@ IncoreR Web, al elegir un indicador en "Panorama":
 * El panel de la región muestra su valor, el cambio desde la edición anterior y los
   demás indicadores del pilar.
 * Si no tiene dato en la edición elegida, un solo aviso lleva a la más cercana.
+* La imagen del mapa incluye la lista de regiones con su código, puesto y dato.
+* Al imprimir, los gráficos se ajustan a la hoja, "Datos" incluye las 25 regiones y cada página indica la edición.
 * En el teléfono, las listas largas de "Región" muestran cinco indicadores y un botón
   para ver el resto.
 

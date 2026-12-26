@@ -276,6 +276,7 @@ function panorama() {
 
   globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `${titulo}|${formato(valores[i])}`, conDato(puestos[i]) ? `Puesto|${puestos[i]} de ${TOTAL}` : ""]; };
   const ind = I.indicador(d);
+  LISTAS.mapa = orden.map((i) => ({ k: conDato(valores[i]) ? puestos[i] ?? "" : "", c: D.regiones[i].c, n: D.regiones[i].n, v: formato(valores[i]), elegida: D.regiones[i].c === r }));
 
   return `<div class="barra">
       ${pestanas("d", pilar)}

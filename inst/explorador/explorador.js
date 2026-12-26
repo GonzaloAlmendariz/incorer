@@ -81,7 +81,7 @@ function marco() {
   const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"]];
   const vista = VISTAS[p](), presentes = (RECORRIDOS[p] ?? []).filter((x) => vista.includes(`data-ayuda="${x.en}"`)), pasos = presentes.length > 1 && presentes;
   return `<nav class="lateral" aria-label="Pantallas"><a class="marca" href="#/inicio" aria-label="IncoreR Web, inicio">${huella([5, 7.500, 10, 8.500, 6, 9], { alto: 26, barra: 4 })}<span><b>IncoreR</b><small>Web</small></span></a>${GRUPOS_MENU.map(([nombre, ids]) => `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}"><p aria-hidden="true">${nombre}</p>` : ">"}${ids.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}<a class="externo" href="${SITIO}" target="_blank" rel="noopener">${icono("salir", 18)}<span>La Datáfora</span></a></nav>
-    <div class="cuerpo"><header class="encabezado"><div class="titulo-pantalla"><h1>${pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve">Fuente: IPE</span></button></div>
+    <div class="cuerpo"><header class="encabezado"><div class="titulo-pantalla"><h1>${pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve">Fuente: IPE</span></button></div><p class="contexto-impreso">${p === "acerca" ? "" : `${p === "panorama" ? `${esc(I.nombre(Q.d))}. ` : ""}Edición ${e}`}</p>
       <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar">${icono("buscar", 18)}<span>Buscar</span><kbd>${ATAJO}</kbd></button>
         <div class="edicion">${paso("atras", "Edición anterior", -1)}<label><span>Edición</span><select data-q="e" data-reemplazar>${opciones(D.ediciones.map((x) => [String(x), String(x)]).reverse(), e)}</select></label>${paso("adelante", "Edición siguiente", 1)}</div>
         <button type="button" class="boton es-codigo" data-accion="codigo" data-ayuda="codigo" aria-label="Código de R">${icono("codigo", 18)}<span>Código de R</span></button>
@@ -329,6 +329,9 @@ document.addEventListener("pointerover", (ev) => { // arrastrar sobre la línea 
   const b = ev.buttons & 1 && ev.target.closest?.("[data-edicion]");
   if (b) ir(b.dataset.h, { reemplazar: true });
 });
+// La hoja mide siempre lo mismo: los gráficos se redibujan con ese ancho y no con el de la ventana
+addEventListener("afterprint", () => graficos());
+matchMedia("print").addEventListener("change", (ev) => ev.matches && graficos());
 addEventListener("beforeprint", () => { entrada.disconnect(); terminarPelicula(); graficos(); document.getAnimations().forEach((a) => a.finish()); });
 
 // Pantalla elegida con explorar_incore(). Una dirección con estado tiene prioridad.
