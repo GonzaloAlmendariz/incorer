@@ -20,7 +20,8 @@ valor_ridgeline(
 \item{indicador}{Indicador, por código (\code{"EDU2"}), número (\code{"5.2"}) o nombre.
 Los códigos están en \code{\link[=catalogo_indicadores]{catalogo_indicadores()}}.}
 
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

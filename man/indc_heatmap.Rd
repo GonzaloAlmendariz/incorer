@@ -26,9 +26,11 @@ edición. \code{"tiempo"} sigue un indicador en varias ediciones.}
 
 \item{indicador}{Indicador, para el modo \code{"tiempo"}.}
 
-\item{edicion}{Edición, para el modo \code{"indicadores"}.}
+\item{edicion}{Edición, para el modo \code{"indicadores"}. Si se omite, se usa la más
+reciente.}
 
-\item{ediciones}{Ediciones, para el modo \code{"tiempo"}.}
+\item{ediciones}{Ediciones, para el modo \code{"tiempo"}. Si se omiten, se usan
+todas.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

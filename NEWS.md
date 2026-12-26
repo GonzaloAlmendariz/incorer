@@ -21,6 +21,12 @@ Diferencia entre dos regiones:
   favorecen a cada región. En el teléfono, la tabla de tres regiones cabe completa.
   La tarjeta se descarga como imagen.
 
+Uso sin indicar la edición:
+
+* `edicion` y `ediciones` se pueden omitir. `general_barras()` usa la más reciente de
+  la base y `general_largo()`, todas. `general_cambio(2021)` compara con la más
+  reciente. Las llamadas que ya indicaban la edición no cambian.
+
 Ediciones nuevas del INCORE:
 
 * Los indicadores se reconocen por su nombre. Antes valía el número, y si el IPE

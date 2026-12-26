@@ -5,7 +5,7 @@
 \title{Radar de los indicadores de un pilar}
 \usage{
 indc_radar(
-  edicion,
+  edicion = NULL,
   pilar,
   indicadores = "ALL",
   regiones = "AUTO3",
@@ -18,7 +18,8 @@ indc_radar(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
 nombra los indicadores.}

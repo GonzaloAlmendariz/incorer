@@ -35,7 +35,7 @@
 #'                    highlight_regiones = c("Loreto", "Puno"))
 #' }
 #' @export
-bivalor_dispersion <- function(edicion,
+bivalor_dispersion <- function(edicion = NULL,
                                ind_x,
                                ind_y,
                                regiones = "ALL",
@@ -141,7 +141,8 @@ bivalor_dispersion <- function(edicion,
 #' de cómo se ajusten dos ejes.
 #'
 #' @inheritParams bivalor_dispersion
-#' @param ediciones Ediciones del INCORE, por ejemplo `2016:2025`.
+#' @param ediciones Ediciones del INCORE, por ejemplo `2016:2025`. Si se omiten,
+#'   se usan todas las de la base.
 #' @param col_x,col_y Colores de cada indicador.
 #' @return Un gráfico de ggplot2.
 #' @examples
@@ -149,7 +150,7 @@ bivalor_dispersion <- function(edicion,
 #' bivalor_largo(2016:2025, "EDU2", "EDU3", regiones = "gr_sur")
 #' }
 #' @export
-bivalor_largo <- function(ediciones,
+bivalor_largo <- function(ediciones = NULL,
                           ind_x,
                           ind_y,
                           regiones = "ALL",
@@ -232,7 +233,7 @@ bivalor_largo <- function(ediciones,
 #' bivalor_correlaciones(2025, c("INF1", "SAL2", "EDU2"))
 #' }
 #' @export
-bivalor_correlaciones <- function(edicion,
+bivalor_correlaciones <- function(edicion = NULL,
                                   indicadores,
                                   regiones = "ALL",
                                   usar_codigos = TRUE,

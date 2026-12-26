@@ -5,17 +5,18 @@
 \alias{general_ponderacion}
 \title{Rango de puestos de cada región según el peso de los pilares}
 \usage{
-rango_puestos(edicion, variacion = 0.5)
+rango_puestos(edicion = NULL, variacion = 0.5)
 
 general_ponderacion(
-  edicion,
+  edicion = NULL,
   variacion = 0.5,
   resaltar = NULL,
   usar_codigos = TRUE
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{variacion}{Proporción en que cambia cada peso, mayor que 0 y menor que 1.
 Con \code{0.5}, cada pilar pesa 0.5, 1 o 1.5.}

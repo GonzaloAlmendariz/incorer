@@ -40,7 +40,7 @@
 #' general_diferencia(2025, "Moquegua", "Puno", pilar = "INS")
 #' }
 #' @export
-diferencia_regiones <- function(edicion, region, otra, usar_codigos = TRUE) {
+diferencia_regiones <- function(edicion = NULL, region, otra, usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)
   otra <- .una_region(otra, usar_codigos)
@@ -87,7 +87,7 @@ diferencia_regiones <- function(edicion, region, otra, usar_codigos = TRUE) {
 
 #' @rdname diferencia_regiones
 #' @export
-general_diferencia <- function(edicion, region, otra, pilar = NULL,
+general_diferencia <- function(edicion = NULL, region, otra, pilar = NULL,
                                usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   nombres <- c(.una_region(region, usar_codigos), .una_region(otra, usar_codigos))

@@ -5,7 +5,7 @@
 \title{Evolución del puntaje general o de los pilares}
 \usage{
 general_largo(
-  ediciones,
+  ediciones = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   modo = c("general", "pilares"),
@@ -16,7 +16,8 @@ general_largo(
 )
 }
 \arguments{
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

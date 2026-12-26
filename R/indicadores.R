@@ -37,7 +37,7 @@
 #' valor_barras(2025, "EDU2", incluir_peru = TRUE)
 #' }
 #' @export
-indc_barras <- function(edicion,
+indc_barras <- function(edicion = NULL,
                         pilar = NULL,
                         indicador = NULL,
                         regiones = "ALL",
@@ -62,7 +62,7 @@ indc_barras <- function(edicion,
 #' @param label_indicador `"nombre"` o `"cod"`. Determina si el título usa el
 #'   nombre o el código del indicador.
 #' @export
-valor_barras <- function(edicion,
+valor_barras <- function(edicion = NULL,
                          pilar = NULL,
                          indicador = NULL,
                          regiones = "ALL",
@@ -101,7 +101,7 @@ valor_barras <- function(edicion,
 #' valor_mapa(2025, "SAL2", regiones = "gr_sur", zoom = TRUE)
 #' }
 #' @export
-indc_mapa <- function(edicion,
+indc_mapa <- function(edicion = NULL,
                       indicador,
                       pilar = NULL,
                       regiones = "ALL",
@@ -122,7 +122,7 @@ indc_mapa <- function(edicion,
 
 #' @rdname indc_mapa
 #' @export
-valor_mapa <- function(edicion,
+valor_mapa <- function(edicion = NULL,
                        indicador,
                        pilar = NULL,
                        regiones = "ALL",
@@ -177,7 +177,7 @@ valor_mapa <- function(edicion,
 #' indc_media(2025, "EDU2", regiones = "gr_sur", promedio_nacional = TRUE)
 #' }
 #' @export
-indc_media <- function(edicion,
+indc_media <- function(edicion = NULL,
                        indicador,
                        regiones = "ALL",
                        usar_codigos = TRUE,
@@ -219,7 +219,7 @@ indc_media <- function(edicion,
 #' indc_radar(2025, "EDU", regiones = c("AQP", "LOR"))
 #' }
 #' @export
-indc_radar <- function(edicion,
+indc_radar <- function(edicion = NULL,
                        pilar,
                        indicadores = "ALL",
                        regiones = "AUTO3",
@@ -262,8 +262,10 @@ indc_radar <- function(edicion,
 #'   edición. `"tiempo"` sigue un indicador en varias ediciones.
 #' @param pilar Pilar, para el modo `"indicadores"`.
 #' @param indicador Indicador, para el modo `"tiempo"`.
-#' @param edicion Edición, para el modo `"indicadores"`.
-#' @param ediciones Ediciones, para el modo `"tiempo"`.
+#' @param edicion Edición, para el modo `"indicadores"`. Si se omite, se usa la más
+#'   reciente.
+#' @param ediciones Ediciones, para el modo `"tiempo"`. Si se omiten, se usan
+#'   todas.
 #' @param ordenar Orden de las regiones: `"ninguno"` es alfabético,
 #'   `"por_ultimo"` usa la última columna y `"por_promedio"`, el promedio de
 #'   todas.
@@ -343,7 +345,7 @@ indc_heatmap <- function(modo = c("indicadores", "tiempo"),
 #'             regiones = "gr_sur", resaltar = "Puno")
 #' }
 #' @export
-indc_largo <- function(ediciones,
+indc_largo <- function(ediciones = NULL,
                        pilar,
                        indicadores = "ALL",
                        regiones = "ALL",
@@ -362,7 +364,7 @@ indc_largo <- function(ediciones,
 #' @rdname indc_largo
 #' @param label_indicador `"nombre"` o `"codigo"`, para el título de los paneles.
 #' @export
-valor_largo <- function(ediciones,
+valor_largo <- function(ediciones = NULL,
                         pilar,
                         indicadores = "ALL",
                         regiones = "ALL",
@@ -450,7 +452,7 @@ valor_largo <- function(ediciones,
 #' valor_dispersion(2025, "SAL", resaltar = "Puno")
 #' }
 #' @export
-indc_dispersion <- function(edicion,
+indc_dispersion <- function(edicion = NULL,
                             pilar,
                             regiones = "ALL",
                             usar_codigos = TRUE,
@@ -488,7 +490,7 @@ indc_dispersion <- function(edicion,
 
 #' @rdname indc_dispersion
 #' @export
-valor_dispersion <- function(edicion,
+valor_dispersion <- function(edicion = NULL,
                              pilar,
                              regiones = "ALL",
                              usar_codigos = TRUE,
@@ -538,7 +540,7 @@ valor_dispersion <- function(edicion,
 #' valor_distribucion(2025, "SAL", indicadores = c("SAL1", "SAL2"))
 #' }
 #' @export
-indc_distribucion <- function(edicion,
+indc_distribucion <- function(edicion = NULL,
                               pilar,
                               indicadores = "ALL",
                               regiones = "ALL",
@@ -558,7 +560,7 @@ indc_distribucion <- function(edicion,
 #' @rdname indc_distribucion
 #' @param incluir_peru Si es `TRUE`, agrega el dato nacional a la distribución.
 #' @export
-valor_distribucion <- function(edicion,
+valor_distribucion <- function(edicion = NULL,
                                pilar,
                                indicadores = "ALL",
                                regiones = "ALL",

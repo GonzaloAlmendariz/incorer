@@ -5,7 +5,7 @@
 \title{Mapa del puntaje general}
 \usage{
 general_mapa(
-  edicion,
+  edicion = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   mapa_sf = NULL,
@@ -18,7 +18,8 @@ general_mapa(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

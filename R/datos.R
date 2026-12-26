@@ -338,8 +338,12 @@ incore_actualizar <- function() {
   }
   numero <- suppressWarnings(as.integer(as.character(x)))
   if (!length(numero) || anyNA(numero)) {
+    omitir <- if (is.character(x) && length(x) && nombre %in% c("edicion", "ediciones")) {
+      paste0(" Se puede omitir si los demás argumentos llevan su nombre, como ",
+             "pilar = \"SAL\".")
+    }
     stop("`", nombre, "` debe ser ", if (minimo > 1) "un rango de años" else "un año",
-         ", por ejemplo ", ejemplo, ".", call. = FALSE)
+         ", por ejemplo ", ejemplo, ".", omitir, call. = FALSE)
   }
   numero <- sort(unique(numero))
   if (length(numero) < minimo) {

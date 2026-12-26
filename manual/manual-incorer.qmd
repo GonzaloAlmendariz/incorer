@@ -110,6 +110,14 @@ Los nombres de las funciones tienen dos partes. La primera indica el dato y la s
 
 Para comparar dos ediciones están `general_cambio()`, `indc_cambio()` y `valor_cambio()`. La familia `bivalor_` compara dos o más indicadores entre sí.
 
+El primer argumento de casi todas las funciones es la edición. Si se omite, se usa la más reciente, y en las series, todas las disponibles. En ese caso los demás argumentos llevan su nombre:
+
+``` r
+general_barras()
+general_barras(pilar = "SAL")
+general_largo(resaltar = "Cusco")
+```
+
 ## IncoreR Web
 
 `explorar_incore()` abre en el navegador IncoreR Web, una página para consultar el índice sin escribir código.

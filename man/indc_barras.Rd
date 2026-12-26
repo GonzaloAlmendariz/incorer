@@ -6,7 +6,7 @@
 \title{Ranking de regiones por indicador}
 \usage{
 indc_barras(
-  edicion,
+  edicion = NULL,
   pilar = NULL,
   indicador = NULL,
   regiones = "ALL",
@@ -18,7 +18,7 @@ indc_barras(
 )
 
 valor_barras(
-  edicion,
+  edicion = NULL,
   pilar = NULL,
   indicador = NULL,
   regiones = "ALL",
@@ -31,7 +31,8 @@ valor_barras(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{pilar}{Opcional. Si se indica, se comprueba que el indicador pertenece
 a ese pilar. También admite el indicador, si \code{indicador} se omite.}

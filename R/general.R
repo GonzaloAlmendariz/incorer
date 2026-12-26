@@ -8,12 +8,14 @@
 }
 
 .una_edicion <- function(edicion) {
-  if (missing(edicion)) edicion <- NULL
+  # Sin indicarla, la más reciente de la base.
+  if (missing(edicion) || is.null(edicion)) edicion <- max(.ediciones_base())
   .validar_ediciones(edicion, .ediciones_base(), "edicion", maximo = 1L)
 }
 
 .varias_ediciones <- function(ediciones, minimo = 1L) {
-  if (missing(ediciones)) ediciones <- NULL
+  # Sin indicarlas, todas las de la base.
+  if (missing(ediciones) || is.null(ediciones)) ediciones <- .ediciones_base()
   .validar_ediciones(ediciones, .ediciones_base(), "ediciones", minimo)
 }
 
@@ -41,7 +43,7 @@
 #' general_barras(2025, pilar = "SAL", resaltar = "gr_selva")
 #' }
 #' @export
-general_barras <- function(edicion,
+general_barras <- function(edicion = NULL,
                            pilar = NULL,
                            regiones = "ALL",
                            usar_codigos = TRUE,
@@ -84,7 +86,7 @@ general_barras <- function(edicion,
 #'               promedio_nacional = TRUE)
 #' }
 #' @export
-general_media <- function(edicion,
+general_media <- function(edicion = NULL,
                           pilar = NULL,
                           regiones = "ALL",
                           usar_codigos = TRUE,
@@ -145,7 +147,7 @@ general_media <- function(edicion,
 #' general_mapa(2025, regiones = "gr_sur", zoom = TRUE, etiquetas = "region")
 #' }
 #' @export
-general_mapa <- function(edicion,
+general_mapa <- function(edicion = NULL,
                          regiones = "ALL",
                          usar_codigos = TRUE,
                          mapa_sf = NULL,
@@ -185,7 +187,7 @@ general_mapa <- function(edicion,
 #' general_radar(2025, regiones = c("AQP", "CUS", "LAL"))
 #' }
 #' @export
-general_radar <- function(edicion,
+general_radar <- function(edicion = NULL,
                           regiones = "AUTO3",
                           usar_codigos = TRUE,
                           max_regiones = 6,
@@ -230,7 +232,7 @@ general_radar <- function(edicion,
 #' general_largo(2020:2025, regiones = c("AQP", "CUS"), modo = "pilares")
 #' }
 #' @export
-general_largo <- function(ediciones,
+general_largo <- function(ediciones = NULL,
                           regiones = "ALL",
                           usar_codigos = TRUE,
                           modo = c("general", "pilares"),
@@ -278,7 +280,7 @@ general_largo <- function(ediciones,
 #' general_heatmap(2016:2025, anotar = TRUE)
 #' }
 #' @export
-general_heatmap <- function(ediciones,
+general_heatmap <- function(ediciones = NULL,
                             regiones = "ALL",
                             usar_codigos = TRUE,
                             ordenar = c("por_ultimo", "por_promedio",
@@ -316,7 +318,7 @@ general_heatmap <- function(ediciones,
 #' general_dispersion_pilares(2025, resaltar = c("Loreto", "Moquegua"))
 #' }
 #' @export
-general_dispersion_pilares <- function(edicion,
+general_dispersion_pilares <- function(edicion = NULL,
                                        regiones = "ALL",
                                        pilares = "ALL",
                                        usar_codigos = TRUE,
@@ -364,7 +366,7 @@ general_dispersion_pilares <- function(edicion,
 #' general_distribucion(2025, jitter = TRUE)
 #' }
 #' @export
-general_distribucion <- function(edicion,
+general_distribucion <- function(edicion = NULL,
                                  modo = c("pilares", "general"),
                                  regiones = "ALL",
                                  usar_codigos = TRUE,

@@ -4,10 +4,11 @@
 \alias{simular_puntaje}
 \title{Simular el puntaje de una región}
 \usage{
-simular_puntaje(edicion, region, cambios, usar_codigos = TRUE)
+simular_puntaje(edicion = NULL, region, cambios, usar_codigos = TRUE)
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{region}{Una región, por código o nombre.}
 

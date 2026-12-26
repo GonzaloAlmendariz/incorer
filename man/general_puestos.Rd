@@ -4,10 +4,16 @@
 \alias{general_puestos}
 \title{Evolución de los puestos}
 \usage{
-general_puestos(ediciones, pilar = NULL, resaltar = NULL, usar_codigos = TRUE)
+general_puestos(
+  ediciones = NULL,
+  pilar = NULL,
+  resaltar = NULL,
+  usar_codigos = TRUE
+)
 }
 \arguments{
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}
 

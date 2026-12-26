@@ -42,7 +42,7 @@
 #' ggplot2::ggsave("cusco.png", ficha, width = 10, height = 8.6)
 #' }
 #' @export
-ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
+ficha_region <- function(region, edicion = NULL, n = 5, usar_codigos = TRUE) {
   .requiere("patchwork", "componer la ficha")
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)
@@ -442,7 +442,7 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
 #' informe_region("Cusco", 2025, "cusco.docx")
 #' }
 #' @export
-informe_region <- function(region, edicion, archivo = NULL,
+informe_region <- function(region, edicion = NULL, archivo = NULL,
                            usar_codigos = TRUE, abrir = interactive()) {
   .requiere("rmarkdown", "generar el informe")
   .requiere("patchwork", "componer la ficha")

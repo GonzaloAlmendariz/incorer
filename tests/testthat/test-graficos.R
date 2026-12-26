@@ -114,9 +114,24 @@ test_that("el pilar se deduce de los indicadores", {
 test_that("un argumento ausente se nombra con un ejemplo", {
   usar_base_sintetica()
   expect_error(indc_barras(2025), "Falta `indicador`, por ejemplo")
-  expect_error(general_barras(), "Falta `edicion`, por ejemplo edicion = 2025")
-  expect_error(general_largo(), "Falta `ediciones`, por ejemplo ediciones = 2020:2025")
-  expect_error(general_cambio(2020), "Falta `hasta`")
+  expect_error(general_cambio(), "Falta `desde`, por ejemplo desde = 2025")
+})
+
+test_that("sin edición se usa la más reciente, y sin ediciones, todas", {
+  usar_base_sintetica()
+  todas <- sort(unique(leer_incore()$edicion))
+  ultima <- max(todas)
+  expect_equal(general_barras()$data, general_barras(ultima)$data)
+  expect_equal(general_barras()$labels$subtitle, general_barras(ultima)$labels$subtitle)
+  expect_equal(general_mapa()$labels$subtitle, general_mapa(ultima)$labels$subtitle)
+  expect_equal(indc_barras(indicador = "SAL2")$data, indc_barras(ultima, "SAL2")$data)
+  expect_equal(general_largo()$data, general_largo(todas)$data)
+  expect_equal(general_puestos()$data, general_puestos(todas)$data)
+  expect_equal(valor_largo(indicadores = "SAL2")$data,
+               valor_largo(todas, indicadores = "SAL2")$data)
+  expect_equal(brecha_regiones(), brecha_regiones(todas))
+  expect_equal(general_cambio(ultima - 1)$data,
+               general_cambio(ultima - 1, ultima)$data)
 })
 
 test_that("un cambio que se escribe como cero no es mejora ni retroceso", {

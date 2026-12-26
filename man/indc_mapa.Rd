@@ -6,7 +6,7 @@
 \title{Mapa de un indicador}
 \usage{
 indc_mapa(
-  edicion,
+  edicion = NULL,
   indicador,
   pilar = NULL,
   regiones = "ALL",
@@ -21,7 +21,7 @@ indc_mapa(
 )
 
 valor_mapa(
-  edicion,
+  edicion = NULL,
   indicador,
   pilar = NULL,
   regiones = "ALL",
@@ -36,7 +36,8 @@ valor_mapa(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{indicador}{Indicador, por código, número o nombre.}
 

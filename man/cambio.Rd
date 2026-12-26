@@ -9,7 +9,7 @@
 \usage{
 general_cambio(
   desde,
-  hasta,
+  hasta = NULL,
   pilar = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -18,7 +18,7 @@ general_cambio(
 
 indc_cambio(
   desde,
-  hasta,
+  hasta = NULL,
   indicador,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -27,7 +27,7 @@ indc_cambio(
 
 valor_cambio(
   desde,
-  hasta,
+  hasta = NULL,
   indicador,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -35,7 +35,8 @@ valor_cambio(
 )
 }
 \arguments{
-\item{desde, hasta}{Ediciones que se comparan.}
+\item{desde, hasta}{Ediciones que se comparan. Si se omite \code{hasta}, se usa la
+más reciente.}
 
 \item{pilar}{En \code{general_cambio()}, el pilar, por código o nombre. Con \code{NULL}
 se usa el índice general.}

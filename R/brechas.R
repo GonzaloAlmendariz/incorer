@@ -75,7 +75,7 @@
 #' general_brechas(2016:2025, region = "Puno")
 #' }
 #' @export
-brecha_regiones <- function(ediciones, pilar = NULL, n = 5,
+brecha_regiones <- function(ediciones = NULL, pilar = NULL, n = 5,
                             usar_codigos = TRUE, region = NULL) {
   ediciones <- .varias_ediciones(ediciones, minimo = 2L)
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1 || n > 12 ||
@@ -136,7 +136,7 @@ brecha_regiones <- function(ediciones, pilar = NULL, n = 5,
 
 #' @rdname brecha_regiones
 #' @export
-general_brechas <- function(ediciones, pilar = NULL, n = 5,
+general_brechas <- function(ediciones = NULL, pilar = NULL, n = 5,
                             usar_codigos = TRUE, region = NULL) {
   .g_brechas(ediciones, pilar, n, usar_codigos, region)
 }

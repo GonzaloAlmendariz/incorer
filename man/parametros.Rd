@@ -4,9 +4,11 @@
 \alias{parametros}
 \title{Argumentos comunes de los gráficos y tablas}
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{pilar}{Pilar, por código (\code{"EDU"}) o nombre (\code{"Educación"}). Los
 códigos están en \code{\link[=catalogo_pilar]{catalogo_pilar()}}.}

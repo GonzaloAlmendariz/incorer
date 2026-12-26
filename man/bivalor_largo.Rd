@@ -5,7 +5,7 @@
 \title{Evolución de dos indicadores}
 \usage{
 bivalor_largo(
-  ediciones,
+  ediciones = NULL,
   ind_x,
   ind_y,
   regiones = "ALL",
@@ -16,7 +16,8 @@ bivalor_largo(
 )
 }
 \arguments{
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2016:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2016:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{ind_x, ind_y}{Indicadores de los ejes, por código, número o nombre.}
 

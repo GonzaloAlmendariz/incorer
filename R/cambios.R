@@ -73,8 +73,8 @@
 
 .dos_ediciones <- function(desde, hasta) {
   if (missing(desde)) desde <- NULL
-  if (missing(hasta)) hasta <- NULL
   disponibles <- .ediciones_base()
+  if (missing(hasta) || is.null(hasta)) hasta <- max(disponibles)
   desde <- .validar_ediciones(desde, disponibles, "desde", maximo = 1L)
   hasta <- .validar_ediciones(hasta, disponibles, "hasta", maximo = 1L)
   if (desde >= hasta) {
@@ -93,7 +93,8 @@
 #' decimales del gráfico, se escriben como cero.
 #'
 #' @inheritParams parametros
-#' @param desde,hasta Ediciones que se comparan.
+#' @param desde,hasta Ediciones que se comparan. Si se omite `hasta`, se usa la
+#'   más reciente.
 #' @param pilar En `general_cambio()`, el pilar, por código o nombre. Con `NULL`
 #'   se usa el índice general.
 #' @return Un gráfico de ggplot2.
@@ -108,7 +109,7 @@ NULL
 
 #' @rdname cambio
 #' @export
-general_cambio <- function(desde, hasta, pilar = NULL, regiones = "ALL",
+general_cambio <- function(desde, hasta = NULL, pilar = NULL, regiones = "ALL",
                            usar_codigos = TRUE, incluir_peru = FALSE) {
   ediciones <- .dos_ediciones(desde, hasta)
   pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
@@ -122,7 +123,7 @@ general_cambio <- function(desde, hasta, pilar = NULL, regiones = "ALL",
 
 #' @rdname cambio
 #' @export
-indc_cambio <- function(desde, hasta, indicador, regiones = "ALL",
+indc_cambio <- function(desde, hasta = NULL, indicador, regiones = "ALL",
                         usar_codigos = TRUE, incluir_peru = FALSE) {
   ediciones <- .dos_ediciones(desde, hasta)
   if (missing(indicador)) indicador <- NULL
@@ -135,7 +136,7 @@ indc_cambio <- function(desde, hasta, indicador, regiones = "ALL",
 
 #' @rdname cambio
 #' @export
-valor_cambio <- function(desde, hasta, indicador, regiones = "ALL",
+valor_cambio <- function(desde, hasta = NULL, indicador, regiones = "ALL",
                          usar_codigos = TRUE, incluir_peru = FALSE) {
   ediciones <- .dos_ediciones(desde, hasta)
   if (missing(indicador)) indicador <- NULL
@@ -165,7 +166,7 @@ valor_cambio <- function(desde, hasta, indicador, regiones = "ALL",
 #' general_puestos(2016:2025, resaltar = c("Cusco", "Puno"))
 #' }
 #' @export
-general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
+general_puestos <- function(ediciones = NULL, pilar = NULL, resaltar = NULL,
                             usar_codigos = TRUE) {
   ediciones <- .varias_ediciones(ediciones, minimo = 2L)
   pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)

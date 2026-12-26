@@ -56,7 +56,7 @@
 #' general_tabla(2020:2025, gt = TRUE)
 #' }
 #' @export
-general_tabla <- function(ediciones,
+general_tabla <- function(ediciones = NULL,
                           regiones = "ALL",
                           usar_codigos = TRUE,
                           incluir_peru = FALSE,
@@ -97,7 +97,7 @@ general_tabla <- function(ediciones,
 #' ind_tabla(2025, modo = "pilares", gt = TRUE)
 #' }
 #' @export
-ind_tabla <- function(ediciones,
+ind_tabla <- function(ediciones = NULL,
                       regiones = "ALL",
                       modo = c("general", "pilares"),
                       largo = FALSE,
@@ -147,7 +147,7 @@ ind_tabla <- function(ediciones,
 #' valor_tabla(2024:2025, "EDU", indicadores = c("EDU2", "EDU3"), gt = TRUE)
 #' }
 #' @export
-indc_tabla <- function(ediciones,
+indc_tabla <- function(ediciones = NULL,
                        pilar,
                        indicadores = "ALL",
                        regiones = "ALL",
@@ -164,7 +164,7 @@ indc_tabla <- function(ediciones,
 
 #' @rdname indc_tabla
 #' @export
-valor_tabla <- function(ediciones,
+valor_tabla <- function(ediciones = NULL,
                         pilar,
                         indicadores = "ALL",
                         regiones = "ALL",

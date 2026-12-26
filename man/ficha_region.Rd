@@ -4,12 +4,13 @@
 \alias{ficha_region}
 \title{Ficha de una región}
 \usage{
-ficha_region(region, edicion, n = 5, usar_codigos = TRUE)
+ficha_region(region, edicion = NULL, n = 5, usar_codigos = TRUE)
 }
 \arguments{
 \item{region}{Una región, por código o nombre.}
 
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{n}{Número de indicadores en cada lista.}
 

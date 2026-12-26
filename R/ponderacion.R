@@ -80,7 +80,7 @@
 #' ponderar_pilares(2025, c(ECO = 0))
 #' }
 #' @export
-ponderar_pilares <- function(edicion, pesos) {
+ponderar_pilares <- function(edicion = NULL, pesos) {
   edicion <- .una_edicion(edicion)
   pesos <- .pesos_pilares(pesos)
   x <- .pilares_coherentes(edicion)
@@ -126,7 +126,7 @@ ponderar_pilares <- function(edicion, pesos) {
 #' general_ponderacion(2025, resaltar = "Cusco")
 #' }
 #' @export
-rango_puestos <- function(edicion, variacion = 0.5) {
+rango_puestos <- function(edicion = NULL, variacion = 0.5) {
   edicion <- .una_edicion(edicion)
   if (!is.numeric(variacion) || length(variacion) != 1L || is.na(variacion) ||
       variacion <= 0 || variacion >= 1) {
@@ -153,7 +153,7 @@ rango_puestos <- function(edicion, variacion = 0.5) {
 
 #' @rdname rango_puestos
 #' @export
-general_ponderacion <- function(edicion, variacion = 0.5, resaltar = NULL,
+general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL,
                                 usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   df <- rango_puestos(edicion, variacion)

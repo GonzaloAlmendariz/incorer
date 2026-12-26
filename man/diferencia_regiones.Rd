@@ -5,12 +5,19 @@
 \alias{general_diferencia}
 \title{Aporte de cada pilar e indicador a la diferencia entre dos regiones}
 \usage{
-diferencia_regiones(edicion, region, otra, usar_codigos = TRUE)
+diferencia_regiones(edicion = NULL, region, otra, usar_codigos = TRUE)
 
-general_diferencia(edicion, region, otra, pilar = NULL, usar_codigos = TRUE)
+general_diferencia(
+  edicion = NULL,
+  region,
+  otra,
+  pilar = NULL,
+  usar_codigos = TRUE
+)
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{region, otra}{Las dos regiones que se comparan, por código o nombre.}
 

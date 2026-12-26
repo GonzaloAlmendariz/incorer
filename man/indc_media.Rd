@@ -5,7 +5,7 @@
 \title{Distancia de cada región al promedio en un indicador}
 \usage{
 indc_media(
-  edicion,
+  edicion = NULL,
   indicador,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -20,7 +20,8 @@ indc_media(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{indicador}{Indicador, por código, número o nombre.}
 

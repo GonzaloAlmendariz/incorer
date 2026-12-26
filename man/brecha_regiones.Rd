@@ -6,7 +6,7 @@
 \title{Brecha entre las regiones con mayor y menor puntaje}
 \usage{
 brecha_regiones(
-  ediciones,
+  ediciones = NULL,
   pilar = NULL,
   n = 5,
   usar_codigos = TRUE,
@@ -14,7 +14,7 @@ brecha_regiones(
 )
 
 general_brechas(
-  ediciones,
+  ediciones = NULL,
   pilar = NULL,
   n = 5,
   usar_codigos = TRUE,
@@ -22,7 +22,8 @@ general_brechas(
 )
 }
 \arguments{
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{pilar}{Con \code{NULL}, la brecha del puntaje general y de los seis pilares.
 Con un pilar, por código o nombre, la de sus indicadores.}

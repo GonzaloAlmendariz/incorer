@@ -5,7 +5,7 @@
 \title{Correlaciones entre indicadores}
 \usage{
 bivalor_correlaciones(
-  edicion,
+  edicion = NULL,
   indicadores,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -16,7 +16,8 @@ bivalor_correlaciones(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{indicadores}{Vector con al menos dos indicadores, por código, número o
 nombre.}

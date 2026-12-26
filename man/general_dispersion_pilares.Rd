@@ -5,7 +5,7 @@
 \title{Puntaje de cada región en los pilares}
 \usage{
 general_dispersion_pilares(
-  edicion,
+  edicion = NULL,
   regiones = "ALL",
   pilares = "ALL",
   usar_codigos = TRUE,
@@ -21,7 +21,8 @@ general_dispersion_pilares(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

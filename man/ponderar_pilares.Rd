@@ -4,10 +4,11 @@
 \alias{ponderar_pilares}
 \title{Puntaje general con otros pesos para los pilares}
 \usage{
-ponderar_pilares(edicion, pesos)
+ponderar_pilares(edicion = NULL, pesos)
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{pesos}{Vector con el peso de los pilares, por código o nombre, por
 ejemplo \code{c(EDU = 2, SAL = 2)}. Los pilares que no se indican pesan 1. Solo
