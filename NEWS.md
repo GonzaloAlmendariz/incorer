@@ -9,6 +9,12 @@ Brecha entre regiones:
 * IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
   grupo y el cambio por pilar o indicador.
 
+Informe en Word:
+
+* Las tablas ya no se dividen entre páginas ni se separan de su título.
+* Cada página lleva la fuente y su número al pie, y las imágenes tienen texto
+  alternativo. Los puestos sin dato aparecen como "s. d.".
+
 Mapas:
 
 * En `general_mapa()`, `indc_mapa()` y `valor_mapa()`, todas las regiones llevan su

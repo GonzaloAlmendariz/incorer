@@ -33,6 +33,19 @@ test_that("el informe se genera en Word con su plantilla", {
   expect_gt(file.size(archivo), 20000)
   # El informe no cambia la letra de la sesión.
   expect_identical(getOption("incorer.letra"), letra)
+
+  partes <- utils::unzip(archivo, list = TRUE)$Name
+  expect_true(any(grepl("^word/footer", partes)))
+  carpeta <- withr::local_tempdir()
+  utils::unzip(archivo, "word/document.xml", exdir = carpeta)
+  texto <- paste(readLines(file.path(carpeta, "word/document.xml"),
+                           encoding = "UTF-8", warn = FALSE), collapse = "")
+  expect_true(grepl("footerReference", texto))
+  # Cada tabla termina con el párrafo que la separa de lo que sigue.
+  veces <- function(x) lengths(regmatches(texto, gregexpr(x, texto, fixed = TRUE)))
+  expect_equal(veces("w:val=\"Separador\""), veces("<w:tbl>"))
+  expect_false(grepl(">NA<", texto))
+  expect_false(grepl("docPr descr=\"\"", texto))
 })
 
 test_that("las tablas del informe protegen los signos de HTML", {

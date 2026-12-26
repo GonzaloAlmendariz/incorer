@@ -260,7 +260,9 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
   extremos$region <- NULL
   # El rótulo se aleja de la línea del promedio.
   extremos$lado <- ifelse(extremos$valor >= extremos$promedio, 1, -1)
-  final <- utils::tail(df, 1)
+  # El primero no debe tapar los números del eje.
+  extremos$ajuste <- ifelse(extremos$edicion == min(df$edicion) & nrow(df) > 1,
+                            0.1, 0.25)
   marcas <- df$edicion[(nrow(df) - seq_len(nrow(df))) %% 3 == 0]
   ggplot2::ggplot(df, ggplot2::aes(.data$edicion)) +
     ggplot2::geom_line(ggplot2::aes(y = .data$promedio), linewidth = 0.8,
@@ -275,11 +277,12 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
     .g_texto(
       data = extremos,
       ggplot2::aes(y = .data$valor, label = sprintf("%.2f", .data$valor),
-                   vjust = ifelse(.data$lado > 0, -1.1, 2.1)),
+                   vjust = ifelse(.data$lado > 0, -1.1, 2.1),
+                   hjust = .data$ajuste),
       size = 3.6, fontface = "bold", colour = .color[["tinta"]]
     ) +
     ggplot2::scale_x_continuous(
-      breaks = marcas, expand = ggplot2::expansion(mult = 0.06)
+      breaks = marcas, expand = ggplot2::expansion(mult = c(0.06, 0.1))
     ) +
     ggplot2::scale_y_continuous(limits = limites,
                                 breaks = .marcas_puntaje(limites)) +
