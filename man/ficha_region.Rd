@@ -17,7 +17,8 @@ ficha_region(region, edicion, n = 5, usar_codigos = TRUE)
 }
 \value{
 Un gráfico compuesto con el paquete patchwork. El tamaño recomendado
-para guardarlo es de 10 por 8.6 pulgadas.
+para guardarlo es de 10 por 8.6 pulgadas. En un espacio menor, como el panel
+de RStudio, la ficha se reduce completa si el paquete ragg está instalado.
 }
 \description{
 Reúne en una sola imagen el puntaje general, el puesto y la ubicación de la

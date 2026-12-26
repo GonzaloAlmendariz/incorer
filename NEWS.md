@@ -58,6 +58,8 @@ Tamaño de los gráficos:
   Antes se cortaban en un panel pequeño, como el de RStudio.
 * Los nombres de las regiones y los títulos de ejes y paneles se reducen cuando no
   hay espacio suficiente, para que no se superpongan.
+* `ficha_region()` se reduce completa en un espacio menor que el recomendado. Antes
+  sus textos se superponían.
 
 Gráficos por indicador:
 

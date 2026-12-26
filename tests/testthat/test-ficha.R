@@ -76,3 +76,19 @@ test_that("la primera edición muestra el lugar de la región entre las demás",
   expect_equal(.titulo_ficha_general(.datos_ficha("Cusco", 2025)),
                "Evolución del puntaje general")
 })
+
+test_that("la ficha se reduce completa en un espacio pequeño", {
+  skip_if_not_installed("patchwork")
+  skip_if_not_installed("ragg")
+  usar_base_sintetica()
+  ficha <- ficha_region("Cusco", 2025)
+  es_imagen <- function(ancho, alto) {
+    grDevices::pdf(NULL, width = ancho, height = alto)
+    on.exit(grDevices::dev.off())
+    print(ficha)
+    imagen <- grid::grid.get("GRID.rastergrob", grep = TRUE)
+    inherits(imagen, "rastergrob")
+  }
+  expect_true(es_imagen(6, 4.5))
+  expect_false(es_imagen(10, 8.6))
+})

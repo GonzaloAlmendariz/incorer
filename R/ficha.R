@@ -33,7 +33,8 @@
 #' @param region Una región, por código o nombre.
 #' @param n Número de indicadores en cada lista.
 #' @return Un gráfico compuesto con el paquete patchwork. El tamaño recomendado
-#'   para guardarlo es de 10 por 8.6 pulgadas.
+#'   para guardarlo es de 10 por 8.6 pulgadas. En un espacio menor, como el panel
+#'   de RStudio, la ficha se reduce completa si el paquete ragg está instalado.
 #' @seealso [informe_region()] para el detalle de los 42 indicadores.
 #' @examples
 #' \dontrun{
@@ -59,7 +60,7 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
   # Cada fila se compone aparte para que no compartan los ejes.
   filas <- list(cabecera, .g_ficha_pilares_y_serie(x),
                 .g_ficha_listas(region, edicion, n, x$total))
-  patchwork::wrap_plots(
+  ficha <- patchwork::wrap_plots(
     lapply(filas, .sin_margen),
     ncol = 1, heights = c(0.62, 1, 1)
   ) +
@@ -72,6 +73,52 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
         )
       )
     )
+  class(ficha) <- c("incore_ficha", class(ficha))
+  ficha
+}
+
+# La ficha se diseñó para esta medida, en pulgadas. En un espacio menor sus textos se
+# superponen, así que se dibuja completa y se reduce como una imagen.
+.medida_ficha <- c(10, 8.6)
+
+#' @export
+print.incore_ficha <- function(x, newpage = TRUE, ...) {
+  ficha <- x
+  class(ficha) <- setdiff(class(ficha), "incore_ficha")
+  if (isTRUE(newpage)) grid::grid.newpage()
+  libre <- c(grid::convertWidth(grid::unit(1, "npc"), "in", valueOnly = TRUE),
+             grid::convertHeight(grid::unit(1, "npc"), "in", valueOnly = TRUE))
+  if (all(libre >= 0.92 * .medida_ficha) ||
+        !requireNamespace("ragg", quietly = TRUE)) {
+    print(ficha, newpage = FALSE)
+    return(invisible(x))
+  }
+  destino <- grDevices::dev.cur()
+  capturar <- ragg::agg_capture(width = .medida_ficha[1],
+                                height = .medida_ficha[2], units = "in",
+                                res = 220)
+  captura <- grDevices::dev.cur()
+  imagen <- tryCatch({
+    print(ficha, newpage = FALSE)
+    capturar()
+  }, finally = {
+    grDevices::dev.off(captura)
+    grDevices::dev.set(destino)
+  })
+  escala <- min(libre / .medida_ficha)
+  grid::grid.raster(imagen,
+                    width = grid::unit(escala * .medida_ficha[1], "in"),
+                    height = grid::unit(escala * .medida_ficha[2], "in"))
+  invisible(x)
+}
+
+#' @export
+plot.incore_ficha <- function(x, ...) print(x, ...)
+
+# ggplot2::ggsave() dibuja con esta función.
+#' @exportS3Method grid::grid.draw
+grid.draw.incore_ficha <- function(x, recording = TRUE) {
+  print(x, newpage = FALSE)
 }
 
 .sin_margen <- function(grafico) {
