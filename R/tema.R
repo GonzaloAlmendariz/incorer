@@ -100,7 +100,8 @@ tema_incore <- function(base_size = 12,
                                                   base_family)) {
   tinta <- .color[["tinta"]]
   tinta2 <- .color[["tinta2"]]
-  ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
+  tema <- ggplot2::theme_minimal(base_size = base_size,
+                                 base_family = base_family) +
     ggplot2::theme(
       text = ggplot2::element_text(colour = tinta),
       plot.background = ggplot2::element_rect(fill = "white", colour = NA),
@@ -130,7 +131,7 @@ tema_incore <- function(base_size = 12,
       panel.spacing.x = ggplot2::unit(24, "pt"),
       panel.spacing.y = ggplot2::unit(16, "pt"),
       strip.clip = "off",
-      strip.text = ggplot2::element_text(face = "bold", hjust = 0,
+      strip.text = ggplot2::element_text(face = "bold", hjust = 0, vjust = 0,
                                          size = ggplot2::rel(0.88),
                                          margin = ggplot2::margin(4, 0, 6, 0)),
       legend.position = "top",
@@ -141,8 +142,11 @@ tema_incore <- function(base_size = 12,
       legend.title = ggplot2::element_text(colour = tinta2,
                                            size = ggplot2::rel(0.8)),
       legend.text = ggplot2::element_text(size = ggplot2::rel(0.88)),
-      legend.key.size = ggplot2::unit(12, "pt")
+      legend.key.size = ggplot2::unit(12, "pt"),
+      legend.key.spacing.x = ggplot2::unit(12, "pt")
     )
+  class(tema) <- c("incore_tema", class(tema))
+  tema
 }
 
 .paletas_discretas <- c("incorer", "ipe", "okabe_ito", "viridis")
@@ -204,6 +208,7 @@ tema_incore <- function(base_size = 12,
     values = .posicion_tonos(paleta, limites),
     na.value = "#EDE8EA",
     breaks = if (identical(limites, c(0, 10))) seq(0, 10, 2) else ggplot2::waiver(),
+    labels = .marca_eje,
     guide = ggplot2::guide_colourbar(
       theme = ggplot2::theme(
         legend.key.width = ggplot2::unit(120, "pt"),
@@ -259,7 +264,9 @@ tema_incore <- function(base_size = 12,
 .nota_fuente <- function(df, tipo = "valor") {
   if (tipo == "puntaje") return(.fuente_ipe())
   fuentes <- unique(sub("\\.$", "", df$fuente[!is.na(df$fuente)]))
-  fuentes <- unique(trimws(sub("\\.?\\s*Cálculos IPE$", "", fuentes)))
+  fuentes <- sub("\\.?\\s*C[aá]l?culos IPE$", "", fuentes)
+  # Un indicador puede tener varias fuentes, separadas por un punto y coma o un punto.
+  fuentes <- unique(trimws(unlist(strsplit(fuentes, ";|\\. "))))
   nota <- .fuente_ipe()
   if (length(fuentes)) {
     nota <- paste0(sub("\\.$", "", nota), ", con datos de ",
@@ -313,6 +320,13 @@ tema_incore <- function(base_size = 12,
     TRUE ~ dos
   )
   ifelse(is.na(x), "s. d.", trimws(salida))
+}
+
+# Números de los ejes, con el mismo separador de miles que los datos.
+.marca_eje <- function(x) {
+  texto <- format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+  texto[is.na(x)] <- NA
+  texto
 }
 
 # Paquetes que solo usan algunas funciones ----------------------------------------

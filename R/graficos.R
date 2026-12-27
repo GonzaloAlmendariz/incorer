@@ -88,7 +88,7 @@
   ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$region,
                                    fill = .data$region)) +
     ggplot2::geom_col(width = 0.72, show.legend = con_leyenda) +
-    .g_texto(
+    .g_texto_dentro(
       ggplot2::aes(label = .data$texto,
                    fontface = .data$letra,
                    hjust = ifelse(.data$valor < 0, 1.15, -0.2)),
@@ -98,11 +98,13 @@
     ggplot2::scale_x_continuous(
       limits = limites,
       breaks = if (is.null(limites)) ggplot2::waiver() else seq(0, 10, 2),
+      labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(
         if (any(df$valor < 0)) 0.12 else 0,
         if (is.null(limites)) 0.14 else 0.05
       ))
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = eje, y = NULL, caption = nota) +
     tema_incore() +
@@ -187,6 +189,7 @@
     escala +
     ggplot2::scale_x_continuous(limits = limites,
                                 breaks = .marcas_puntaje(limites)) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(subtitulo, ". ", texto_promedio, ": ",
@@ -273,12 +276,14 @@
 
   rotular <- paneles == 1 && !por_indicador && length(visibles) > 0 &&
     length(visibles) <= 12
+  espacio <- 0.05
   if (rotular) {
     fin <- df[df$frente, ]
     fin <- dplyr::slice_max(fin, .data$edicion, n = 1, by = "region")
     fin$rotulo <- paste(fin$region, .formato_valor(fin$valor, fin$unidad),
                         sep = "  ")
-    p <- p + .g_repel(
+    espacio <- min(max(0.017 * max(nchar(fin$rotulo)), 0.2), 0.36)
+    p <- p + .g_repel_dentro(
       data = fin, ggplot2::aes(label = .data$rotulo),
       hjust = 0, nudge_x = diff(range(ediciones)) * 0.025, direction = "y",
       size = 3.5, fontface = "bold", segment.colour = NA, seed = 1,
@@ -291,6 +296,8 @@
       scales = if (libre) "free_y" else "fixed",
       labeller = ggplot2::label_wrap_gen(25)
     )
+    # Con escala propia, los extremos quedan junto al borde y se cortaban.
+    if (libre) p <- p + ggplot2::coord_cartesian(clip = "off")
   }
 
   # Marcas que caben en el ancho de cada panel.
@@ -307,11 +314,13 @@
     ) +
     ggplot2::scale_x_continuous(
       breaks = marcas,
-      expand = ggplot2::expansion(mult = c(0.02, if (rotular) 0.25 else 0.05))
+      expand = ggplot2::expansion(mult = c(0.02, espacio))
     ) +
     ggplot2::scale_y_continuous(
       limits = limites,
-      breaks = if (libre) ggplot2::waiver() else .marcas_puntaje(limites)
+      breaks = if (libre) ggplot2::waiver() else .marcas_puntaje(limites),
+      n.breaks = if (libre && paneles > 3) 4 else 5,
+      labels = .marca_eje
     ) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = NULL, y = eje, linetype = NULL, caption = nota) +
@@ -469,21 +478,37 @@
 }
 
 # Un panel por indicador, con su escala. El nombre va en el rótulo del panel y la
-# unidad debajo, con letra corriente.
-.paneles_libres <- function(df) {
+# unidad debajo, con letra corriente. El rótulo reserva las líneas de la unidad, de
+# modo que el texto queda fuera del área de los datos.
+.paneles_libres <- function(df, columnas = 2L) {
   unidades <- unique(df[c("panel", "unidad_txt")])
-  unidades$lineas <- stringr::str_count(unidades$unidad_txt, "\n") + 1
+  unidades <- unidades[order(unidades$panel), ]
+  lineas <- stringr::str_count(unidades$unidad_txt, "\n") + 1
+  # Los paneles de una misma fila reservan el mismo espacio.
+  fila <- ceiling(seq_along(lineas) / columnas)
+  reserva <- stats::ave(lineas, fila, FUN = max)
+  unidades$reserva <- reserva
+  unidades$texto <- paste0(unidades$unidad_txt, strrep("\n", reserva - lineas))
+  rotulo <- stats::setNames(
+    paste0(unidades$panel, strrep("\n", reserva)), unidades$panel
+  )
   list(
-    .g_texto(data = unidades, inherit.aes = FALSE,
-             ggplot2::aes(-Inf, Inf, label = .data$unidad_txt), hjust = 0,
-             vjust = 1, size = 3.1, lineheight = 1.05,
-             colour = .color[["tinta2"]]),
-    ggplot2::facet_wrap(~panel, scales = "free", ncol = 2),
-    ggplot2::scale_y_discrete(
-      labels = NULL,
-      expand = ggplot2::expansion(add = c(0.45, 0.6 + 0.45 *
-                                            max(unidades$lineas)))
-    )
+    .g_texto_panel(data = unidades, inherit.aes = FALSE,
+                   ggplot2::aes(-Inf, Inf, label = .data$texto,
+                                vjust = -0.45 / .data$reserva), hjust = 0,
+                   size = 3.1, lineheight = 1.05,
+                   colour = .color[["tinta2"]]),
+    ggplot2::facet_wrap(~panel, scales = "free", ncol = columnas,
+                        labeller = ggplot2::as_labeller(rotulo)),
+    ggplot2::coord_cartesian(clip = "off"),
+    ggplot2::scale_x_continuous(labels = .marca_eje),
+    ggplot2::scale_y_discrete(labels = NULL,
+                              expand = ggplot2::expansion(add = 0.45)),
+    tema_incore(),
+    ggplot2::theme(panel.spacing.y = ggplot2::unit(6, "pt"),
+                   strip.text = ggplot2::element_text(
+                     margin = ggplot2::margin(4, 0, 5, 0)
+                   ))
   )
 }
 
@@ -529,7 +554,8 @@
   p <- if (libre) {
     p + .paneles_libres(df)
   } else {
-    p + ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2))
+    p + ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2)) +
+      tema_incore()
   }
   p +
     ggplot2::scale_colour_manual(
@@ -542,8 +568,7 @@
     ) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = if (libre) NULL else "Puntaje (0 a 10)", y = NULL,
-                  caption = nota) +
-    tema_incore()
+                  caption = nota)
 }
 
 # Distribución ------------------------------------------------------------------------
@@ -591,11 +616,10 @@
     } else {
       data.frame(valor = mean(df$valor))
     }
-    # En los paneles con unidad, la línea termina debajo de ese texto.
     p <- p + ggplot2::geom_segment(
       data = medias, inherit.aes = FALSE,
       ggplot2::aes(x = .data$valor, xend = .data$valor), y = -Inf,
-      yend = if (libre) 1.5 else Inf, linetype = "42", linewidth = 0.6,
+      yend = Inf, linetype = "42", linewidth = 0.6,
       colour = .color[["magenta"]]
     )
     subtitulo <- paste0(subtitulo, ". Línea punteada: promedio de las regiones")
@@ -603,14 +627,14 @@
   p <- if (libre) {
     p + .paneles_libres(df)
   } else {
-    p + ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2))
+    p + ggplot2::scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2)) +
+      tema_incore()
   }
   p +
     ggplot2::scale_fill_manual(values = colores, name = NULL) +
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = if (libre) NULL else "Puntaje (0 a 10)", y = NULL,
                   caption = nota) +
-    tema_incore() +
     ggplot2::theme(
       legend.position = if (isTRUE(leyenda) && paleta != "incorer") "top" else "none",
       panel.grid.major.y = ggplot2::element_blank()

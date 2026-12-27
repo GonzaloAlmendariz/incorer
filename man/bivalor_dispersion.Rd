@@ -5,7 +5,7 @@
 \title{Relación entre dos indicadores}
 \usage{
 bivalor_dispersion(
-  edicion,
+  edicion = NULL,
   ind_x,
   ind_y,
   regiones = "ALL",
@@ -20,7 +20,8 @@ bivalor_dispersion(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{ind_x, ind_y}{Indicadores de los ejes, por código, número o nombre.}
 

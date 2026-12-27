@@ -5,7 +5,7 @@
 \title{Ranking de regiones por puntaje general}
 \usage{
 general_barras(
-  edicion,
+  edicion = NULL,
   pilar = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -16,7 +16,8 @@ general_barras(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}
 

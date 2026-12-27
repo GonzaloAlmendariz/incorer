@@ -5,7 +5,7 @@
 \title{Radar de los seis pilares}
 \usage{
 general_radar(
-  edicion,
+  edicion = NULL,
   regiones = "AUTO3",
   usar_codigos = TRUE,
   max_regiones = 6,
@@ -16,7 +16,8 @@ general_radar(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{regiones}{Vector de códigos, nombres o grupos. Con \code{"AUTO3"} se eligen
 la región de mayor promedio, la central y la de menor promedio.}

@@ -106,6 +106,28 @@ function crearIndice(datos) {
     return pilares.map((p, i) => ({ p, aporte: (b[i].v - a[i].v) / pilares.length, ajustado: a[i].ajustado || b[i].ajustado }));
   };
 
+  // Puntaje general y puesto de cada región con otros pesos para los pilares, como en ponderar_pilares()
+  const perfiles = new Map();
+  const perfilesDe = (e) => {
+    if (!perfiles.has(e)) perfiles.set(e, datos.regiones.map((x) => pilaresCoherentes(e, x.c).map((p) => p.v)));
+    return perfiles.get(e);
+  };
+  const ponderar = (e, pesos) => {
+    const total = pesos.reduce((s, w) => s + w, 0);
+    return perfilesDe(e).map((v) => v.reduce((s, x, k) => s + x * pesos[k], 0) / total);
+  };
+  // Mejor puesto, puesto más bajo y proporción de veces que conserva el publicado, con todas las
+  // combinaciones en las que cada pilar pesa menos, igual o más, como en rango_puestos()
+  const rangos = (e, variacion) => {
+    const niveles = [1 - variacion, 1, 1 + variacion], publicado = puestosDe("GEN", e), n = niveles.length ** pilares.length;
+    const salida = publicado.map((p) => ({ mejor: p, menor: p, conserva: 0 }));
+    for (let c = 0; c < n; c++) {
+      const puestosCaso = puestos(ponderar(e, pilares.map((_, k) => niveles[Math.floor(c / niveles.length ** k) % niveles.length])));
+      salida.forEach((s, i) => { const p = puestosCaso[i]; s.mejor = Math.min(s.mejor, p); s.menor = Math.max(s.menor, p); s.conserva += (p === publicado[i]) / n; });
+    }
+    return salida;
+  };
+
   // Valor de un indicador con el que la región supera una meta de puntaje general, o null si no la alcanza
   const valorPara = (e, r, codigo, cambios, meta, { min, max, paso }) => {
     const s = escala(codigo, e), general = (v) => simular(e, r, { ...cambios, [codigo]: v }).at(-1).luego;
@@ -130,9 +152,51 @@ function crearIndice(datos) {
   const otraEscala = (codigo) =>
     datos.otra_escala.filter((x) => x.startsWith(`${codigo} `)).map((x) => Number(x.split(" ")[1]));
 
+  // Puntaje con la escala habitual del indicador, la de la edición más reciente que la usa
+  const conEscalaHabitual = (codigo, e) => {
+    const p = fila(codigo, "puntaje", e), otras = otraEscala(codigo);
+    if (!otras.includes(Number(e))) return p;
+    const s = [...datos.ediciones].reverse().filter((x) => !otras.includes(x)).map((x) => escala(codigo, x)).find(Boolean);
+    return fila(codigo, "valor", e).map((v, i) => (conDato(v) && conDato(p[i]) ? Math.min(10, Math.max(0, s.origen + s.pendiente * v)) : null));
+  };
+  // Aporte de cada pilar e indicador a la diferencia entre dos regiones, como en diferencia_regiones()
+  const diferencia = (e, a, b) => {
+    const [i, j] = [region(a), region(b)];
+    // Si los pilares publicados no cuadran con el general, algún indicador se publicó con otra escala
+    const puntajes = pilaresCoherentes(e, a).some((x) => x.ajustado) ? conEscalaHabitual : (c) => fila(c, "puntaje", e);
+    const partes = pilares.map((p) => {
+      const propios = indicadoresDe(p).map((x) => ({ c: x.c, f: puntajes(x.c, e) })).filter((x) => conDato(x.f[i]) && conDato(x.f[j]));
+      const indicadores = propios.map((x) => ({ c: x.c, a: x.f[i], b: x.f[j], aporte: (x.f[i] - x.f[j]) / propios.length / pilares.length }));
+      return { p, indicadores, aporte: indicadores.reduce((s, x) => s + x.aporte, 0) };
+    });
+    return { pilares: partes, indicadores: partes.flatMap((x) => x.indicadores), total: partes.reduce((s, x) => s + x.aporte, 0) };
+  };
+  // Promedio de las n regiones con mayor y con menor puntaje en cada edición, como en brecha_regiones().
+  // Usa los indicadores con dato en todas las ediciones y una misma escala.
+  const brechas = (desde, hasta, n = 5) => {
+    const ediciones = datos.ediciones.filter((x) => x >= desde && x <= hasta);
+    const usados = datos.indicadores.filter((i) => ediciones.every((x) => fila(i.c, "puntaje", x).some(conDato)));
+    const propios = Object.fromEntries(usados.map((i) => [i.c, ediciones.map((x) => conEscalaHabitual(i.c, x))]));
+    const junta = (partes) => ediciones.map((_, k) => datos.regiones.map((_, i) => promedio(partes.map((p) => p[k][i]))));
+    const conIndicadores = pilares.filter((p) => usados.some((i) => i.p === p));
+    const porPilar = Object.fromEntries(conIndicadores.map((p) => [p, junta(usados.filter((i) => i.p === p).map((i) => propios[i.c]))]));
+    const resumen = (filas) => {
+      const niveles = filas.map((f) => {
+        const orden = f.map((v, i) => i).filter((i) => conDato(f[i])).sort((a, b) => f[b] - f[a] || a - b);
+        if (orden.length < 2 * n) return { alto: null, bajo: null, brecha: null, altas: [], bajas: [] };
+        const [altas, bajas] = [orden.slice(0, n), orden.slice(-n)], [alto, bajo] = [altas, bajas].map((g) => promedio(g.map((i) => f[i])));
+        return { alto, bajo, brecha: alto - bajo, altas, bajas };
+      });
+      return { filas, niveles, inicio: niveles[0].brecha, fin: niveles.at(-1).brecha };
+    };
+    const salida = { GEN: resumen(junta(Object.values(porPilar))) };
+    for (const [c, f] of [...Object.entries(porPilar), ...Object.entries(propios)]) salida[c] = resumen(f);
+    return { ediciones, usados: usados.map((i) => i.c), de: salida };
+  };
+
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia,
     indicador: (c) => porCodigo.get(c),
   };
 }

@@ -5,7 +5,7 @@
 \title{Distribución de los puntajes por pilar}
 \usage{
 general_distribucion(
-  edicion,
+  edicion = NULL,
   modo = c("pilares", "general"),
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -17,7 +17,8 @@ general_distribucion(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{modo}{\code{"pilares"} muestra un diagrama por pilar y \code{"general"}, el del
 índice.}

@@ -73,3 +73,20 @@ table.table > :not(caption) > * > * { padding-right: 2rem; }
 }
 .fuente-datos { max-width: 76ch; margin: 1.6rem 0; padding: 1rem 1.25rem; border-radius: 8px; background: var(--codigo); }
 .fuente-datos p:last-child { margin: 0; }
+
+/* Teléfono */
+.aviso-ampliar { display: none; }
+@media (max-width: 767px) {
+  #quarto-document-content p, #quarto-document-content li { font-size: .92rem; }
+  #quarto-document-content figcaption { font-size: .8rem; }
+  /* El código se lee completo, sin desplazarlo ni taparlo con el botón de copiar. */
+  div.sourceCode pre.sourceCode, div.sourceCode code.sourceCode { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+  .code-copy-button { display: none; }
+  /* Al tocar un gráfico se amplía y se desplaza dentro de su marco. */
+  .aviso-ampliar { display: block; color: var(--tinta-3); }
+  figure > p { overflow-x: auto; }
+  figure img { cursor: zoom-in; }
+  figure img.es-ampliada { width: 760px !important; max-width: none; cursor: zoom-out; }
+  table col:first-child { width: 32% !important; }
+  table col:nth-child(2):last-child { width: 68% !important; }
+}

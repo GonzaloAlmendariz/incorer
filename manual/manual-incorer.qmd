@@ -28,8 +28,7 @@ execute:
   message: false
 knitr:
   opts_chunk:
-    dev: ragg_png
-    dpi: 160
+    fig.ext: webp
     fig.width: 8.4
     fig.height: 5.8
     out.width: "100%"
@@ -37,6 +36,16 @@ knitr:
 
 ```{r}
 #| include: false
+# Los gráficos van en WebP sin pérdida, que pesa cerca de la mitad que PNG.
+dibujar_webp <- function(filename, width, height, ...) {
+  ragg::agg_webp(filename, width, height, units = "in", res = 160)
+}
+knitr::opts_chunk$set(dev = "dibujar_webp")
+# La leyenda es también el texto alternativo de cada gráfico.
+knitr::opts_hooks$set(fig.cap = function(options) {
+  if (is.null(options$fig.alt)) options$fig.alt <- options$fig.cap
+  options
+})
 # Base guardada en el equipo, si se quiere generar el manual sin conexión.
 if (nzchar(Sys.getenv("INCORE_BASE"))) {
   incorer::incore_base(Sys.getenv("INCORE_BASE"))
@@ -53,6 +62,18 @@ En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore
 :::
 
 Este manual muestra un uso básico de cada función y las opciones que más se emplean. La lista completa de argumentos está en la ayuda de R, por ejemplo con `?general_barras`.
+
+::: {.aviso-ampliar}
+Al tocar un gráfico, se amplía.
+:::
+
+```{=html}
+<script>
+document.addEventListener("click", (e) => {
+  if (e.target.matches("figure img") && matchMedia("(max-width: 767px)").matches) e.target.classList.toggle("es-ampliada");
+});
+</script>
+```
 
 # Primeros pasos
 
@@ -89,6 +110,14 @@ Los nombres de las funciones tienen dos partes. La primera indica el dato y la s
 
 Para comparar dos ediciones están `general_cambio()`, `indc_cambio()` y `valor_cambio()`. La familia `bivalor_` compara dos o más indicadores entre sí.
 
+El primer argumento de casi todas las funciones es la edición. Si se omite, se usa la más reciente, y en las series, todas las disponibles. En ese caso los demás argumentos llevan su nombre:
+
+``` r
+general_barras()
+general_barras(pilar = "SAL")
+general_largo(resaltar = "Cusco")
+```
+
 ## IncoreR Web
 
 `explorar_incore()` abre en el navegador IncoreR Web, una página para consultar el índice sin escribir código.
@@ -104,20 +133,30 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Pantalla | Contenido |
 | --- | --- |
 | Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
-| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador |
+| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, con la definición del indicador |
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
-| Comparación | Hasta cinco regiones por pilar, por edición y por indicador |
+| Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
-| Relación | Dispersión de dos indicadores, correlación e indicadores más asociados |
+| Relación | Dispersión de dos indicadores, correlación, región con más influencia en ella e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
+| Brechas | Distancia entre las regiones con mayor y menor puntaje, por pilar e indicador |
+| Ponderación | Puntaje y puesto con otros pesos para los pilares, y rango de puestos de cada región |
 | Datos | Tabla ordenable y descarga en CSV |
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
-![Pantalla de inicio de IncoreR Web](explorador.png)
+![Pantalla de inicio de IncoreR Web](explorador.png){fig-alt="Pantalla de inicio de IncoreR Web"}
 
-![Pantalla Simulador de IncoreR Web](explorador-simulador.png)
+![Pantalla Panorama de IncoreR Web, con la anemia infantil](explorador-panorama.png){fig-alt="Pantalla Panorama de IncoreR Web, con la anemia infantil"}
 
-Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición y los valores simulados, de modo que se puede volver a la misma vista.
+![Pantalla Comparación de IncoreR Web](explorador-comparacion.png){fig-alt="Pantalla Comparación de IncoreR Web"}
+
+![Pantalla Brechas de IncoreR Web](explorador-brechas.png){fig-alt="Pantalla Brechas de IncoreR Web"}
+
+![Pantalla Simulador de IncoreR Web](explorador-simulador.png){fig-alt="Pantalla Simulador de IncoreR Web"}
+
+![Pantalla Ponderación de IncoreR Web](explorador-ponderacion.png){fig-alt="Pantalla Ponderación de IncoreR Web"}
+
+Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
 
 La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
 
@@ -324,7 +363,7 @@ general_media(2025, regiones = "gr_sur", promedio_nacional = TRUE)
 general_mapa(2025)
 ```
 
-Cada región lleva su nombre y su dato. En las regiones del interior donde el nombre no entra se escribe el código, que se explica al pie. Con `etiquetas = "texto"` se muestra solo el dato y con `"ninguna"`, el mapa sin rótulos.
+Cada región lleva su nombre y su dato. Si el nombre no entra en la región, se escribe a la izquierda del mapa, con una línea que lo une a ella. Con `etiquetas = "texto"` se muestra solo el dato y con `"ninguna"`, el mapa sin rótulos.
 
 En el puntaje, los límites de la escala de color son siempre 0 y 10, de modo que dos mapas se pueden comparar. El color cambia más rápido entre 3 y 8, donde está la mayoría de los puntajes generales.
 
@@ -375,7 +414,7 @@ general_cambio(2021, 2025)
 ```{r}
 #| fig-cap: "Puntaje general por región y edición"
 #| fig-height: 6.6
-general_heatmap(2016:2025, ordenar = "por_ultimo", anotar = TRUE)
+general_heatmap(2016:2025, anotar = TRUE)
 ```
 
 ### Radar
@@ -408,7 +447,11 @@ La caja contiene la mitad central de las regiones y la línea que la divide es l
 
 ## Puntaje de los indicadores
 
-Las funciones `indc_` usan el puntaje de 0 a 10. Las que comparan varios indicadores piden el pilar.
+Las funciones `indc_` usan el puntaje de 0 a 10. Las que muestran varios indicadores usan el pilar. Si `indicadores` los nombra, `pilar` se puede omitir:
+
+```{r}
+indc_tabla(2025, indicadores = c("SAL1", "SAL2"), regiones = "gr_sur")
+```
 
 ### Tabla
 
@@ -468,8 +511,7 @@ indc_heatmap("tiempo", indicador = "SAL3", ediciones = 2019:2025)
 ```{r}
 #| fig-cap: "Puntaje de los indicadores laborales en tres regiones, INCORE 2025"
 #| fig-height: 6.4
-indc_radar(2025, "LAB", regiones = c("Ica", "Piura", "Puno"),
-           etiquetas_indicadores = "nombre")
+indc_radar(2025, "LAB", regiones = c("Ica", "Piura", "Puno"))
 ```
 
 ### Dispersión y distribución
@@ -486,7 +528,7 @@ indc_distribucion(2025, "SAL")
 
 ## Valor de los indicadores
 
-Las funciones `valor_` usan la unidad original de cada indicador. La unidad aparece en el gráfico y la fuente, al pie. Cuando hay varios indicadores, cada uno tiene su panel y su escala, porque un porcentaje y un monto en soles no se pueden comparar en el mismo eje.
+Las funciones `valor_` usan la unidad original de cada indicador. La unidad aparece en el gráfico y la fuente, al pie. En las tablas con formato (`gt = TRUE`), la unidad va al pie si el dato no la muestra. Cuando hay varios indicadores, cada uno tiene su panel y su escala, porque un porcentaje y un monto en soles no se pueden comparar en el mismo eje.
 
 ### Tabla
 
@@ -519,7 +561,7 @@ valor_largo(2020:2025, "EDU", regiones = c("AQP", "CUS"))
 
 ### Cambio entre dos ediciones
 
-En `valor_cambio()`, el color considera el sentido del indicador. Una reducción de la anemia es una mejora.
+En `valor_cambio()`, el color considera el sentido del indicador. Una reducción de la anemia es una mejora. "Sin cambio" reúne las diferencias que, con los decimales del gráfico, se escriben como cero.
 
 ```{r}
 #| fig-cap: "Cambio de la anemia infantil entre las ediciones 2021 y 2025"
@@ -613,6 +655,35 @@ informe_region("Cusco", 2025, "cusco.docx")
 regiones_similares("Cusco", 2025, n = 4)
 ```
 
+## Diferencia entre dos regiones {#diferencia}
+
+El puntaje general es el promedio de seis pilares y cada pilar, el promedio de sus indicadores. Por eso la diferencia entre dos regiones se puede repartir de forma exacta entre ellos. `general_diferencia()` dibuja el reparto. En 2025 Moquegua tiene 3.17 puntos más que Puno, y los seis pilares favorecen a Moquegua.
+
+```{r}
+#| fig-cap: "Aporte de cada pilar a la diferencia entre Moquegua y Puno, INCORE 2025"
+#| fig-height: 3.6
+general_diferencia(2025, "Moquegua", "Puno")
+```
+
+Con un pilar, el gráfico muestra sus indicadores. En Instituciones, la conflictividad social favorece a Puno.
+
+```{r}
+#| fig-cap: "Aporte de los indicadores de Instituciones a la diferencia entre Moquegua y Puno, INCORE 2025"
+#| fig-height: 4.4
+general_diferencia(2025, "Moquegua", "Puno", pilar = "INS")
+```
+
+`diferencia_regiones()` devuelve los mismos datos en una tabla. Un aporte positivo favorece a la primera región.
+
+```{r}
+diferencia_regiones(2025, "Moquegua", "Puno") |>
+  dplyr::filter(nivel == "Indicador") |>
+  dplyr::slice_max(aporte, n = 5) |>
+  dplyr::select(nombre, puntaje_region, puntaje_otra, aporte)
+```
+
+El reparto es un cálculo propio y no un dato del IPE. Describe cómo se forma el índice y no indica la causa de la diferencia.
+
 ## Simulación
 
 `simular_puntaje()` calcula el puntaje que tendría una región si cambiara el valor de uno o más indicadores. Los nuevos valores van en la unidad original. El ejemplo supone que en Puno la anemia baja a 35 % y el acceso a saneamiento sube a 70 %.
@@ -624,6 +695,76 @@ simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
 ```
 
 Todo lo demás se mantiene igual, también en las otras regiones. El resultado describe un escenario y no predice lo que ocurrirá.
+
+# Brecha entre regiones {#brechas}
+
+El puntaje promedio puede subir mientras algunas regiones se alejan de las demás. `brecha_regiones()` calcula en cada edición el puntaje promedio de las cinco regiones más altas y el de las cinco más bajas. La diferencia entre ambos es la brecha. `n` cambia el número de regiones de cada grupo.
+
+```{r}
+brecha_regiones(c(2016, 2025)) |>
+  dplyr::select(nombre, edicion, superior, inferior, brecha)
+```
+
+`general_brechas()` dibuja la evolución. De 2016 a 2025 la brecha de Infraestructura bajó de 3.90 a 2.88 puntos. La de Salud subió de 2.77 a 3.36, porque las regiones más altas avanzaron más que las más bajas.
+
+```{r}
+#| fig-cap: "Brecha entre regiones por pilar, INCORE 2016 a 2025"
+#| fig-height: 6.2
+general_brechas(2016:2025)
+```
+
+Con `region`, una línea discontinua muestra dónde está esa región. `brecha_regiones()` agrega su distancia al promedio de las regiones más altas.
+
+```{r}
+#| fig-cap: "Puno y la brecha entre regiones por pilar, INCORE 2016 a 2025"
+#| fig-height: 6.2
+general_brechas(2016:2025, region = "Puno")
+```
+
+Con un pilar, el gráfico muestra cada uno de sus indicadores.
+
+```{r}
+#| fig-cap: "Brecha entre regiones en los indicadores de Salud, INCORE 2018 a 2025"
+#| fig-height: 7
+general_brechas(2018:2025, pilar = "SAL")
+```
+
+Hay dos condiciones para interpretar estos resultados:
+
+- El índice agregó indicadores en 2017, 2018 y 2021. Para que la brecha no cambie por ese motivo, el cálculo usa solo los que tienen dato en todas las ediciones elegidas, y sus puntajes pueden diferir de los publicados. Si el periodo empieza en 2021, se usan los 42.
+- Un puntaje no pasa de 10. Cuando las regiones más altas se acercan a ese límite, la brecha se reduce aunque el valor del indicador siga aumentando en ellas.
+
+# Peso de los pilares {#ponderacion}
+
+En el INCORE los seis pilares pesan lo mismo. Es una decisión del índice, y con otros pesos algunas regiones cambian de puesto. Las funciones de esta parte miden ese cambio. Sus resultados son un cálculo propio y no datos del IPE.
+
+## Rango de puestos
+
+`rango_puestos()` calcula el puesto de cada región con 729 combinaciones, en las que cada pilar pesa 0.5, 1 o 1.5. `variacion` cambia esa amplitud. La columna `conserva` es la proporción de combinaciones en las que la región mantiene su puesto publicado.
+
+```{r}
+rango_puestos(2025) |>
+  dplyr::filter(region %in% c("Arequipa", "Cusco", "Madre de Dios"))
+```
+
+`general_ponderacion()` dibuja los rangos. Arequipa ocupa el puesto 3 en todas las combinaciones. Madre de Dios, que figura en el puesto 15, va del 9 al 19.
+
+```{r}
+#| fig-cap: "Rango de puestos según el peso de los pilares, INCORE 2025"
+#| fig-height: 6.8
+general_ponderacion(2025, resaltar = "Madre de Dios")
+```
+
+Los rangos que se superponen corresponden a regiones cuyo orden depende de los pesos. Entre los puestos 12 y 19, una diferencia de uno o dos puestos no basta para afirmar que una región es más competitiva que otra. El rango no incluye el error de muestreo de las encuestas ni la elección de los indicadores.
+
+## Puntaje con otros pesos
+
+`ponderar_pilares()` calcula el puntaje y el puesto con los pesos que se indiquen. Los pilares que no se mencionan pesan 1. En el ejemplo, Educación y Salud pesan el doble que los demás.
+
+```{r}
+ponderar_pilares(2025, c(EDU = 2, SAL = 2)) |>
+  head(8)
+```
 
 # Presentación
 
@@ -673,6 +814,8 @@ ggsave("cusco.png", ficha_region("Cusco", 2025), width = 10, height = 8.6)
 tabla <- general_tabla(2023:2025, gt = TRUE)
 gt::gtsave(tabla, "ranking.docx")
 ```
+
+Los textos de cada gráfico se ajustan al tamaño del archivo o del panel de RStudio. El título y la fuente se reparten en renglones, y los nombres de las regiones se reducen si no hay espacio. Con las 25 regiones conviene un alto de 6 pulgadas o más. La ficha está diseñada para 10 × 8.6 pulgadas y en un espacio menor se reduce completa.
 
 # Referencia
 

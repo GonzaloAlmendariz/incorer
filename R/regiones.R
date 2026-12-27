@@ -97,7 +97,18 @@ resolver_regiones_grupos <- function(regiones = "ALL", usar_codigos = TRUE) {
            ". Grupos disponibles: ",
            paste(names(.incorer$grupos), collapse = ", "), ".", call. = FALSE)
     }
-    .no_encontrado(x[is.na(salida)], "la región", dic$nombre)
+    faltan <- x[is.na(salida)]
+    if (any(.simplificar(faltan) %in% c("lima", "callao", "lima metropolitana"))) {
+      stop("El INCORE divide Lima en dos: \"Lima*\" reúne la provincia de Lima y ",
+           "el Callao, y \"Lima Provincias\", las demás provincias.", call. = FALSE)
+    }
+    grupo <- intersect(paste0("gr_", .simplificar(faltan)), names(.incorer$grupos))
+    if (length(grupo)) {
+      stop("No se reconoce la región: ", paste(faltan, collapse = ", "),
+           ". Los grupos de regiones se escriben con \"gr_\": ",
+           paste0("\"", grupo, "\"", collapse = ", "), ".", call. = FALSE)
+    }
+    .no_encontrado(faltan, "la región", dic$nombre, "catalogo_region()")
   }
   unique(salida)
 }

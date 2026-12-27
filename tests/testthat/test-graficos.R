@@ -99,3 +99,57 @@ test_that("el tramo del eje contiene todos los puntajes", {
     expect_no_warning(ggplot2::ggplot_build(p))
   }
 })
+
+test_that("el pilar se deduce de los indicadores", {
+  usar_base_sintetica()
+  con <- indc_largo(2020:2025, "SAL", indicadores = c("SAL1", "SAL2"))
+  sin <- indc_largo(2020:2025, indicadores = c("SAL1", "SAL2"))
+  expect_equal(sin$data, con$data)
+  expect_equal(sin$labels$title, con$labels$title)
+  expect_error(indc_largo(2020:2025, indicadores = c("SAL1", "EDU1")),
+               "pilares distintos: Salud, Educación")
+  expect_error(indc_largo(2020:2025), "Falta `pilar`")
+})
+
+test_that("un argumento ausente se nombra con un ejemplo", {
+  usar_base_sintetica()
+  expect_error(indc_barras(2025), "Falta `indicador`, por ejemplo")
+  expect_error(general_cambio(), "Falta `desde`, por ejemplo desde = 2025")
+})
+
+test_that("sin edición se usa la más reciente, y sin ediciones, todas", {
+  usar_base_sintetica()
+  todas <- sort(unique(leer_incore()$edicion))
+  ultima <- max(todas)
+  expect_equal(general_barras()$data, general_barras(ultima)$data)
+  expect_equal(general_barras()$labels$subtitle, general_barras(ultima)$labels$subtitle)
+  expect_equal(general_mapa()$labels$subtitle, general_mapa(ultima)$labels$subtitle)
+  expect_equal(indc_barras(indicador = "SAL2")$data, indc_barras(ultima, "SAL2")$data)
+  expect_equal(general_largo()$data, general_largo(todas)$data)
+  expect_equal(general_puestos()$data, general_puestos(todas)$data)
+  expect_equal(valor_largo(indicadores = "SAL2")$data,
+               valor_largo(todas, indicadores = "SAL2")$data)
+  expect_equal(brecha_regiones(), brecha_regiones(todas))
+  expect_equal(general_cambio(ultima - 1)$data,
+               general_cambio(ultima - 1, ultima)$data)
+})
+
+test_that("un cambio que se escribe como cero no es mejora ni retroceso", {
+  df <- tibble::tibble(region = rep(c("Cusco", "Puno", "Ica"), each = 2),
+                       edicion = rep(c(2024, 2025), 3),
+                       valor = c(5, 5.001, 5, 6, 5, 4))
+  p <- .g_cambio(df, c(2024, 2025), "a", "b", "c", "d", .puntaje)
+  expect_equal(as.character(p$data$efecto), c("Sin cambio", "Mejora", "Retroceso"))
+})
+
+test_that("los ejes separan los miles y respetan los datos ausentes", {
+  expect_equal(.marca_eje(c(0, 1000, NA)), c("0", "1,000", NA))
+})
+
+test_that("la nota nombra cada fuente una vez", {
+  usar_base_sintetica()
+  df <- data.frame(fuente = c("INEI. Cálculos IPE.", "INEI; SBS. Cálculos IPE.",
+                              "Adex. INEI. Cálculos IPE"),
+                   edicion = 2025, anio = NA, valor = 1)
+  expect_match(.nota_fuente(df), "con datos de INEI; SBS; Adex\\.$")
+})

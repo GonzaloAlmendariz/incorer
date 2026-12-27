@@ -4,9 +4,9 @@
 #'
 #' Genera IncoreR Web, una página para consultar el índice sin escribir código, y
 #' la abre en el navegador. Parte de una pantalla de inicio y tiene
-#' siete secciones: panorama, región, comparación, matriz, relación entre
-#' indicadores, simulador y datos. Cada una muestra el código de R que produce el mismo
-#' resultado con el paquete.
+#' nueve secciones: panorama, región, comparación, matriz, relación entre
+#' indicadores, brechas, simulador, ponderación y datos. Cada una muestra el código
+#' de R que produce el mismo resultado con el paquete.
 #'
 #' La dirección terminada en `#/muestra` abre una vista breve, sin menú, para
 #' insertarla en otra página con un `iframe`.
@@ -24,8 +24,8 @@
 #' @param edicion Edición elegida al abrir la página. Con `NULL` es la más
 #'   reciente.
 #' @param pantalla Pantalla inicial: `"inicio"`, `"panorama"`, `"region"`,
-#'   `"comparacion"`, `"matriz"`, `"relacion"`, `"simulador"`, `"datos"` o
-#'   `"acerca"`. Con `NULL` es "panorama" si se indica un indicador, "region" si
+#'   `"comparacion"`, `"matriz"`, `"relacion"`, `"brechas"`,
+#'   `"simulador"`, `"ponderacion"`, `"datos"` o `"acerca"`. Con `NULL` es "panorama" si se indica un indicador, "region" si
 #'   se indica solo una región e "inicio" en los demás casos.
 #' @return La ruta del archivo, de forma invisible.
 #' @examples
@@ -63,7 +63,7 @@ explorar_incore <- function(archivo = NULL, abrir = interactive(),
 .explorador_inicio <- function(region = NULL, indicador = NULL, edicion = NULL,
                                pantalla = NULL) {
   pantallas <- c("inicio", "panorama", "region", "comparacion", "matriz",
-                 "relacion", "simulador", "datos", "acerca")
+                 "relacion", "brechas", "simulador", "ponderacion", "datos", "acerca")
   if (is.null(pantalla)) {
     pantalla <- if (!is.null(indicador)) "panorama" else
       if (!is.null(region)) "region" else "inicio"

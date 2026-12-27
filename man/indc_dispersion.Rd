@@ -6,7 +6,7 @@
 \title{Valores de cada región en los indicadores de un pilar}
 \usage{
 indc_dispersion(
-  edicion,
+  edicion = NULL,
   pilar,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -23,7 +23,7 @@ indc_dispersion(
 )
 
 valor_dispersion(
-  edicion,
+  edicion = NULL,
   pilar,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -35,7 +35,8 @@ valor_dispersion(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{pilar}{Pilar, por código o nombre.}
 

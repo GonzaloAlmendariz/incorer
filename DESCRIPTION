@@ -1,7 +1,7 @@
 Package: incorer
 Type: Package
 Title: Datos y Gráficos del Índice de Competitividad Regional (INCORE)
-Version: 0.6.0
+Version: 0.8.0
 Authors@R: 
     person("Gonzalo", "Almendariz Villanueva",
            email = "gonzaloalmendariz@gmail.com",
@@ -14,7 +14,8 @@ Description: Lee la base abierta del Índice de Competitividad Regional
     una página web interactiva para consultar el índice sin escribir código. El
     paquete es independiente del IPE.
 License: MIT + file LICENSE
-URL: https://github.com/GonzaloAlmendariz/incorer
+URL: https://github.com/GonzaloAlmendariz/incorer,
+    https://gonzaloalmendariz.github.io/ladatafora/incorer.html
 BugReports: https://github.com/GonzaloAlmendariz/incorer/issues
 Encoding: UTF-8
 Language: es
@@ -26,6 +27,7 @@ Imports:
     ggplot2 (>= 3.5.0),
     ggrepel,
     grDevices,
+    grid,
     jsonlite,
     readxl,
     rlang,

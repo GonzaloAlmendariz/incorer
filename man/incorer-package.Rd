@@ -28,6 +28,7 @@ consultar el índice sin escribir código, \code{\link[=explorar_incore]{explora
 Useful links:
 \itemize{
   \item \url{https://github.com/GonzaloAlmendariz/incorer}
+  \item \url{https://gonzaloalmendariz.github.io/ladatafora/incorer.html}
   \item Report bugs at \url{https://github.com/GonzaloAlmendariz/incorer/issues}
 }
 

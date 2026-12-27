@@ -43,9 +43,15 @@ catalogo_pilar <- function() {
 #' @export
 catalogo_indicador <- function() {
   df <- .catalogo_2025()
-  propios <- .incorer$nombres[df$codigo]
-  if (!is.null(propios)) df$nombre <- dplyr::coalesce(unname(propios), df$nombre)
-  df
+  propios <- .incorer$indicadores
+  if (is.null(propios)) return(df)
+  i <- match(df$codigo, propios$codigo)
+  df$nombre <- dplyr::coalesce(propios$nombre[i], df$nombre)
+  # Los indicadores nuevos van al final de su pilar.
+  nuevos <- propios[!propios$codigo %in% df$codigo, c("codigo", "nombre")]
+  df <- rbind(df, nuevos)
+  pilar <- match(substr(df$codigo, 1, 3), catalogo_pilar()$codigo)
+  df[order(pilar, suppressWarnings(as.integer(substring(df$codigo, 4)))), ]
 }
 
 .catalogo_2025 <- function() {
@@ -196,36 +202,101 @@ traducir_codigo <- function(x, dic) {
   salida
 }
 
-# El número al inicio del nombre ("5.2") identifica al indicador aunque cambie
-# la redacción entre ediciones.
+# Código de cada indicador que escribe el usuario, por número o por nombre.
 .codigo_desde_nombre <- function(x) {
   dic <- catalogo_indicadores()
-  numero <- stringr::str_match(x, "^\\s*(\\d+\\.\\d+)")[, 2]
-  salida <- dic$codigo[match(numero, dic$numero)]
-  salida[is.na(numero)] <- NA_character_
-  # Sin número se compara el nombre con el de la base en uso y con el de 2025.
-  sin_numero <- is.na(salida)
-  buscado <- .simplificar(.etiqueta_indicador(x[sin_numero]))
+  # Un número puede pasar de un indicador retirado a otro. Vale el vigente.
+  propios <- .incorer$indicadores
+  if (!is.null(propios)) {
+    dic <- dic[order(dic$codigo %in% propios$codigo[!propios$vigente]), ]
+  }
   inicial <- .catalogo_2025()
-  salida[sin_numero] <- dplyr::coalesce(
+  numero <- stringr::str_match(x, "^\\s*(\\d+\\.\\d+)")[, 2]
+  buscado <- .simplificar(.etiqueta_indicador(x))
+  salida <- dplyr::coalesce(
     dic$codigo[match(buscado, .simplificar(dic$etiqueta))],
     inicial$codigo[match(buscado,
-                         .simplificar(.etiqueta_indicador(inicial$nombre)))]
+                         .simplificar(.etiqueta_indicador(inicial$nombre)))],
+    ifelse(is.na(numero), NA_character_, dic$codigo[match(numero, dic$numero)])
   )
   salida[.simplificar(x) == "general"] <- "GEN"
   salida
 }
 
-.no_encontrado <- function(x, que, opciones) {
-  cercanas <- unique(unlist(lapply(x, function(v) {
-    opciones[grepl(.simplificar(v), .simplificar(opciones), fixed = TRUE) |
-               agrepl(.simplificar(v), .simplificar(opciones),
-                      max.distance = 0.2)]
-  })))
+# Palabras que distinguen a un indicador, sin artículos ni preposiciones.
+.palabras <- function(x) {
+  x <- strsplit(.simplificar(.etiqueta_indicador(x)), "[^a-z0-9]+")[[1]]
+  unique(x[nchar(x) > 3 & !x %in% c("para", "como", "entre", "desde", "sobre")])
+}
+
+# Código de los indicadores de una base. El IPE puede renumerarlos al agregar o
+# retirar alguno, así que el nombre vale más que el número. El número solo
+# identifica a un indicador que cambió de redacción: los nombres comparten
+# palabras o la unidad es la misma. Lo demás es un indicador nuevo y recibe el
+# código siguiente de su pilar.
+.codigos_base <- function(df) {
+  inicial <- .catalogo_2025()
+  inicial$numero <- stringr::str_extract(inicial$nombre, "^\\d+\\.\\d+")
+  nombres <- .simplificar(.etiqueta_indicador(inicial$nombre))
+  es_valor <- !df$unidad %in% .puntaje
+
+  u <- unique(df[c("indicador", "pilar_cod")])
+  u <- u[!is.na(u$indicador) & .simplificar(u$indicador) != "general", ]
+  u$numero <- stringr::str_match(u$indicador, "^\\s*(\\d+\\.\\d+)")[, 2]
+  u$codigo <- inicial$codigo[match(.simplificar(.etiqueta_indicador(u$indicador)),
+                                   nombres)]
+  ediciones <- function(i) unique(df$edicion[df$indicador %in% i])
+  unidades <- function(i) {
+    unique(.simplificar(df$unidad[df$indicador %in% i & es_valor]))
+  }
+
+  pendientes <- which(is.na(u$codigo))
+  pendientes <- pendientes[order(numeric_version(
+    ifelse(is.na(u$numero[pendientes]), "0", u$numero[pendientes])
+  ))]
+  for (i in pendientes) {
+    candidato <- inicial$codigo[match(u$numero[i], inicial$numero,
+                                      incomparables = NA)]
+    if (is.na(candidato)) next
+    iguales <- u$indicador[u$codigo %in% candidato]
+    if (any(ediciones(iguales) %in% ediciones(u$indicador[i]))) next
+    a <- .palabras(u$indicador[i])
+    b <- .palabras(inicial$nombre[inicial$codigo == candidato])
+    comunes <- length(intersect(a, b)) / max(1, min(length(a), length(b)))
+    misma_unidad <- length(iguales) > 0 &&
+      any(unidades(u$indicador[i]) %in% unidades(iguales))
+    if (comunes >= 0.3 || misma_unidad) u$codigo[i] <- candidato
+  }
+
+  for (i in pendientes[is.na(u$codigo[pendientes])]) {
+    pilar <- u$pilar_cod[i]
+    if (is.na(pilar) || pilar == "GEN") next
+    usados <- c(inicial$codigo, u$codigo)
+    usados <- usados[startsWith(dplyr::coalesce(usados, ""), pilar)]
+    u$codigo[i] <- paste0(pilar, max(as.integer(substring(usados, 4))) + 1L)
+  }
+
+  salida <- u$codigo[match(df$indicador, u$indicador)]
+  salida[.simplificar(df$indicador) == "general"] <- "GEN"
+  salida
+}
+
+# Las opciones que contienen el texto van antes que las de escritura parecida.
+.cercanas <- function(x, opciones) {
+  unlist(lapply(.simplificar(x), function(v) {
+    simple <- .simplificar(opciones)
+    contiene <- grepl(v, simple, fixed = TRUE)
+    if (any(contiene)) return(which(contiene))
+    which(agrepl(v, simple, max.distance = 0.2))
+  }))
+}
+
+.no_encontrado <- function(x, que, opciones, lista, rotulos = opciones) {
+  cercanas <- unique(rotulos[.cercanas(x, opciones)])
   sugerencia <- if (length(cercanas) && length(cercanas) <= 6) {
     paste0(" Opciones parecidas: ", paste(cercanas, collapse = "; "), ".")
   } else {
-    ""
+    paste0(" La lista completa está en ", lista, ".")
   }
   stop("No se reconoce ", que, ": ", paste(x, collapse = ", "), ".",
        sugerencia, call. = FALSE)
@@ -241,15 +312,24 @@ traducir_codigo <- function(x, dic) {
          paste0(.siglas_ipe[partes[, 2]], partes[, 3]))
 }
 
+# Código de cada pilar, o NA si no es un pilar.
+.hallar_pilar <- function(x, usar_codigos = TRUE) {
+  salida <- .buscar_pilar(x)
+  if (!isTRUE(usar_codigos)) return(salida)
+  codigos <- catalogo_pilar()$codigo
+  dplyr::coalesce(
+    codigos[match(.desde_siglas_ipe(toupper(trimws(x))), codigos)], salida
+  )
+}
+
+.es_pilar <- function(x, usar_codigos = TRUE) {
+  !is.na(.hallar_pilar(as.character(x), usar_codigos))
+}
+
 .codigo_pilar <- function(x, usar_codigos = TRUE) {
   x <- as.character(x)
   dic <- catalogo_pilar()
-  salida <- .buscar_pilar(x)
-  if (isTRUE(usar_codigos)) {
-    por_codigo <- dic$codigo[match(.desde_siglas_ipe(toupper(trimws(x))),
-                                   dic$codigo)]
-    salida <- dplyr::coalesce(por_codigo, salida)
-  }
+  salida <- .hallar_pilar(x, usar_codigos)
   if (anyNA(salida)) {
     stop("No se reconoce el pilar: ", paste(x[is.na(salida)], collapse = ", "),
          ". Opciones: ",
@@ -274,7 +354,9 @@ traducir_codigo <- function(x, dic) {
     salida <- dplyr::coalesce(por_codigo, salida)
   }
   if (anyNA(salida)) {
-    .no_encontrado(x[is.na(salida)], "el indicador", dic$etiqueta)
+    .no_encontrado(x[is.na(salida)], "el indicador", dic$etiqueta,
+                   "catalogo_indicadores()",
+                   paste0(dic$etiqueta, " (", dic$codigo, ")"))
   }
   salida <- unique(salida)
   if (!is.null(pilar)) {
@@ -289,7 +371,11 @@ traducir_codigo <- function(x, dic) {
 
 .un_indicador <- function(x, usar_codigos = TRUE, pilar = NULL,
                           nombre = "indicador") {
-  if (is.null(x) || length(x) != 1L) {
+  if (is.null(x)) {
+    stop("Falta `", nombre, "`, por ejemplo ", nombre, " = \"EDU2\". ",
+         "La lista completa está en catalogo_indicadores().", call. = FALSE)
+  }
+  if (length(x) != 1L) {
     stop("`", nombre, "` debe ser un solo indicador, por ejemplo \"EDU2\". ",
          "La lista completa está en catalogo_indicadores().", call. = FALSE)
   }
@@ -297,11 +383,31 @@ traducir_codigo <- function(x, dic) {
 }
 
 .un_pilar <- function(x, usar_codigos = TRUE) {
-  if (is.null(x) || length(x) != 1L) {
+  if (is.null(x)) {
+    stop("Falta `pilar`, por ejemplo pilar = \"EDU\". ",
+         "La lista completa está en catalogo_pilar().", call. = FALSE)
+  }
+  if (length(x) != 1L) {
     stop("`pilar` debe ser un solo pilar, por ejemplo \"EDU\". ",
          "La lista completa está en catalogo_pilar().", call. = FALSE)
   }
   .codigo_pilar(x, usar_codigos)
+}
+
+# Pilar indicado o, si falta, el de los indicadores pedidos.
+.pilar_de <- function(pilar, indicadores, usar_codigos = TRUE) {
+  if (!is.null(pilar) || is.null(indicadores) || identical(indicadores, "ALL")) {
+    return(.un_pilar(pilar, usar_codigos))
+  }
+  dic <- catalogo_indicadores()
+  codigos <- .codigo_indicador(indicadores, usar_codigos)
+  pilares <- unique(dic$pilar_cod[match(codigos, dic$codigo)])
+  if (length(pilares) > 1) {
+    stop("Los indicadores pertenecen a pilares distintos: ",
+         paste(.nombre_pilar(pilares), collapse = ", "),
+         ". Este gráfico admite indicadores de un solo pilar.", call. = FALSE)
+  }
+  pilares
 }
 
 # Indicadores de un pilar: todos o los que se pidan, en el orden del índice.

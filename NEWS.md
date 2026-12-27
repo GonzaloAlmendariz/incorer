@@ -1,3 +1,166 @@
+# incorer 0.8.0
+
+Brecha entre regiones:
+
+* `brecha_regiones()` compara en cada edición el puntaje de las regiones más altas
+  con el de las más bajas, en el índice, los pilares o los indicadores.
+  `general_brechas()` dibuja su evolución. El cálculo usa solo los indicadores con
+  dato en todas las ediciones elegidas y una misma escala.
+  Con `region` se agrega una región y su distancia a las más altas.
+* IncoreR Web tiene la pantalla "Brechas", con la evolución, las regiones de cada
+  grupo y el cambio por pilar o indicador.
+  También indica cuánto le falta a la región elegida para alcanzar el promedio de las
+  de mayor puntaje. "Región" tiene un acceso directo.
+
+Diferencia entre dos regiones:
+
+* `diferencia_regiones()` reparte la diferencia del puntaje general entre los pilares
+  y los indicadores, y `general_diferencia()` lo dibuja. Los aportes suman la
+  diferencia exacta.
+* IncoreR Web muestra ese reparto en "Comparación", con los indicadores que más
+  favorecen a cada región. En el teléfono, la tabla de tres regiones cabe completa.
+  La tarjeta se descarga como imagen.
+
+Uso sin indicar la edición:
+
+* `edicion` y `ediciones` se pueden omitir. `general_barras()` usa la más reciente de
+  la base y `general_largo()`, todas. `general_cambio(2021)` compara con la más
+  reciente. Las llamadas que ya indicaban la edición no cambian.
+
+Ediciones nuevas del INCORE:
+
+* Los indicadores se reconocen por su nombre. Antes valía el número, y si el IPE
+  retiraba uno y renumeraba el resto, el paquete comparaba indicadores distintos.
+* Un indicador nuevo recibe el código siguiente de su pilar, por ejemplo `LAB8`, y
+  aparece en las tablas, los gráficos, el informe e IncoreR Web.
+* `incore_base()` lee la base en el momento e informa qué indicadores son nuevos,
+  cambiaron de nombre o ya no tienen dato. Un archivo que no es del INCORE no
+  reemplaza la base en uso.
+* La lectura admite otros encabezados, títulos sobre la tabla, los datos en otra
+  hoja y números con coma decimal.
+
+Manual:
+
+* Pesa la mitad (8 MB en lugar de 17). En el teléfono el código se lee completo y los
+  gráficos se amplían al tocarlos. Todas las imágenes tienen texto alternativo.
+
+Informe:
+
+* Empieza con un resumen escrito de la región, igual al de IncoreR Web.
+* Incluye la brecha entre regiones, con la distancia de la región a las de mayor
+  puntaje y su evolución por pilar.
+* En el teléfono, el nombre del indicador ocupa todo el ancho y el gráfico de rangos
+  tiene letra más grande.
+* En la primera edición, donde no hay evolución, la ficha y el informe muestran el
+  puntaje de la región entre las demás.
+* En Word, las tablas ya no se dividen entre páginas ni se separan de su título.
+* Cada página lleva la fuente y su número al pie, y las imágenes tienen texto
+  alternativo. Los puestos sin dato aparecen como "s. d.".
+
+Mapas:
+
+* En `general_mapa()`, `indc_mapa()` y `valor_mapa()`, todas las regiones llevan su
+  nombre completo. Los rótulos que no entran en la región van a la izquierda del
+  mapa, con una línea que los une a ella. Ya no se usan códigos al pie.
+* La escala de color va arriba a la izquierda, donde no tapa los rótulos.
+
+Tamaño de los gráficos:
+
+* El título, el subtítulo y la fuente se reparten en renglones según el ancho real.
+  Antes se cortaban en un panel pequeño, como el de RStudio.
+* Los nombres de las regiones y los títulos de ejes y paneles se reducen cuando no
+  hay espacio suficiente, para que no se superpongan.
+* En un gráfico con menos área que 5.8 por 5.2 pulgadas, la letra, los puntos y las
+  líneas se reducen en la misma proporción. Los datos conservan su espacio en el
+  panel de RStudio de una laptop.
+  Si hay demasiados paneles para el alto disponible, un aviso indica el recomendado.
+* En `valor_largo()` las líneas ya no se cortan en el borde de su panel y los ejes
+  llevan menos marcas.
+* En un gráfico angosto, la leyenda se reparte en filas, y los nombres y valores junto
+  a los datos se reducen. Antes se cortaban en el borde.
+* En un mapa pequeño, los nombres se reducen con él y no salen de su región.
+* `ficha_region()` se reduce completa en un espacio menor que el recomendado. Antes
+  sus textos se superponían.
+
+Mensajes de error:
+
+* `indc_barras()` y `valor_barras()` aceptan el indicador en segundo lugar, como
+  `indc_barras(2025, "SAL2")`. Antes respondían que no era un pilar.
+* Los errores sugieren el indicador con su código, el grupo de regiones y la parte de
+  Lima que corresponde.
+
+Gráficos por indicador:
+
+* En `indc_largo()`, `valor_largo()`, `indc_distribucion()`, `valor_distribucion()` e
+  `indc_radar()`, `pilar` se puede omitir si `indicadores` los nombra.
+* `indc_tabla()` y `valor_tabla()` también deducen el pilar. Con `gt = TRUE`, el valor
+  que no muestra su unidad la lleva al pie. La nota nombra cada fuente una vez.
+* En los gráficos de cambio, una diferencia que se escribe como cero aparece como
+  "Sin cambio". Antes se pintaba como mejora o retroceso.
+* Los ejes usan el mismo separador de miles que los datos.
+* Las unidades que la base termina con un punto se muestran sin él.
+* Si falta un argumento, el mensaje dice cuál y da un ejemplo.
+
+Navegación en IncoreR Web:
+
+* "Ir al contenido" lleva al contenido de la pantalla. Antes abría Inicio.
+* Al volver atrás o recargar, la página queda en el mismo lugar.
+* Después de buscar una región, el teclado sigue desde su contenido y no desde el menú.
+
+IncoreR Web, en "Matriz" y "Relación":
+
+* La matriz de un pilar ocupa todo el ancho, con los nombres de los indicadores en
+  horizontal. En pantallas angostas siguen en vertical, sin espacio vacío.
+* "Relación" indica la región que más influye en la correlación y su valor sin ella.
+* "Acerca del índice" enumera los cálculos propios, que no son del IPE.
+* En tabletas y teléfonos el encabezado muestra "INCORE" y su edición junto al IPE.
+
+IncoreR Web, al elegir un indicador en "Panorama":
+
+* Qué mide y en qué sentido da más puntaje aparece debajo de los filtros.
+* El panel de la región muestra su valor, el cambio desde la edición anterior y los
+  demás indicadores del pilar.
+* Si no tiene dato en la edición elegida, un solo aviso lleva a la más cercana.
+* La imagen del mapa incluye la lista de regiones con su código, puesto y dato.
+* Al imprimir, los gráficos se ajustan a la hoja, "Datos" incluye las 25 regiones y cada página indica la edición.
+* "Región" y el informe distinguen los datos del IPE de los cálculos propios.
+* En "Inicio", los rótulos del gráfico acompañan a la línea y muestran el valor de la
+  edición que se ve. Antes mostraban siempre el de la última.
+* En el teléfono, "Datos" muestra tres columnas a la vez.
+* Los gráficos de evolución rotulan siempre la primera y la última edición.
+* En el teléfono, las listas largas de "Región" muestran cinco indicadores y un botón
+  para ver el resto.
+
+IncoreR Web, en "Simulador" y "Ponderación":
+
+* En el teléfono y en pantallas bajas, el puntaje y el puesto siguen a la vista
+  mientras se mueven los controles.
+
+# incorer 0.7.0
+
+Peso de los pilares:
+
+* `rango_puestos()` calcula el mejor puesto y el más bajo que alcanza cada región
+  cuando cambia el peso de los pilares, y en qué proporción de las combinaciones
+  conserva el puesto publicado. `general_ponderacion()` dibuja los rangos.
+* `ponderar_pilares()` calcula el puntaje general y el puesto con los pesos que se
+  indiquen.
+* IncoreR Web tiene la pantalla "Ponderación", con un control por pilar y el rango
+  de puestos de las regiones. El resumen de "Región" también incluye el rango.
+* `informe_region()` agrega una sección con el rango de la región.
+
+Gráficos:
+
+* En `valor_dispersion()` y `valor_distribucion()`, la unidad de cada indicador ya
+  no se superpone con los datos.
+* `indc_radar()` muestra por defecto el nombre de los indicadores. Los códigos se
+  obtienen con `etiquetas_indicadores = "codigo"`.
+* `general_heatmap()` ordena por defecto las regiones por la última edición. El
+  orden alfabético se obtiene con `ordenar = "ninguno"`.
+* En `bivalor_largo()`, los datos no se cruzan con la línea.
+* La nota de la fuente ya no repite "Cálculos IPE" en los indicadores de
+  medicamentos y camas hospitalarias.
+
 # incorer 0.6.0
 
 Uso de los datos:

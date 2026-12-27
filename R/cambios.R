@@ -18,19 +18,23 @@
   tabla <- tabla[!sin_dato, ]
   tabla$cambio <- tabla$fin - tabla$inicio
   tabla$region <- stats::reorder(tabla$region, tabla$cambio * sentido)
-  tabla$efecto <- factor(
-    ifelse(tabla$cambio * sentido >= 0, "Mejora", "Retroceso"),
-    c("Mejora", "Retroceso")
-  )
   decimales <- if (.tipo_unidad(unidad) %in% c("porcentaje", "puntos",
                                               "centavos", "horas")) 1 else 2
   tabla$texto <- sprintf(paste0("%+.", decimales, "f"), tabla$cambio)
   tabla$texto <- sub("^[+-](0\\.?0*)$", "\\1", tabla$texto)
+  # Un cambio que se escribe como cero no se pinta como mejora ni retroceso.
+  tabla$efecto <- factor(
+    dplyr::case_when(!grepl("^[+-]", tabla$texto) ~ "Sin cambio",
+                     tabla$cambio * sentido > 0 ~ "Mejora",
+                     TRUE ~ "Retroceso"),
+    c("Mejora", "Sin cambio", "Retroceso")
+  )
   if (!is.null(limites)) {
     limites <- .limites_puntaje(c(tabla$inicio, tabla$fin), aire = 0.2)
   }
   tabla$borde <- pmax(tabla$inicio, tabla$fin)
-  colores <- c(Mejora = .color[["petroleo"]], Retroceso = .color[["magenta"]])
+  colores <- c(Mejora = .color[["petroleo"]], `Sin cambio` = .color[["tinta2"]],
+               Retroceso = .color[["magenta"]])
 
   ggplot2::ggplot(tabla, ggplot2::aes(y = .data$region,
                                       colour = .data$efecto)) +
@@ -41,7 +45,7 @@
     ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.6, shape = 21,
                         fill = "white", stroke = 1) +
     ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4) +
-    .g_texto(
+    .g_texto_dentro(
       ggplot2::aes(.data$borde, label = .data$texto), hjust = -0.4,
       size = 3.2, colour = .color[["tinta"]], show.legend = FALSE
     ) +
@@ -51,8 +55,10 @@
       limits = limites,
       breaks = if (is.null(limites)) ggplot2::waiver() else
         .marcas_puntaje(limites),
+      labels = .marca_eje,
       expand = ggplot2::expansion(mult = c(0.03, 0.1))
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(
@@ -67,8 +73,8 @@
 
 .dos_ediciones <- function(desde, hasta) {
   if (missing(desde)) desde <- NULL
-  if (missing(hasta)) hasta <- NULL
   disponibles <- .ediciones_base()
+  if (missing(hasta) || is.null(hasta)) hasta <- max(disponibles)
   desde <- .validar_ediciones(desde, disponibles, "desde", maximo = 1L)
   hasta <- .validar_ediciones(hasta, disponibles, "hasta", maximo = 1L)
   if (desde >= hasta) {
@@ -83,10 +89,12 @@
 #' puntaje de un indicador y `valor_cambio()` su valor en la unidad original. Las
 #' regiones se ordenan de la mayor mejora al mayor retroceso. En
 #' `valor_cambio()`, una reducción es una mejora si el indicador funciona así en
-#' el índice, como en la anemia.
+#' el índice, como en la anemia. "Sin cambio" reúne las diferencias que, con los
+#' decimales del gráfico, se escriben como cero.
 #'
 #' @inheritParams parametros
-#' @param desde,hasta Ediciones que se comparan.
+#' @param desde,hasta Ediciones que se comparan. Si se omite `hasta`, se usa la
+#'   más reciente.
 #' @param pilar En `general_cambio()`, el pilar, por código o nombre. Con `NULL`
 #'   se usa el índice general.
 #' @return Un gráfico de ggplot2.
@@ -101,7 +109,7 @@ NULL
 
 #' @rdname cambio
 #' @export
-general_cambio <- function(desde, hasta, pilar = NULL, regiones = "ALL",
+general_cambio <- function(desde, hasta = NULL, pilar = NULL, regiones = "ALL",
                            usar_codigos = TRUE, incluir_peru = FALSE) {
   ediciones <- .dos_ediciones(desde, hasta)
   pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
@@ -115,7 +123,7 @@ general_cambio <- function(desde, hasta, pilar = NULL, regiones = "ALL",
 
 #' @rdname cambio
 #' @export
-indc_cambio <- function(desde, hasta, indicador, regiones = "ALL",
+indc_cambio <- function(desde, hasta = NULL, indicador, regiones = "ALL",
                         usar_codigos = TRUE, incluir_peru = FALSE) {
   ediciones <- .dos_ediciones(desde, hasta)
   if (missing(indicador)) indicador <- NULL
@@ -128,7 +136,7 @@ indc_cambio <- function(desde, hasta, indicador, regiones = "ALL",
 
 #' @rdname cambio
 #' @export
-valor_cambio <- function(desde, hasta, indicador, regiones = "ALL",
+valor_cambio <- function(desde, hasta = NULL, indicador, regiones = "ALL",
                          usar_codigos = TRUE, incluir_peru = FALSE) {
   ediciones <- .dos_ediciones(desde, hasta)
   if (missing(indicador)) indicador <- NULL
@@ -158,7 +166,7 @@ valor_cambio <- function(desde, hasta, indicador, regiones = "ALL",
 #' general_puestos(2016:2025, resaltar = c("Cusco", "Puno"))
 #' }
 #' @export
-general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
+general_puestos <- function(ediciones = NULL, pilar = NULL, resaltar = NULL,
                             usar_codigos = TRUE) {
   ediciones <- .varias_ediciones(ediciones, minimo = 2L)
   pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
@@ -182,7 +190,7 @@ general_puestos <- function(ediciones, pilar = NULL, resaltar = NULL,
   lado <- function(edicion) df[df$edicion == edicion, ]
   rotulos <- function(datos, columna, mover, ajuste) {
     datos$rotulo <- datos[[columna]]
-    .g_texto(
+    .g_texto_dentro(
       data = datos,
       ggplot2::aes(label = .data$rotulo,
                    fontface = ifelse(.data$frente, "bold", "plain")),

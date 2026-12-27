@@ -4,12 +4,13 @@
 \alias{regiones_similares}
 \title{Regiones con un perfil similar}
 \usage{
-regiones_similares(region, edicion, n = 5, usar_codigos = TRUE)
+regiones_similares(region, edicion = NULL, n = 5, usar_codigos = TRUE)
 }
 \arguments{
 \item{region}{Una región, por código o nombre.}
 
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{n}{Número de regiones que se devuelven.}
 

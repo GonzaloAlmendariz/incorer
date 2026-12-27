@@ -6,7 +6,7 @@
 \title{Evolución de los indicadores de un pilar}
 \usage{
 indc_largo(
-  ediciones,
+  ediciones = NULL,
   pilar,
   indicadores = "ALL",
   regiones = "ALL",
@@ -19,7 +19,7 @@ indc_largo(
 )
 
 valor_largo(
-  ediciones,
+  ediciones = NULL,
   pilar,
   indicadores = "ALL",
   regiones = "ALL",
@@ -32,9 +32,11 @@ valor_largo(
 )
 }
 \arguments{
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
-\item{pilar}{Pilar, por código o nombre.}
+\item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
+nombra los indicadores.}
 
 \item{indicadores}{\code{"ALL"} o un vector de códigos, números o nombres.}
 

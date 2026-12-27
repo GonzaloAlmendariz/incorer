@@ -6,7 +6,7 @@
 \title{Ranking de regiones por indicador}
 \usage{
 indc_barras(
-  edicion,
+  edicion = NULL,
   pilar = NULL,
   indicador = NULL,
   regiones = "ALL",
@@ -18,7 +18,7 @@ indc_barras(
 )
 
 valor_barras(
-  edicion,
+  edicion = NULL,
   pilar = NULL,
   indicador = NULL,
   regiones = "ALL",
@@ -31,10 +31,11 @@ valor_barras(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{pilar}{Opcional. Si se indica, se comprueba que el indicador pertenece
-a ese pilar.}
+a ese pilar. También admite el indicador, si \code{indicador} se omite.}
 
 \item{indicador}{Indicador, por código (\code{"EDU2"}), número (\code{"5.2"}) o nombre.
 Los códigos están en \code{\link[=catalogo_indicadores]{catalogo_indicadores()}}.}
@@ -75,6 +76,6 @@ porcentaje mayor es un peor resultado.
 \examples{
 \dontrun{
 indc_barras(2025, indicador = "EDU2", resaltar = "Cusco")
-valor_barras(2025, indicador = "EDU2", incluir_peru = TRUE)
+valor_barras(2025, "EDU2", incluir_peru = TRUE)
 }
 }

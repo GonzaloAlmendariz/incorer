@@ -2,6 +2,12 @@
 
 # Indicador único, validado contra el pilar si se indicó.
 .resolver_indicador <- function(indicador, pilar, usar_codigos) {
+  # `pilar` es el segundo argumento de algunas funciones. Si se escribe ahí un
+  # indicador, como en indc_barras(2025, "SAL2"), se usa como tal.
+  if (is.null(indicador) && length(pilar) == 1L && !.es_pilar(pilar, usar_codigos)) {
+    indicador <- pilar
+    pilar <- NULL
+  }
   if (!is.null(pilar)) pilar <- .un_pilar(pilar, usar_codigos)
   .un_indicador(indicador, usar_codigos, pilar)
 }
@@ -23,15 +29,15 @@
 #'
 #' @inheritParams parametros
 #' @param pilar Opcional. Si se indica, se comprueba que el indicador pertenece
-#'   a ese pilar.
+#'   a ese pilar. También admite el indicador, si `indicador` se omite.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
 #' indc_barras(2025, indicador = "EDU2", resaltar = "Cusco")
-#' valor_barras(2025, indicador = "EDU2", incluir_peru = TRUE)
+#' valor_barras(2025, "EDU2", incluir_peru = TRUE)
 #' }
 #' @export
-indc_barras <- function(edicion,
+indc_barras <- function(edicion = NULL,
                         pilar = NULL,
                         indicador = NULL,
                         regiones = "ALL",
@@ -56,7 +62,7 @@ indc_barras <- function(edicion,
 #' @param label_indicador `"nombre"` o `"cod"`. Determina si el título usa el
 #'   nombre o el código del indicador.
 #' @export
-valor_barras <- function(edicion,
+valor_barras <- function(edicion = NULL,
                          pilar = NULL,
                          indicador = NULL,
                          regiones = "ALL",
@@ -95,7 +101,7 @@ valor_barras <- function(edicion,
 #' valor_mapa(2025, "SAL2", regiones = "gr_sur", zoom = TRUE)
 #' }
 #' @export
-indc_mapa <- function(edicion,
+indc_mapa <- function(edicion = NULL,
                       indicador,
                       pilar = NULL,
                       regiones = "ALL",
@@ -116,7 +122,7 @@ indc_mapa <- function(edicion,
 
 #' @rdname indc_mapa
 #' @export
-valor_mapa <- function(edicion,
+valor_mapa <- function(edicion = NULL,
                        indicador,
                        pilar = NULL,
                        regiones = "ALL",
@@ -150,7 +156,9 @@ valor_mapa <- function(edicion,
     else .subtitulo_valor(df, edicion),
     .nota_fuente(df, tipo), paleta,
     if (puntaje) c(0, 10) else .limites_valor(df$valor),
-    if (puntaje) "Puntaje (0 a 10)" else .cortar(.unidad_corta(unidad), 45),
+    # Una unidad sin nombre corto ya está completa en el subtítulo.
+    if (puntaje) "Puntaje (0 a 10)"
+    else if (.unidad_corta(unidad) != unidad) .unidad_corta(unidad),
     unidad, mapa_sf, simplificar, zoom, expand_zoom, etiquetas
   )
 }
@@ -169,7 +177,7 @@ valor_mapa <- function(edicion,
 #' indc_media(2025, "EDU2", regiones = "gr_sur", promedio_nacional = TRUE)
 #' }
 #' @export
-indc_media <- function(edicion,
+indc_media <- function(edicion = NULL,
                        indicador,
                        regiones = "ALL",
                        usar_codigos = TRUE,
@@ -201,22 +209,22 @@ indc_media <- function(edicion,
 #' Radar de los indicadores de un pilar
 #'
 #' @inheritParams general_radar
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector con al menos tres indicadores.
-#' @param etiquetas_indicadores `"codigo"` o `"nombre"`.
+#' @param etiquetas_indicadores `"nombre"` o `"codigo"`.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
-#' indc_radar(2025, "EDU", regiones = c("AQP", "LOR"),
-#'            etiquetas_indicadores = "nombre")
+#' indc_radar(2025, "EDU", regiones = c("AQP", "LOR"))
 #' }
 #' @export
-indc_radar <- function(edicion,
+indc_radar <- function(edicion = NULL,
                        pilar,
                        indicadores = "ALL",
                        regiones = "AUTO3",
                        usar_codigos = TRUE,
-                       etiquetas_indicadores = c("codigo", "nombre"),
+                       etiquetas_indicadores = c("nombre", "codigo"),
                        max_regiones = 6,
                        alpha = 0.12,
                        paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
@@ -225,8 +233,8 @@ indc_radar <- function(edicion,
   edicion <- .una_edicion(edicion)
   paleta <- .elegir(paleta, .paletas_discretas)
   etiquetas_indicadores <- .elegir(etiquetas_indicadores,
-                                   c("codigo", "nombre"))
-  pilar <- .un_pilar(pilar, usar_codigos)
+                                   c("nombre", "codigo"))
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   auto <- is.null(regiones) || identical(regiones, "AUTO3")
   df <- .datos("puntaje", edicion, pilar, codigos,
@@ -254,8 +262,10 @@ indc_radar <- function(edicion,
 #'   edición. `"tiempo"` sigue un indicador en varias ediciones.
 #' @param pilar Pilar, para el modo `"indicadores"`.
 #' @param indicador Indicador, para el modo `"tiempo"`.
-#' @param edicion Edición, para el modo `"indicadores"`.
-#' @param ediciones Ediciones, para el modo `"tiempo"`.
+#' @param edicion Edición, para el modo `"indicadores"`. Si se omite, se usa la más
+#'   reciente.
+#' @param ediciones Ediciones, para el modo `"tiempo"`. Si se omiten, se usan
+#'   todas.
 #' @param ordenar Orden de las regiones: `"ninguno"` es alfabético,
 #'   `"por_ultimo"` usa la última columna y `"por_promedio"`, el promedio de
 #'   todas.
@@ -319,7 +329,8 @@ indc_heatmap <- function(modo = c("indicadores", "tiempo"),
 #' distintas.
 #'
 #' @inheritParams general_largo
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector de códigos, números o nombres.
 #' @param facetear Si es `FALSE`, los indicadores comparten un panel y se
 #'   distinguen por el tipo de línea. `valor_largo()` solo lo permite si los
@@ -334,7 +345,7 @@ indc_heatmap <- function(modo = c("indicadores", "tiempo"),
 #'             regiones = "gr_sur", resaltar = "Puno")
 #' }
 #' @export
-indc_largo <- function(ediciones,
+indc_largo <- function(ediciones = NULL,
                        pilar,
                        indicadores = "ALL",
                        regiones = "ALL",
@@ -353,7 +364,7 @@ indc_largo <- function(ediciones,
 #' @rdname indc_largo
 #' @param label_indicador `"nombre"` o `"codigo"`, para el título de los paneles.
 #' @export
-valor_largo <- function(ediciones,
+valor_largo <- function(ediciones = NULL,
                         pilar,
                         indicadores = "ALL",
                         regiones = "ALL",
@@ -375,7 +386,7 @@ valor_largo <- function(ediciones,
                                usar_codigos, facetear, con_nombre, paleta,
                                puntos, resaltar) {
   paleta <- .elegir(paleta, .paletas_discretas)
-  pilar <- .un_pilar(pilar, usar_codigos)
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   df <- .datos(tipo, ediciones, pilar, codigos, regiones, usar_codigos)
   valor <- tipo == "valor"
@@ -417,7 +428,11 @@ valor_largo <- function(ediciones,
     por_indicador = juntos
   )
   if (valor && length(unidades) == 1 && unidades == "Porcentaje") {
-    p <- p + ggplot2::scale_y_continuous(labels = function(x) paste0(x, "%"))
+    # Reemplaza la escala anterior, y ggplot2 lo avisaría en cada gráfico.
+    p <- suppressMessages(
+      p + ggplot2::scale_y_continuous(labels = function(x) paste0(x, "%"),
+                                      n.breaks = if (length(codigos) > 3) 4 else 5)
+    )
   }
   p
 }
@@ -441,7 +456,7 @@ valor_largo <- function(ediciones,
 #' valor_dispersion(2025, "SAL", resaltar = "Puno")
 #' }
 #' @export
-indc_dispersion <- function(edicion,
+indc_dispersion <- function(edicion = NULL,
                             pilar,
                             regiones = "ALL",
                             usar_codigos = TRUE,
@@ -479,7 +494,7 @@ indc_dispersion <- function(edicion,
 
 #' @rdname indc_dispersion
 #' @export
-valor_dispersion <- function(edicion,
+valor_dispersion <- function(edicion = NULL,
                              pilar,
                              regiones = "ALL",
                              usar_codigos = TRUE,
@@ -519,7 +534,8 @@ valor_dispersion <- function(edicion,
 #' unidad original y muestra un panel por indicador, con su propia escala.
 #'
 #' @inheritParams general_distribucion
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector de códigos, números o nombres.
 #' @return Un gráfico de ggplot2.
 #' @examples
@@ -528,7 +544,7 @@ valor_dispersion <- function(edicion,
 #' valor_distribucion(2025, "SAL", indicadores = c("SAL1", "SAL2"))
 #' }
 #' @export
-indc_distribucion <- function(edicion,
+indc_distribucion <- function(edicion = NULL,
                               pilar,
                               indicadores = "ALL",
                               regiones = "ALL",
@@ -548,7 +564,7 @@ indc_distribucion <- function(edicion,
 #' @rdname indc_distribucion
 #' @param incluir_peru Si es `TRUE`, agrega el dato nacional a la distribución.
 #' @export
-valor_distribucion <- function(edicion,
+valor_distribucion <- function(edicion = NULL,
                                pilar,
                                indicadores = "ALL",
                                regiones = "ALL",
@@ -571,7 +587,7 @@ valor_distribucion <- function(edicion,
                                       paleta, linea, leyenda, incluir_peru) {
   tipo <- .elegir(tipo, c("boxplot", "violin"))
   paleta <- .elegir(paleta, .paletas_continuas)
-  pilar <- .un_pilar(pilar, usar_codigos)
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   df <- .datos(tipo_dato, edicion, pilar, codigos, regiones, usar_codigos,
                incluir_peru)

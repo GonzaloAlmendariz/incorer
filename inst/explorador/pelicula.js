@@ -46,9 +46,24 @@ function dibujarCuadro(t) {
     n.querySelector("i").style.width = `${v * 10}%`;
     n.querySelector("b").textContent = numero(v, 1);
   });
-  const corte = t >= ultima ? "" : `inset(-12px ${((1 - t / ultima) * 100).toFixed(2)}% -12px -12px)`;
+  const corte = t >= ultima ? "" : `inset(-12px calc(${((1 - t / ultima) * 100).toFixed(2)}% - 5px) -12px -12px)`;
   app.querySelectorAll(".g-trayectoria .linea").forEach((n) => { n.style.clipPath = corte; });
+  rotulosDelCuadro(t, t >= ultima);
   if (!globo.hidden && sobre) mostrarGlobo(globoDelCuadro(sobre), ...puntero);
+}
+
+// Los rótulos acompañan la punta de cada línea, con el valor de la edición que se ve
+function rotulosDelCuadro(t, final) {
+  const marco = app.querySelector(".g-trayectoria"), g = marco?.geometria;
+  if (!g) return;
+  const k = Math.floor(t), en = (v) => mezcla(v[k], v[k + 1] ?? v[k], t - k);
+  const filas = repartir(g.rotulos.map(({ q, y }) => ({ q, fijo: y, y: final ? y : g.y(en(q.v)) })), 16, g.y0, g.y1);
+  for (const { q, y, fijo } of filas) {
+    const n = marco.querySelector(`[data-k="r${q.id}"]`);
+    if (!n) continue;
+    n.setAttribute("transform", final ? "" : `translate(${(en(g.x) - g.x.at(-1)).toFixed(1)} ${(y - fijo).toFixed(1)})`);
+    n.querySelector(".cifra").textContent = g.formato(en(q.v));
+  }
 }
 
 // El globo de una región usa los valores del cuadro que se está viendo

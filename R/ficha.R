@@ -33,7 +33,8 @@
 #' @param region Una región, por código o nombre.
 #' @param n Número de indicadores en cada lista.
 #' @return Un gráfico compuesto con el paquete patchwork. El tamaño recomendado
-#'   para guardarlo es de 10 por 8.6 pulgadas.
+#'   para guardarlo es de 10 por 8.6 pulgadas. En un espacio menor, como el panel
+#'   de RStudio, la ficha se reduce completa si el paquete ragg está instalado.
 #' @seealso [informe_region()] para el detalle de los 42 indicadores.
 #' @examples
 #' \dontrun{
@@ -41,7 +42,7 @@
 #' ggplot2::ggsave("cusco.png", ficha, width = 10, height = 8.6)
 #' }
 #' @export
-ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
+ficha_region <- function(region, edicion = NULL, n = 5, usar_codigos = TRUE) {
   .requiere("patchwork", "componer la ficha")
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)
@@ -59,7 +60,7 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
   # Cada fila se compone aparte para que no compartan los ejes.
   filas <- list(cabecera, .g_ficha_pilares_y_serie(x),
                 .g_ficha_listas(region, edicion, n, x$total))
-  patchwork::wrap_plots(
+  ficha <- patchwork::wrap_plots(
     lapply(filas, .sin_margen),
     ncol = 1, heights = c(0.62, 1, 1)
   ) +
@@ -72,6 +73,52 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
         )
       )
     )
+  class(ficha) <- c("incore_ficha", class(ficha))
+  ficha
+}
+
+# La ficha se diseñó para esta medida, en pulgadas. En un espacio menor sus textos se
+# superponen, así que se dibuja completa y se reduce como una imagen.
+.medida_ficha <- c(10, 8.6)
+
+#' @export
+print.incore_ficha <- function(x, newpage = TRUE, ...) {
+  ficha <- x
+  class(ficha) <- setdiff(class(ficha), "incore_ficha")
+  if (isTRUE(newpage)) grid::grid.newpage()
+  libre <- c(grid::convertWidth(grid::unit(1, "npc"), "in", valueOnly = TRUE),
+             grid::convertHeight(grid::unit(1, "npc"), "in", valueOnly = TRUE))
+  if (all(libre >= 0.92 * .medida_ficha) ||
+        !requireNamespace("ragg", quietly = TRUE)) {
+    print(ficha, newpage = FALSE)
+    return(invisible(x))
+  }
+  destino <- grDevices::dev.cur()
+  capturar <- ragg::agg_capture(width = .medida_ficha[1],
+                                height = .medida_ficha[2], units = "in",
+                                res = 220)
+  captura <- grDevices::dev.cur()
+  imagen <- tryCatch({
+    print(ficha, newpage = FALSE)
+    capturar()
+  }, finally = {
+    grDevices::dev.off(captura)
+    grDevices::dev.set(destino)
+  })
+  escala <- min(libre / .medida_ficha)
+  grid::grid.raster(imagen,
+                    width = grid::unit(escala * .medida_ficha[1], "in"),
+                    height = grid::unit(escala * .medida_ficha[2], "in"))
+  invisible(x)
+}
+
+#' @export
+plot.incore_ficha <- function(x, ...) print(x, ...)
+
+# ggplot2::ggsave() dibuja con esta función.
+#' @exportS3Method grid::grid.draw
+grid.draw.incore_ficha <- function(x, recording = TRUE) {
+  print(x, newpage = FALSE)
 }
 
 .sin_margen <- function(grafico) {
@@ -177,12 +224,7 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
 }
 
 .g_ficha_pilares_y_serie <- function(x) {
-  evolucion <- if (nrow(x$serie) > 1) {
-    .g_ficha_serie(x$serie, x$region)
-  } else {
-    patchwork::plot_spacer()
-  }
-  patchwork::wrap_plots(.g_ficha_pilares(x$pilares), evolucion,
+  patchwork::wrap_plots(.g_ficha_pilares(x$pilares), .g_ficha_general(x),
                         widths = c(1.25, 1))
 }
 
@@ -254,14 +296,62 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
     )
 }
 
+# Puntaje general de la región: su evolución o, en la primera edición, su lugar entre
+# las demás.
+.g_ficha_general <- function(x) {
+  if (nrow(x$serie) > 1) return(.g_ficha_serie(x$serie, x$region))
+  .g_ficha_orden(x$region, x$edicion)
+}
+
+.titulo_ficha_general <- function(x) {
+  if (nrow(x$serie) > 1) return("Evolución del puntaje general")
+  paste("Puntaje general de las", x$total, "regiones")
+}
+
+.g_ficha_orden <- function(region, edicion) {
+  df <- .un_valor(.datos("puntaje", edicion, "GEN", "GEN"))
+  df <- df[order(-df$valor), ]
+  df$orden <- seq_len(nrow(df))
+  df$propia <- df$region == region
+  ggplot2::ggplot(df, ggplot2::aes(.data$orden, .data$valor)) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$propia), width = 0.72) +
+    ggplot2::geom_hline(yintercept = mean(df$valor), linewidth = 0.8,
+                        linetype = "42", colour = .color[["tinta2"]]) +
+    ggplot2::scale_fill_manual(
+      values = c(`FALSE` = "#C3CBFA", `TRUE` = .color[["magenta"]]),
+      guide = "none"
+    ) +
+    ggplot2::scale_x_continuous(
+      breaks = c(1, seq(5, nrow(df), 5)),
+      expand = ggplot2::expansion(mult = c(0.01, 0.02))
+    ) +
+    ggplot2::scale_y_continuous(
+      limits = c(0, 10), breaks = seq(0, 10, 2),
+      expand = ggplot2::expansion(mult = c(0, 0))
+    ) +
+    ggplot2::labs(
+      title = paste("Puntaje general de las", nrow(df), "regiones"), x = NULL,
+      y = NULL, subtitle = paste0("Barra destacada: ", region,
+                                  ". Línea discontinua: promedio")
+    ) +
+    .tema_ficha() +
+    ggplot2::theme(
+      panel.grid.major.y = ggplot2::element_line(colour = .color[["suave"]]),
+      panel.grid.major.x = ggplot2::element_blank()
+    )
+}
+
 .g_ficha_serie <- function(df, region) {
   limites <- .limites_puntaje(c(df$valor, df$promedio), aire = 0.4)
   extremos <- df[df$edicion %in% range(df$edicion), ]
   extremos$region <- NULL
   # El rótulo se aleja de la línea del promedio.
   extremos$lado <- ifelse(extremos$valor >= extremos$promedio, 1, -1)
-  final <- utils::tail(df, 1)
-  marcas <- df$edicion[(nrow(df) - seq_len(nrow(df))) %% 3 == 0]
+  # El primero no debe tapar los números del eje.
+  extremos$ajuste <- ifelse(extremos$edicion == min(df$edicion) & nrow(df) > 1,
+                            0.1, 0.25)
+  salto <- if (nrow(df) > 5) 3 else 1
+  marcas <- df$edicion[(nrow(df) - seq_len(nrow(df))) %% salto == 0]
   ggplot2::ggplot(df, ggplot2::aes(.data$edicion)) +
     ggplot2::geom_line(ggplot2::aes(y = .data$promedio), linewidth = 0.8,
                        linetype = "42", colour = .color[["tinta2"]]) +
@@ -275,11 +365,12 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
     .g_texto(
       data = extremos,
       ggplot2::aes(y = .data$valor, label = sprintf("%.2f", .data$valor),
-                   vjust = ifelse(.data$lado > 0, -1.1, 2.1)),
+                   vjust = ifelse(.data$lado > 0, -1.1, 2.1),
+                   hjust = .data$ajuste),
       size = 3.6, fontface = "bold", colour = .color[["tinta"]]
     ) +
     ggplot2::scale_x_continuous(
-      breaks = marcas, expand = ggplot2::expansion(mult = 0.06)
+      breaks = marcas, expand = ggplot2::expansion(mult = c(0.06, 0.1))
     ) +
     ggplot2::scale_y_continuous(limits = limites,
                                 breaks = .marcas_puntaje(limites)) +
@@ -351,7 +442,7 @@ ficha_region <- function(region, edicion, n = 5, usar_codigos = TRUE) {
 #' informe_region("Cusco", 2025, "cusco.docx")
 #' }
 #' @export
-informe_region <- function(region, edicion, archivo = NULL,
+informe_region <- function(region, edicion = NULL, archivo = NULL,
                            usar_codigos = TRUE, abrir = interactive()) {
   .requiere("rmarkdown", "generar el informe")
   .requiere("patchwork", "componer la ficha")
@@ -399,8 +490,10 @@ informe_region <- function(region, edicion, archivo = NULL,
 
   # Los gráficos del informe usan siempre las letras del paquete, si se pueden
   # dibujar, sin cambiar las de la sesión.
-  previas <- options("incorer.letra", "incorer.letra_titulo")
+  previas <- options("incorer.letra", "incorer.letra_titulo",
+                     "incorer.tamano_fijo")
   on.exit(options(previas), add = TRUE)
+  options(incorer.tamano_fijo = TRUE)
   con_letras <- requireNamespace("ragg", quietly = TRUE) &&
     requireNamespace("systemfonts", quietly = TRUE)
   letras_incore(con_letras)
@@ -494,14 +587,15 @@ informe_region <- function(region, edicion, archivo = NULL,
     paste0("<tr>", primera, paste0("<td", marca[-1], ">", celdas[-1], "</td>",
                                    collapse = ""), "</tr>")
   }, character(1))
+  # Como bloque literal: pandoc interpreta de otro modo las celdas con "s. d.".
   paste0(
-    "<div class=\"tabla\"><table class=\"", clase, "\">",
+    "\n```{=html}\n<div class=\"tabla\"><table class=\"", clase, "\">",
     if (!is.null(titulo)) paste0("<caption>", .html(titulo), "</caption>"),
     "<thead><tr>",
     paste0("<th scope=\"col\"", marca, ">", .html(names(tabla)), "</th>",
            collapse = ""),
     "</tr></thead><tbody>", paste(filas, collapse = ""),
-    "</tbody></table></div>"
+    "</tbody></table></div>\n```\n"
   )
 }
 
@@ -526,4 +620,44 @@ informe_region <- function(region, edicion, archivo = NULL,
   tabla[-1] <- lapply(tabla[-1], function(x) sprintf("%.2f", x))
   tabla[[1]] <- .html(tabla[[1]])
   .html_tabla(tabla, "similares")
+}
+
+# Resumen escrito de una región, con las mismas oraciones que IncoreR Web.
+.texto_resumen <- function(region, edicion) {
+  pilares <- .datos_ficha(region, edicion)$pilares
+  pilares <- pilares[match(.pilares, pilares$pilar_cod), ]
+  unir <- function(puesto) {
+    x <- .nombre_pilar(pilares$pilar_cod[pilares$puesto %in% puesto])
+    if (length(x) < 2) return(x)
+    ultimo <- x[length(x)]
+    paste(paste(x[-length(x)], collapse = ", "),
+          if (startsWith(ultimo, "I")) "e" else "y", ultimo)
+  }
+  mejor <- min(pilares$puesto, na.rm = TRUE)
+  peor <- max(pilares$puesto, na.rm = TRUE)
+  texto <- if (mejor == peor) {
+    paste0("Ocupa el puesto ", mejor, " en todos los pilares.")
+  } else {
+    paste0("Su mejor puesto por pilar es el ", mejor, ", en ", unir(mejor),
+           ", y el más bajo es el ", peor, ", en ", unir(peor), ".")
+  }
+
+  desde <- min(.ediciones_base())
+  if (desde == edicion) return(texto)
+  antes <- .pilares_coherentes(desde)
+  ahora <- .pilares_coherentes(edicion)
+  if (!region %in% rownames(antes$puntajes)) return(texto)
+  aporte <- (ahora$puntajes[region, ] - antes$puntajes[region, ]) /
+    length(.pilares)
+  total <- sum(aporte)
+  if (abs(total) < 0.005) {
+    return(paste0(texto, " Su puntaje general es el mismo que en ", desde, "."))
+  }
+  mayor <- if (total > 0) which.max(aporte) else which.min(aporte)
+  paste0(texto, " Desde ", desde, ", su puntaje general ",
+         if (total > 0) "subió " else "bajó ", sprintf("%.2f", abs(total)),
+         " puntos, y el pilar que más ",
+         if (total > 0) "aportó al aumento" else "influyó en la baja", " fue ",
+         .nombre_pilar(names(aporte)[mayor]), " (",
+         sprintf("%+.2f", aporte[mayor]), "). El aporte es un cálculo propio.")
 }

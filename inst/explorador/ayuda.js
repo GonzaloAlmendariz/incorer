@@ -7,6 +7,22 @@ const RECORRIDOS = {
     { en: "panel", titulo: "Región elegida", texto: "Resumen de sus seis pilares. Al pulsar un pilar, el mapa y la lista cambian a ese dato." },
     { en: "evolucion", titulo: "Evolución", texto: "La región elegida aparece resaltada sobre las demás. El cursor muestra el nombre y el dato de cada línea." },
   ],
+  comparacion: [
+    { en: "regiones", titulo: "Regiones elegidas", texto: "Hasta cinco. Cada una conserva su color en toda la pantalla." },
+    { en: "perfil", titulo: "Puntaje por pilar", texto: "Cada punto es una región elegida. La línea gris va del menor al mayor puntaje de las 25 regiones y la marca es el promedio." },
+    { en: "diferencia", titulo: "Diferencia entre dos regiones", texto: "Reparte la diferencia del puntaje general entre los pilares y los indicadores. El color indica a qué región favorece cada uno." },
+    { en: "detalle", titulo: "Detalle", texto: "Puntaje, valor y puesto de cada dato. Se elige un pilar para ver sus indicadores." },
+  ],
+  brechas: [
+    { en: "brecha", titulo: "Evolución de la brecha", texto: "La franja va del puntaje promedio de las cinco regiones más bajas al de las cinco más altas. Las líneas grises son las regiones." },
+    { en: "grupos", titulo: "Regiones de cada grupo", texto: "Las cinco de cada extremo en la primera y en la última edición. Al pulsar una región queda elegida y se resalta en el gráfico." },
+    { en: "comparadas", titulo: "Brecha de cada dato", texto: "Círculo vacío: primera edición. Círculo lleno: última. Al pulsar una fila, el gráfico de arriba cambia a ese dato." },
+  ],
+  ponderacion: [
+    { en: "rangos", titulo: "Rango de puestos", texto: "La franja va del mejor puesto al más bajo que alcanza cada región cuando cambian los pesos. Una franja ancha indica un puesto que depende de los pesos." },
+    { en: "pesos", titulo: "Peso de los pilares", texto: "Cada control va de 0, que deja fuera el pilar, a 3. El porcentaje es su parte en el puntaje general." },
+    { en: "elegida", titulo: "Región elegida", texto: "Puntaje y puesto con los pesos de arriba, junto a los publicados. También se elige una región al pulsar su fila en el gráfico." },
+  ],
   simulador: [
     { en: "controles", titulo: "Valores de los indicadores", texto: "Cada control va del valor que recibe 0 puntos al que recibe 10. La marca indica el valor publicado." },
     { en: "resultado", titulo: "Resultado", texto: "El puntaje general, el puesto y los pilares se calculan con cada cambio, como en simular_puntaje()." },

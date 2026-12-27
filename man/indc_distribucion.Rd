@@ -6,7 +6,7 @@
 \title{Distribución de los indicadores de un pilar}
 \usage{
 indc_distribucion(
-  edicion,
+  edicion = NULL,
   pilar,
   indicadores = "ALL",
   regiones = "ALL",
@@ -19,7 +19,7 @@ indc_distribucion(
 )
 
 valor_distribucion(
-  edicion,
+  edicion = NULL,
   pilar,
   indicadores = "ALL",
   regiones = "ALL",
@@ -33,9 +33,11 @@ valor_distribucion(
 )
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
-\item{pilar}{Pilar, por código o nombre.}
+\item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
+nombra los indicadores.}
 
 \item{indicadores}{\code{"ALL"} o un vector de códigos, números o nombres.}
 

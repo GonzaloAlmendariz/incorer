@@ -35,7 +35,7 @@
 #'                    highlight_regiones = c("Loreto", "Puno"))
 #' }
 #' @export
-bivalor_dispersion <- function(edicion,
+bivalor_dispersion <- function(edicion = NULL,
                                ind_x,
                                ind_y,
                                regiones = "ALL",
@@ -110,12 +110,22 @@ bivalor_dispersion <- function(edicion,
                    ")"), 70)
   }
   p +
+    ggplot2::scale_x_continuous(labels = .marca_eje) +
+    ggplot2::scale_y_continuous(labels = .marca_eje) +
     ggplot2::labs(
       title = .cortar(paste(nombres[1], "y", .minuscula(nombres[2])), 60),
       subtitle = paste0("Un punto por región, INCORE ", edicion),
       x = eje(1, en_x), y = eje(2, en_y), caption = .nota_fuente(par$datos)
     ) +
     tema_incore()
+}
+
+# 1 si el dato está por encima de sus vecinos en la serie y -1 si está por debajo.
+.lado_rotulo <- function(x) {
+  n <- length(x)
+  if (n < 2) return(rep(1, n))
+  vecinos <- rowMeans(cbind(c(NA, x[-n]), c(x[-1], NA)), na.rm = TRUE)
+  ifelse(x >= vecinos, 1, -1)
 }
 
 # Minúscula inicial, salvo en siglas como "PBI".
@@ -131,7 +141,8 @@ bivalor_dispersion <- function(edicion,
 #' de cómo se ajusten dos ejes.
 #'
 #' @inheritParams bivalor_dispersion
-#' @param ediciones Ediciones del INCORE, por ejemplo `2016:2025`.
+#' @param ediciones Ediciones del INCORE, por ejemplo `2016:2025`. Si se omiten,
+#'   se usan todas las de la base.
 #' @param col_x,col_y Colores de cada indicador.
 #' @return Un gráfico de ggplot2.
 #' @examples
@@ -139,7 +150,7 @@ bivalor_dispersion <- function(edicion,
 #' bivalor_largo(2016:2025, "EDU2", "EDU3", regiones = "gr_sur")
 #' }
 #' @export
-bivalor_largo <- function(ediciones,
+bivalor_largo <- function(ediciones = NULL,
                           ind_x,
                           ind_y,
                           regiones = "ALL",
@@ -163,16 +174,19 @@ bivalor_largo <- function(ediciones,
   medias$panel <- factor(rotulos[match(medias$ind_cod, codigos)], rotulos)
   medias$texto <- .formato_valor(medias$valor,
                                  unidades[match(medias$ind_cod, codigos)])
+  # El dato va encima de la línea en los máximos y debajo en los mínimos.
+  medias <- medias[order(medias$panel, medias$edicion), ]
+  medias <- dplyr::mutate(medias, lado = .lado_rotulo(.data$valor),
+                          .by = "panel")
 
   ggplot2::ggplot(medias, ggplot2::aes(.data$edicion, .data$valor,
                                        colour = .data$panel)) +
     ggplot2::geom_line(linewidth = 1.1) +
     ggplot2::geom_point(size = 2.6) +
-    .g_repel(
-      ggplot2::aes(label = .data$texto), size = 3.1, seed = 1,
-      direction = "y", nudge_y = 0.001, box.padding = 0.45,
-      colour = .color[["tinta"]], bg.colour = "white", bg.r = 0.15,
-      min.segment.length = Inf
+    .g_texto(
+      ggplot2::aes(label = .data$texto,
+                   vjust = ifelse(.data$lado > 0, -0.9, 1.9)),
+      size = 3.1, colour = .color[["tinta"]]
     ) +
     ggplot2::facet_wrap(~panel, ncol = 1, scales = "free_y") +
     ggplot2::scale_colour_manual(
@@ -180,8 +194,10 @@ bivalor_largo <- function(ediciones,
     ) +
     ggplot2::scale_x_continuous(breaks = ediciones) +
     ggplot2::scale_y_continuous(
-      expand = ggplot2::expansion(mult = c(0.12, 0.25))
+      labels = .marca_eje,
+      expand = ggplot2::expansion(mult = c(0.2, 0.2))
     ) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
       title = .cortar(paste(.nombre_indicador(par$x), "y",
                             .minuscula(.nombre_indicador(par$y))), 60),
@@ -217,7 +233,7 @@ bivalor_largo <- function(ediciones,
 #' bivalor_correlaciones(2025, c("INF1", "SAL2", "EDU2"))
 #' }
 #' @export
-bivalor_correlaciones <- function(edicion,
+bivalor_correlaciones <- function(edicion = NULL,
                                   indicadores,
                                   regiones = "ALL",
                                   usar_codigos = TRUE,

@@ -82,7 +82,7 @@ buscar_indicador <- function(texto) {
 #' escala_indicadores(2025)
 #' }
 #' @export
-escala_indicadores <- function(edicion) {
+escala_indicadores <- function(edicion = NULL) {
   edicion <- .una_edicion(edicion)
   escala <- .calcular_escala(.puntaje_y_valor(edicion))
   codigos <- catalogo_indicadores()$codigo
@@ -185,7 +185,7 @@ verificar_base <- function(ediciones = NULL, tolerancia = 0.005) {
 #' simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70))
 #' }
 #' @export
-simular_puntaje <- function(edicion, region, cambios, usar_codigos = TRUE) {
+simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)
   if (!is.numeric(cambios) || !length(cambios) || anyNA(cambios) ||
@@ -284,7 +284,7 @@ simular_puntaje <- function(edicion, region, cambios, usar_codigos = TRUE) {
 #' regiones_similares("Cusco", 2025)
 #' }
 #' @export
-regiones_similares <- function(region, edicion, n = 5, usar_codigos = TRUE) {
+regiones_similares <- function(region, edicion = NULL, n = 5, usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)
   df <- .datos("puntaje", edicion, .pilares, "GEN")

@@ -1,7 +1,9 @@
 #' Argumentos comunes de los gráficos y tablas
 #'
-#' @param edicion Edición del INCORE, por ejemplo `2025`.
-#' @param ediciones Ediciones del INCORE, por ejemplo `2020:2025`.
+#' @param edicion Edición del INCORE, por ejemplo `2025`. Si se omite, se usa la
+#'   más reciente de la base.
+#' @param ediciones Ediciones del INCORE, por ejemplo `2020:2025`. Si se omiten,
+#'   se usan todas las de la base.
 #' @param pilar Pilar, por código (`"EDU"`) o nombre (`"Educación"`). Los
 #'   códigos están en [catalogo_pilar()].
 #' @param indicador Indicador, por código (`"EDU2"`), número (`"5.2"`) o nombre.

@@ -56,7 +56,7 @@
 #' general_tabla(2020:2025, gt = TRUE)
 #' }
 #' @export
-general_tabla <- function(ediciones,
+general_tabla <- function(ediciones = NULL,
                           regiones = "ALL",
                           usar_codigos = TRUE,
                           incluir_peru = FALSE,
@@ -97,7 +97,7 @@ general_tabla <- function(ediciones,
 #' ind_tabla(2025, modo = "pilares", gt = TRUE)
 #' }
 #' @export
-ind_tabla <- function(ediciones,
+ind_tabla <- function(ediciones = NULL,
                       regiones = "ALL",
                       modo = c("general", "pilares"),
                       largo = FALSE,
@@ -136,6 +136,8 @@ ind_tabla <- function(ediciones,
 #' en su unidad original.
 #'
 #' @inheritParams parametros
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @return Un tibble con una columna por indicador y edición, como `EDU2_2025`.
 #'   Con `largo = TRUE`, una fila por región, edición e indicador. Con
 #'   `gt = TRUE`, una tabla gt.
@@ -145,7 +147,7 @@ ind_tabla <- function(ediciones,
 #' valor_tabla(2024:2025, "EDU", indicadores = c("EDU2", "EDU3"), gt = TRUE)
 #' }
 #' @export
-indc_tabla <- function(ediciones,
+indc_tabla <- function(ediciones = NULL,
                        pilar,
                        indicadores = "ALL",
                        regiones = "ALL",
@@ -162,7 +164,7 @@ indc_tabla <- function(ediciones,
 
 #' @rdname indc_tabla
 #' @export
-valor_tabla <- function(ediciones,
+valor_tabla <- function(ediciones = NULL,
                         pilar,
                         indicadores = "ALL",
                         regiones = "ALL",
@@ -178,7 +180,7 @@ valor_tabla <- function(ediciones,
 
 .tabla_indicadores <- function(tipo, ediciones, pilar, indicadores, regiones,
                                usar_codigos, incluir_peru, largo, gt, verbose) {
-  pilar <- .un_pilar(pilar, usar_codigos)
+  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
   df <- .datos(tipo, ediciones, pilar, codigos, regiones, usar_codigos,
                incluir_peru, verbose)
@@ -218,6 +220,15 @@ valor_tabla <- function(ediciones,
         function(x) .formato_valor(x, u)
       })
     )
+  }
+  # Unidades que el dato no muestra. Los porcentajes, los soles y las horas sí.
+  if (tipo == "valor") {
+    unidades <- df$unidad[match(codigos, df$ind_cod)]
+    for (i in which(.tipo_unidad(unidades) %in% c("numero", "puntos", "centavos"))) {
+      salida <- gt::tab_source_note(salida, paste0(
+        .nombre_indicador(codigos[i]), ": ", .minuscula(unidades[i]), "."
+      ))
+    }
   }
   salida <- gt::cols_label(salida, .list = stats::setNames(
     as.list(.nombre_indicador(orden$ind)), columnas

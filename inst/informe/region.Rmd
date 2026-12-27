@@ -12,16 +12,32 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
 region <- params$region
 edicion <- params$edicion
 web <- knitr::is_html_output()
+if (!web) {
+  # Imagen con su texto alternativo. El espacio final evita que pandoc lo repita
+  # como leyenda debajo de la imagen.
+  knitr::knit_hooks$set(plot = function(x, options) {
+    paste0("\n\n![", options$fig.alt, "](", x, "){width=100%}\\ \n\n")
+  })
+}
 datos <- .datos_ficha(region, edicion)
+# La distancia a otras regiones necesita al menos dos ediciones.
+ediciones <- .ediciones_base()
+ediciones <- ediciones[ediciones <= edicion]
+comparable <- length(ediciones) > 1
 # La página web tiene sus tablas con barras. Word usa las de pandoc.
-tabla_word <- function(x, ..., anchos = NULL) {
-  lineas <- knitr::kable(x, format = "pipe", row.names = FALSE, ...)
+tabla_word <- function(x, align, ..., anchos = NULL) {
+  align <- strsplit(paste(align, collapse = ""), "")[[1]]
+  x[] <- lapply(x, function(v) ifelse(is.na(v), "s. d.", as.character(v)))
+  lineas <- knitr::kable(x, format = "pipe", row.names = FALSE, align = align, ...)
   # El número de guiones define el ancho relativo de cada columna.
   if (!is.null(anchos)) {
-    lineas[2] <- paste0("|", paste0(strrep("-", anchos), c("", "", rep(":", 4)),
+    lineas[2] <- paste0("|", paste0(strrep("-", anchos), ifelse(align == "r", ":", ""),
                                     collapse = "|"), "|")
   }
   cat(lineas, "", sep = "\n")
+  # En la plantilla, cada fila va en la misma página que la siguiente. El párrafo
+  # separador termina esa unión y evita que la tabla arrastre lo que viene después.
+  cat("\n::: {custom-style=\"Separador\"}\n&nbsp;\n:::\n\n")
 }
 ```
 
@@ -40,15 +56,18 @@ cat("</header>\n\n<main class=\"contenido\">\n\n")
 ```{r, results = "asis", eval = !web}
 cat("**", .fuente_ipe(), "**\n\n", sep = "")
 cifras <- .cifras_ficha(datos)
-tabla_word(stats::setNames(as.data.frame(t(cifras$cifra)), cifras$rotulo),
+grandes <- paste0("[", cifras$cifra, "]{custom-style=\"Cifra\"}")
+tabla_word(stats::setNames(as.data.frame(t(grandes)), cifras$rotulo),
            align = "l")
 ```
 
-```{r, fig.width = 10, fig.height = 3.9, eval = !web}
+`r .texto_resumen(region, edicion)`
+
+```{r, fig.width = 10, fig.height = 4.8, eval = !web, fig.alt = paste("Puntaje de", region, "en cada pilar y", .minuscula(.titulo_ficha_general(datos)))}
 .g_ficha_pilares_y_serie(datos)
 ```
 
-```{r, fig.width = 10, fig.height = 3.5, eval = !web}
+```{r, fig.width = 10, fig.height = 4.5, eval = !web, fig.alt = paste("Indicadores en los que", region, "ocupa los primeros y los últimos puestos")}
 .g_ficha_listas(region, edicion, 5, datos$total)
 ```
 
@@ -61,8 +80,8 @@ listas <- .partes_listas(region, edicion, 5, datos$total)
 .g_ficha_pilares(datos$pilares)
 ```
 
-```{r, fig.width = 5.4, fig.height = 3.8, eval = web && nrow(datos$serie) > 1, fig.alt = paste("Evolución del puntaje general de", region)}
-.g_ficha_serie(datos$serie, region)
+```{r, fig.width = 5.4, fig.height = 3.8, eval = web, fig.alt = paste0(.titulo_ficha_general(datos), ". Se destaca ", region)}
+.g_ficha_general(datos)
 ```
 
 ```{r, fig.width = 5.4, fig.height = 3.5, eval = web, fig.alt = paste("Indicadores en los que", region, "ocupa los primeros puestos")}
@@ -86,7 +105,8 @@ if (web) {
   cat(.html_pilares(region, edicion))
 } else {
   tabla <- .resumen_pilares(region, edicion)
-  tabla_word(tabla, align = c("l", rep("r", ncol(tabla) - 1)))
+  tabla_word(tabla, align = c("l", rep("r", ncol(tabla) - 1)),
+             anchos = c(26, 12, 20, 10, 17, 15)[seq_along(tabla)])
 }
 ```
 
@@ -106,14 +126,63 @@ for (p in .pilares) {
 }
 ```
 
+## Puesto según el peso de los pilares
+
+En el INCORE los seis pilares pesan lo mismo. `r .texto_rango(region, edicion)` El rango es un cálculo propio y no incluye el error de muestreo de las encuestas.
+
+::: {.ancho}
+```{r, fig.width = 10, fig.height = 5.8, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
+.g_rango_informe(region, edicion)
+```
+:::
+
+```{r, results = "asis", eval = web}
+cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 7.2, eval = web, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
+.g_rango_informe(region, edicion, ancho = 58)
+```
+
+```{r, results = "asis", eval = web}
+cat("\n\n</div>\n\n")
+```
+
+```{r, results = "asis", eval = comparable}
+cat("## Brecha entre regiones\n\n", .texto_brecha(region, ediciones),
+    "\n\n::: {.ancho}\n\n", sep = "")
+```
+
+```{r, fig.width = 10, fig.height = 5.8, eval = comparable, fig.alt = paste("Puntaje de", region, "en cada pilar frente al promedio de las cinco regiones con mayor puntaje y de las cinco con menor puntaje")}
+.g_brecha_informe(region, ediciones)
+```
+
+```{r, results = "asis", eval = comparable}
+cat("\n\n:::\n\n")
+if (web) cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 7.2, eval = comparable && web, fig.alt = paste("Puntaje de", region, "en cada pilar frente a los dos grupos de regiones")}
+.g_brecha_informe(region, ediciones, columnas = 2)
+```
+
+```{r, results = "asis", eval = comparable && web}
+cat("\n\n</div>\n\n")
+```
+
 ## Regiones con un perfil similar
 
-Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
+Las regiones se ordenan por la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar. La distancia es un cálculo propio, no del IPE.
 
 ```{r, results = "asis"}
 similares <- regiones_similares(region, edicion)
 names(similares) <- c("Región", "Distancia", .nombre_pilar(.pilares))
-if (web) cat(.html_similares(similares)) else tabla_word(similares, digits = 2)
+if (web) {
+  cat(.html_similares(similares))
+} else {
+  similares[-1] <- lapply(similares[-1], function(x) sprintf("%.2f", x))
+  tabla_word(similares, align = "lrrrrrrr", anchos = c(17, 11, 13, 10, 15, 9, 12, 14))
+}
 ```
 
 ::: {.nota custom-style="Nota"}

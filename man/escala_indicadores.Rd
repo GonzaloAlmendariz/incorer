@@ -4,10 +4,11 @@
 \alias{escala_indicadores}
 \title{Escala con la que cada valor se convierte en puntaje}
 \usage{
-escala_indicadores(edicion)
+escala_indicadores(edicion = NULL)
 }
 \arguments{
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 }
 \value{
 Un tibble con el código, el nombre y la unidad del indicador, el valor

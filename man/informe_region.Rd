@@ -6,7 +6,7 @@
 \usage{
 informe_region(
   region,
-  edicion,
+  edicion = NULL,
   archivo = NULL,
   usar_codigos = TRUE,
   abrir = interactive()
@@ -15,7 +15,8 @@ informe_region(
 \arguments{
 \item{region}{Una región, por código o nombre.}
 
-\item{edicion}{Edición del INCORE, por ejemplo \code{2025}.}
+\item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
+más reciente de la base.}
 
 \item{archivo}{Ruta del documento. Con la extensión \code{.html} se crea una página
 web y con \code{.docx}, un documento de Word. Si se omite, se crea una página en

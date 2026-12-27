@@ -5,7 +5,7 @@
 \title{Tabla del puntaje general por edición}
 \usage{
 general_tabla(
-  ediciones,
+  ediciones = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,
@@ -13,7 +13,8 @@ general_tabla(
 )
 }
 \arguments{
-\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}.}
+\item{ediciones}{Ediciones del INCORE, por ejemplo \code{2020:2025}. Si se omiten,
+se usan todas las de la base.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

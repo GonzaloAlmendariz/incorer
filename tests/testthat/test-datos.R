@@ -32,7 +32,6 @@ test_that("la base puede ser un archivo de Excel", {
   writexl::write_xlsx(base_sintetica(2024:2025), archivo)
   incore_base(archivo)
   withr::defer(incore_base("inicial"))
-  expect_equal(catalogo_anio()$codigo[1], "2016")
   expect_equal(nrow(general_tabla(2024:2025)), 25)
   expect_equal(catalogo_anio()$codigo, c("2024", "2025"))
 })
@@ -76,8 +75,9 @@ test_that("una descarga fallida no queda guardada", {
     },
     .package = "utils"
   )
-  incore_base("https://ejemplo.pe/base.xlsx")
-  withr::defer(incore_base("inicial"))
-  expect_error(general_tabla(2025), "No se pudo descargar")
+  antes <- incore_base()
+  expect_error(incore_base("https://ejemplo.pe/base.xlsx"),
+               "No se pudo descargar")
+  expect_identical(incore_base(), antes)
   expect_length(list.files(carpeta), 0)
 })
