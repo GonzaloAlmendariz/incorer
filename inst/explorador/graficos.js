@@ -1,10 +1,11 @@
 // Gráficos en SVG. Cada función devuelve el dibujo para el ancho y el alto reales
 // de su marco, de modo que la letra mantiene su tamaño.
 
-const TONOS = ["#e4e8fc", "#a9b5f5", "#7486ee", "#3d4eb0", "#1f2560"]; // de menor a mayor
-const SIN_DATO = "#ebe5e8";
-const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#4fa070", "#0b5e90"]; // regiones comparadas
-const COLOR_ALTO = "#3d4eb0"; // regiones con mayor puntaje, en las brechas
+const TONOS = ["#e2ebe8", "#a9c9c4", "#5d9c97", "#1f6564", "#0a3437"]; // de menor a mayor
+const SIN_DATO = "#eceeed";
+const COLORES = ["#c22f12", "#2f8a86", "#d39a12", "#3c4390", "#8b9896"]; // regiones comparadas
+const COLOR_BAJO = "#a86400"; // regiones con menor puntaje, en las brechas
+const COLOR_ALTO = "#10474a"; // regiones con mayor puntaje, en las brechas
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 function tono(valor, [min, max]) {
@@ -18,7 +19,7 @@ function tono(valor, [min, max]) {
 function tintaSobre(color) {
   const c = color.startsWith("#") ? rgb(color) : color.match(/\d+/g).map(Number);
   const luz = c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * luz[0] + 0.7152 * luz[1] + 0.0722 * luz[2] > 0.2 ? "#2b1420" : "#ffffff";
+  return 0.2126 * luz[0] + 0.7152 * luz[1] + 0.0722 * luz[2] > 0.2 ? "#13201f" : "#ffffff";
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -29,7 +30,7 @@ const extremos = (valores) => {
 
 const regla = document.createElement("canvas").getContext("2d");
 function anchoTexto(texto, px = 12, peso = 500) {
-  regla.font = `${peso} ${px}px Inter, system-ui, sans-serif`;
+  regla.font = `${peso} ${px}px Archivo, system-ui, sans-serif`;
   return regla.measureText(texto).width;
 }
 
@@ -51,19 +52,57 @@ function repartir(rotulos, alto, min, max) {
   return r;
 }
 
+// Igual que repartir(), pero cada grupo de rótulos queda centrado sobre sus datos
+function centrar(xs, paso, min, max) {
+  const grupos = [];
+  xs.map((x, i) => ({ x, i })).sort((a, b) => a.x - b.x).forEach(({ x, i }) => {
+    let g = { is: [i], centro: x };
+    while (grupos.length) {
+      const q = grupos.at(-1), n = q.is.length, m = g.is.length;
+      if (g.centro - q.centro >= (paso * (n + m)) / 2) break;
+      grupos.pop();
+      g = { is: [...q.is, ...g.is], centro: (q.centro * n + g.centro * m) / (n + m) };
+    }
+    const medio = (paso * (g.is.length - 1)) / 2;
+    g.centro = Math.max(min + medio, Math.min(max - medio, g.centro));
+    grupos.push(g);
+  });
+  const salida = [];
+  grupos.forEach((g) => g.is.forEach((i, k) => { salida[i] = g.centro + (k - (g.is.length - 1) / 2) * paso; }));
+  return salida;
+}
+
 const svg = (w, h, contenido, clase = "") =>
   `<svg class="${clase}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${contenido}</svg>`;
 
-// Seis barras, una por pilar: el perfil de una región de un vistazo
-function huella(puntajes, { alto = 20, barra = 4, hueco = 2 } = {}) {
-  const w = puntajes.length * (barra + hueco) - hueco;
-  const barras = puntajes.map((v, i) => {
-    const h = v === null ? 0 : Math.max(2, (v / 10) * alto);
-    const x = i * (barra + hueco);
-    return `<rect class="huella-base" x="${x}" y="0" width="${barra}" height="${alto}" rx="1"/><rect class="huella-dato" x="${x}" y="${alto - h}" width="${barra}" height="${h}" rx="1"/>`;
+// Regla de 0 a 10: un trazo fino por cada puntaje, la marca del promedio y, encima, el trazo
+// de la región elegida. Muestra a la vez el puntaje y su posición respecto de los demás.
+const trazosDe = (valores) => valores.filter((v) => v !== null && v !== undefined).map((v) => `M${(v * 10).toFixed(1)} 0V10`).join("");
+const regla10 = (valores, elegido, { promedio = null, clase = "" } = {}) =>
+  `<span class="regla ${clase}"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="${trazosDe(valores)}"/></svg>${promedio === null ? "" : `<b style="left:${promedio * 10}%"></b>`}${elegido === null || elegido === undefined ? "" : `<i style="left:${elegido * 10}%"></i>`}</span>`;
+
+// Puesto de una región entre las demás: la misma regla, ampliada al tramo que ocupan y con sus nombres
+function dibujarPosicion({ w, h }, { puntajes, regiones, elegida, promedio }) {
+  const [a, b] = extremos(puntajes), [min, max] = [Math.floor(a), Math.ceil(b)], x = (v) => 1 + ((v - min) / (max - min || 1)) * (w - 2);
+  const y1 = h - 24, y0 = 46, todas = w > 900;
+  const filas = puntajes.map((v, i) => ({ r: regiones[i], v, cx: x(v) })).filter((f) => f.v !== null);
+  const extremas = filas.filter((f) => f.v === a || f.v === b).map((f) => f.r.c);
+  const conNombre = filas.filter((f) => todas || f.r.c === elegida || extremas.includes(f.r.c));
+  const lugares = centrar(conNombre.map((f) => f.cx), todas ? 34 : 76, todas ? 16 : 30, w - (todas ? 16 : 30)), rotulos = conNombre.map((f, i) => ({ f, y: lugares[i] }));
+  let s = `<line class="base" x1="0" x2="${w}" y1="${y1}" y2="${y1}"/>`;
+  for (let v = min; v <= max; v++) s += `<line class="base" x1="${x(v)}" x2="${x(v)}" y1="${y1}" y2="${y1 + 5}"/>${Math.abs(x(v) - x(promedio)) < 56 ? "" : `<text class="eje" x="${x(v)}" y="${h - 4}" text-anchor="${v === min ? "start" : v === max ? "end" : "middle"}">${v}</text>`}`;
+  s += `<path class="promedio-regla" d="M${x(promedio)} ${y1}V${y1 + 9}"/><text class="eje" x="${x(promedio)}" y="${h - 4}" text-anchor="middle">Promedio ${numero(promedio, 2)}</text>`;
+  s += filas.map((f) => {
+    const t = rotulos.find((q) => q.f === f), es = f.r.c === elegida;
+    return `<g data-k="${f.r.c}" data-r="${f.r.c}" class="trazo-region${es ? " es-elegida" : ""}"><rect x="${f.cx - 5}" y="${y0 - 6}" width="10" height="${y1 - y0 + 6}" fill="transparent"/><path d="M${f.cx} ${y1}V${es ? y0 - 6 : y0 + 14}"/>${t ? `<path class="guia" d="M${f.cx} ${es ? y0 - 6 : y0 + 14}V${y0 - 8}L${t.y} ${y0 - 22}"/><text x="${t.y}" y="${y0 - 27}" text-anchor="middle">${todas ? f.r.c : esc(f.r.n)}</text>` : ""}</g>`;
   }).join("");
-  return svg(w, alto, barras, "huella");
+  return svg(w, h, s, "posicion");
 }
+
+// Marca de IncoreR: el mapa del Perú con un cuadro del mismo tamaño por región. El cuadro de
+// color es la región elegida.
+const CUADROS = { TUM: [0, 0], AMZ: [2, 0], LOR: [3, 0], PIU: [0, 1], CJM: [1, 1], SNM: [2, 1], UCY: [3, 1], LAM: [0, 2], LAL: [1, 2], HCO: [2, 2], ANC: [1, 3], PAS: [2, 3], JUN: [3, 3], "LIM*": [1, 4], LIMPR: [2, 4], HVC: [3, 4], CUS: [4, 4], MDD: [5, 4], ICA: [2, 5], AYA: [3, 5], APC: [4, 5], PUN: [5, 5], AQP: [3, 6], MOQ: [4, 6], TAC: [5, 6] };
+const marcaDe = (elegida, alto = 30) => svg(Math.round((alto * 61) / 71), alto, Object.entries(CUADROS).map(([r, [x, y]]) => `<rect${r === elegida ? ' class="es-elegida"' : ""} x="${x * 10.4}" y="${y * 10.4}" width="9" height="9"/>`).join(""), "cuadros").replace(/viewBox="[^"]*"/, 'viewBox="0 0 61 71.4"');
 
 function chispa(valores, { w = 84, h = 24, limites } = {}) {
   const [min, max] = limites ?? extremos(valores);
@@ -101,9 +140,9 @@ function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codig
   const textos = !codigos ? "" : regiones.map((r, i) => {
     const x = mapa.x[i] * k + dx, y = mapa.y[i] * k + dy, mar = EN_EL_MAR[r.c] ?? (mapa.alto * k < 440 ? EN_EL_MAR_CHICO[r.c] : null);
     const clase = `codigo${atenuada(r.c) ? " es-atenuada" : ""}`;
-    if (!mar) return `<text data-k="t${r.c}" class="${clase}" x="${x}" y="${y + 4}" fill="${atenuada(r.c) ? "#5e4651" : tintaSobre(tono(valores[i], limites))}">${r.c}</text>`;
+    if (!mar) return `<text data-k="t${r.c}" class="${clase}" x="${x}" y="${y + 4}" fill="${atenuada(r.c) ? "#41514f" : tintaSobre(tono(valores[i], limites))}">${r.c}</text>`;
     const [mx, my] = [Math.max(16, x + mar[0]), Math.min(h - 6, Math.max(12, y + mar[1]))];
-    return `<g data-k="t${r.c}" class="${clase}"><path class="guia" d="M${x} ${y}L${mx + anchoTexto(r.c) / 2 + 3} ${my}"/><text x="${mx}" y="${my + 4}" fill="#2b1420">${r.c}</text></g>`;
+    return `<g data-k="t${r.c}" class="${clase}"><path class="guia" d="M${x} ${y}L${mx + anchoTexto(r.c) / 2 + 3} ${my}"/><text x="${mx}" y="${my + 4}" fill="#13201f">${r.c}</text></g>`;
   }).join("");
   return svg(w, h, `<g transform="translate(${dx} ${dy}) scale(${k})">${areas}</g><g class="codigos">${textos}</g>`, "mapa");
 }
@@ -135,7 +174,7 @@ function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, inv
   }
   const fin = (q) => q.v.findLastIndex((v) => v !== null);
   const rotulos = repartir(visibles.filter((q) => fin(q) >= 0).map((q) => ({ q, y: y(q.v[fin(q)]) })), 16, y0, y1);
-  s += rotulos.map(({ q, y: ry }) => `<g data-k="r${q.id}"><circle cx="${x1 + 6}" cy="${ry}" r="3.5" fill="${q.color ?? "#5e4651"}"/><text class="rotulo" x="${x1 + 14}" y="${ry + 4}">${esc(q.n)} <tspan class="cifra">${formato(q.v[fin(q)])}</tspan></text></g>`).join("");
+  s += rotulos.map(({ q, y: ry }) => `<g data-k="r${q.id}"><circle cx="${x1 + 6}" cy="${ry}" r="3.5" fill="${q.color ?? "#41514f"}"/><text class="rotulo" x="${x1 + 14}" y="${ry + 4}">${esc(q.n)} <tspan class="cifra">${formato(q.v[fin(q)])}</tspan></text></g>`).join("");
   s += notas.map((n) => { const i = ediciones.indexOf(n); return i < 0 ? "" : `<text class="eje es-nota" x="${x(i)}" y="${y0}" text-anchor="middle">*</text>`; }).join("");
   s += `<line class="cursor" x1="-9" x2="-9" y1="${y0}" y2="${y1}"/><circle class="cursor-punto" cx="-9" cy="-9" r="5"/>`;
   marco.geometria = { x: ediciones.map((_, i) => x(i)), y, series, ediciones, formato, tope: x1, rotulos, y0, y1 };
@@ -221,15 +260,16 @@ function dibujarCambios({ w, h }, { filas, elegida, promedio }) {
     return svg(w, h, lista.map((f, i) => {
       const y = paso * (i + 0.5);
       if (!f) return `<line class="cuadricula" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`;
-      return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="0" y="${y - paso / 2}" width="${w}" height="${paso}" fill="transparent"/><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><rect class="barra-cambio" x="${Math.min(x(0), x(f.v))}" y="${y - 6}" width="${Math.max(1, Math.abs(x(f.v) - x(0)))}" height="12" rx="3"/><text class="cifra-cambio" x="${w}" y="${y + 4}" text-anchor="end">${formato(f.v)}</text></g>`;
+      return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="0" y="${y - paso / 2}" width="${w}" height="${paso}" fill="transparent"/><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><rect class="barra-cambio" x="${Math.min(x(0), x(f.v))}" y="${y - 6}" width="${Math.max(1, Math.abs(x(f.v) - x(0)))}" height="12"/><text class="cifra-cambio" x="${w}" y="${y + 4}" text-anchor="end">${formato(f.v)}</text></g>`;
     }).join(""));
   }
-  const lado = Math.ceil(anchoTexto(`Promedio ${formato(promedio)}`)) + 12, margen = 44, paso = (w - lado - margen) / filas.length, girar = paso < 40, pie = girar ? 48 : 78;
-  const [y0, y1] = [18, h - pie - (min < 0 ? 16 : 0)], y = (v) => y1 - ((v - min) / (max - min || 1)) * (y1 - y0), ancho = Math.min(40, paso - 6);
+  const lado = Math.ceil(anchoTexto(`Promedio ${formato(promedio)}`)) + 12, paso = (w - lado) / filas.length, conNombre = paso > 54, pie = conNombre ? 38 : 22;
+  const [y0, y1] = [18, h - pie - (min < 0 ? 16 : 0)], y = (v) => y1 - ((v - min) / (max - min || 1)) * (y1 - y0), ancho = Math.min(18, paso * 0.5);
   const barras = filas.map((f, i) => {
-    const cx = margen + paso * (i + 0.5), alto = Math.max(1, Math.abs(y(f.v) - y(0)));
-    const codigo = girar ? `<text class="codigo-cambio" transform="translate(${cx + 4} ${h - 2}) rotate(-90)">${f.r}</text>` : `<text class="codigo-cambio" transform="translate(${cx + 5} ${h - pie + 16}) rotate(-38)" text-anchor="end">${esc(f.n)}</text>`;
-    return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="${cx - paso / 2}" y="0" width="${paso}" height="${h}" fill="transparent"/><rect class="barra-cambio" x="${cx - ancho / 2}" y="${Math.min(y(0), y(f.v))}" width="${ancho}" height="${alto}" rx="3"/>${paso > 38 ? `<text class="cifra-cambio" x="${cx}" y="${f.v < 0 ? y(f.v) + 15 : y(f.v) - 6}" text-anchor="middle">${formato(f.v)}</text>` : ""}${codigo}</g>`;
+    const cx = paso * (i + 0.5), alto = Math.max(1, Math.abs(y(f.v) - y(0)));
+    const partes = !conNombre ? [f.r] : f.n.length > 11 && f.n.includes(" ") ? [f.n.slice(0, f.n.lastIndexOf(" ")), f.n.slice(f.n.lastIndexOf(" ") + 1)] : [f.n];
+    const nombre = partes.map((t, k) => `<text class="codigo-cambio" x="${cx}" y="${h - pie + 17 + k * 14}" text-anchor="middle">${esc(t)}</text>`).join("");
+    return `<g data-k="${f.r}" data-r="${f.r}" class="${clase(f)}"><rect x="${cx - paso / 2}" y="0" width="${paso}" height="${h}" fill="transparent"/><rect class="barra-cambio" x="${cx - ancho / 2}" y="${Math.min(y(0), y(f.v))}" width="${ancho}" height="${alto}"/>${paso > 34 ? `<text class="cifra-cambio" x="${cx}" y="${f.v < 0 ? y(f.v) + 15 : y(f.v) - 6}" text-anchor="middle">${formato(f.v)}</text>` : ""}${nombre}</g>`;
   }).join("");
   return svg(w, h, `<line class="cuadricula" x1="0" x2="${w - lado}" y1="${y(0)}" y2="${y(0)}"/><line class="recta" x1="0" x2="${w - lado + 4}" y1="${y(promedio)}" y2="${y(promedio)}"/>${barras}<text class="rotulo" x="${w}" y="${y(promedio) + 4}" text-anchor="end">Promedio <tspan class="cifra">${formato(promedio)}</tspan></text>`);
 }
@@ -241,7 +281,7 @@ function dibujarRangos({ w, h }, { filas, elegida, cambiado }) {
   const eje = [1, 5, 10, 15, 20, 25].filter((v) => v <= n).map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - pie}"/><text class="eje" x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join("");
   return svg(w, h, eje + filas.map((f, i) => {
     const y = paso * (i + 0.5), cx = x(f.nuevo), d = 6;
-    return `<g data-k="${f.r}" data-r="${f.r}" class="fila-rango${f.r === elegida ? " es-elegida" : ""}"><rect class="fondo-fila" x="0" y="${y - paso / 2}" width="${w}" height="${paso}" rx="4"/><text class="rotulo" x="6" y="${y + 4}">${esc(f.n)}</text><rect class="franja" x="${x(f.mejor) - grosor / 2}" y="${y - grosor / 2}" width="${x(f.menor) - x(f.mejor) + grosor}" height="${grosor}" rx="${grosor / 2}"/><circle class="publicado" cx="${x(f.puesto)}" cy="${y}" r="5"/>${cambiado && f.nuevo !== f.puesto ? `<path class="nuevo" d="M${cx} ${y - d}L${cx + d} ${y}L${cx} ${y + d}L${cx - d} ${y}Z"/>` : ""}<text class="cifra-rango" x="${w - 6}" y="${y + 4}" text-anchor="end">${textoRango(f)}</text></g>`;
+    return `<g data-k="${f.r}" data-r="${f.r}" class="fila-rango${f.r === elegida ? " es-elegida" : ""}"><rect class="fondo-fila" x="0" y="${y - paso / 2}" width="${w}" height="${paso}"/><text class="rotulo" x="6" y="${y + 4}">${esc(f.n)}</text><rect class="franja" x="${x(f.mejor) - 5}" y="${y - grosor / 2}" width="${x(f.menor) - x(f.mejor) + 10}" height="${grosor}"/><circle class="publicado" cx="${x(f.puesto)}" cy="${y}" r="5"/>${cambiado && f.nuevo !== f.puesto ? `<path class="nuevo" d="M${cx} ${y - d}L${cx + d} ${y}L${cx} ${y + d}L${cx - d} ${y}Z"/>` : ""}<text class="cifra-rango" x="${w - 6}" y="${y + 4}" text-anchor="end">${textoRango(f)}</text></g>`;
   }).join(""), "rangos");
 }
 
@@ -253,7 +293,7 @@ function dibujarBrechas({ w, h }, { filas, elegida }) {
   return svg(w, h, eje + filas.map((f, i) => {
     const y0 = paso * i, y = y0 + paso * (breve ? 0.7 : 0.5), delta = f.fin - f.inicio;
     const nombre = breve ? [f.n] : enRenglones(f.n, izquierda - 16, 12, 500);
-    return `<g data-k="${f.c}" data-brecha="${f.c}" class="fila-brecha${f.c === elegida ? " es-elegida" : ""}${delta > 0 ? " es-aumento" : ""}"><rect class="fondo-fila" x="0" y="${y0}" width="${w}" height="${paso}" rx="4"/>${nombre.map((t, k) => `<text class="rotulo" x="6" y="${breve ? y0 + paso * 0.36 : y + 4 + (k - (nombre.length - 1) / 2) * 14}">${esc(t)}</text>`).join("")}<line class="tramo" x1="${x(f.inicio)}" x2="${x(f.fin)}" y1="${y}" y2="${y}"/><circle class="inicio" cx="${x(f.inicio)}" cy="${y}" r="4.5"/><circle class="fin" cx="${x(f.fin)}" cy="${y}" r="5.5"/><text class="cifra-rango" x="${w - 6}" y="${y + 4}" text-anchor="end">${conSigno(delta, 2)}</text></g>`;
+    return `<g data-k="${f.c}" data-brecha="${f.c}" class="fila-brecha${f.c === elegida ? " es-elegida" : ""}${delta > 0 ? " es-aumento" : ""}"><rect class="fondo-fila" x="0" y="${y0}" width="${w}" height="${paso}"/>${nombre.map((t, k) => `<text class="rotulo" x="6" y="${breve ? y0 + paso * 0.36 : y + 4 + (k - (nombre.length - 1) / 2) * 14}">${esc(t)}</text>`).join("")}<line class="tramo" x1="${x(f.inicio)}" x2="${x(f.fin)}" y1="${y}" y2="${y}"/><circle class="inicio" cx="${x(f.inicio)}" cy="${y}" r="4.5"/><circle class="fin" cx="${x(f.fin)}" cy="${y}" r="5.5"/><text class="cifra-rango" x="${w - 6}" y="${y + 4}" text-anchor="end">${conSigno(delta, 2)}</text></g>`;
   }).join(""), "brechas");
 }
 
@@ -273,23 +313,3 @@ function dibujarDiferencia({ w, h }, { a, b, pilares, aFavor, enContra }) {
     + columna(1, `Indicadores a favor de ${a.n}`, aFavor, { rotulo: 216, limite, color: () => a.color }) + columna(2, `Indicadores a favor de ${b.n}`, enContra, { rotulo: 216, limite, color: () => b.color }), "diferencia");
 }
 
-// Versiones reducidas para los accesos de la pantalla de inicio
-function miniLineas({ w, h }, series) {
-  const [min, max] = extremos(series.flatMap((s) => s.v)), n = series[0].v.length - 1;
-  const punto = (v, i) => (v === null ? null : [4 + (i / Math.max(1, n)) * (w - 8), h - 5 - ((v - min) / (max - min || 1)) * (h - 10)]);
-  return svg(w, h, series.map((s) => `<path class="mini-linea" stroke="${s.color}" d="${trazo(s.v.map(punto))}"/>`).join(""));
-}
-function miniRangos({ w, h }, rangos) {
-  const n = rangos.length, x = (v) => 4 + ((v - 1) / (n - 1)) * (w - 8), paso = h / n;
-  return svg(w, h, rangos.map((r, i) => `<line class="mini-rango" x1="${x(r.mejor)}" x2="${x(r.menor) + 0.1}" y1="${paso * (i + 0.5)}" y2="${paso * (i + 0.5)}"/>`).join(""));
-}
-function miniBrecha({ w, h }, niveles) {
-  const [min, max] = extremos(niveles.flatMap((n) => [n.alto, n.bajo])), k = niveles.length - 1;
-  const linea = (c) => niveles.map((n, i) => [4 + (i / Math.max(1, k)) * (w - 8), h - 5 - ((n[c] - min) / (max - min || 1)) * (h - 10)]), [a, b] = [linea("alto"), linea("bajo")];
-  return svg(w, h, `<path class="banda" d="${trazo(a)}${trazo([...b].reverse()).replace("M", "L")}Z"/><path class="mini-linea" stroke="${COLOR_ALTO}" d="${trazo(a)}"/><path class="mini-linea" stroke="${COLORES[0]}" d="${trazo(b)}"/>`);
-}
-function miniPuntos({ w, h }, vx, vy, recta) {
-  const [ex, ey] = [extremos(vx), extremos(vy)], x = (v) => 6 + ((v - ex[0]) / (ex[1] - ex[0] || 1)) * (w - 12), y = (v) => h - 6 - ((v - ey[0]) / (ey[1] - ey[0] || 1)) * (h - 12);
-  const linea = recta.r === null ? "" : `<line class="recta" x1="${x(ex[0])}" x2="${x(ex[1])}" y1="${y(recta.origen + recta.pendiente * ex[0])}" y2="${y(recta.origen + recta.pendiente * ex[1])}"/>`;
-  return svg(w, h, linea + vx.map((v, i) => (v === null || vy[i] === null ? "" : `<circle class="mini-punto" cx="${x(v)}" cy="${y(vy[i])}" r="3.5"/>`)).join(""));
-}
