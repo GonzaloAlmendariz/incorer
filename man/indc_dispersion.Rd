@@ -48,6 +48,8 @@ más reciente de la base.}
 \item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
 nombra los indicadores.}
 
+\item{indicadores}{\code{"ALL"} o un vector de códigos, números o nombres.}
+
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 \code{\link[=resolver_regiones_grupos]{resolver_regiones_grupos()}}.}

@@ -6,6 +6,7 @@
 #' En `valor_largo()` cada panel tiene su propia escala, porque las unidades son
 #' distintas.
 #'
+#' @inheritParams parametros
 #' @inheritParams general_largo
 #' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
 #'   nombra los indicadores.

@@ -65,6 +65,9 @@ debajo del promedio.}
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
 
+\item{label_indicador}{Con \code{"nombre"}, el rótulo es el nombre del indicador, y
+con \code{"codigo"}, su código.}
+
 \item{promedio_nacional}{Si es \code{TRUE}, el promedio se calcula con las 25
 regiones. Si es \code{FALSE}, con las regiones seleccionadas.}
 

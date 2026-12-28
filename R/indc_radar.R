@@ -1,5 +1,6 @@
 #' Radar de los indicadores de un pilar
 #'
+#' @inheritParams parametros
 #' @inheritParams general_radar
 #' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
 #'   nombra los indicadores.
