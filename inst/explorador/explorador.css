@@ -523,7 +523,9 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-height: 639px) { .resultado { position: static; } }
 @media (min-width: 761px) and (max-height: 760px) { [data-ayuda=pesos] .marcador { display: flex; justify-content: space-between; margin-top: var(--e-3); padding: var(--e-2) var(--e-3); border-radius: var(--r-2); background: var(--lila); color: var(--tinta-2); font-size: var(--t-apoyo); } }
 .resultado > header { align-items: center; }
-.controles > li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 32px; align-items: center; gap: 2px var(--e-4); padding: var(--e-3) 0; border-top: 1px solid var(--linea); }
+.resultado > .nota { margin-top: var(--e-3); }
+.lista-breve + .nota { margin-top: var(--e-3); }
+.controles > li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 32px; align-items: center; align-content: start; gap: 2px var(--e-4); padding: var(--e-3) 0; border-top: 1px solid var(--linea); }
 .controles > li:first-child { border-top: 0; padding-top: 0; }
 .controles .nombre { grid-column: 1 / -1; font-weight: 500; }
 .controles .nota { grid-column: 1 / -1; }
