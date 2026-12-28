@@ -3,6 +3,19 @@
   "1752079464_INCORE_2025_OpenData_1752079464.xlsx"
 )
 
+.base_inicial <- function() getOption("incorer.base", .url_base)
+
+# Los catálogos toman los nombres de la base ya leída. Con la opción `incorer.base`, la
+# primera consulta la lee, para reconocer sus ediciones e indicadores.
+.cargar_base_propia <- function() {
+  if (is.null(.incorer$tabla) && !is.null(getOption("incorer.base")) &&
+      !isTRUE(.incorer$leyendo)) {
+    .incorer$leyendo <- TRUE
+    on.exit(.incorer$leyendo <- FALSE)
+    .leer_base()
+  }
+}
+
 #' Base de datos que usa el paquete
 #'
 #' Todas las funciones de tablas y gráficos leen la misma base. Por defecto es
@@ -24,7 +37,9 @@
 #'
 #' @details
 #' El cambio dura hasta que se cierra la sesión. Para volver a la base inicial
-#' se usa `incore_base("inicial")`.
+#' se usa `incore_base("inicial")`. Con la opción `incorer.base`, un archivo del equipo
+#' es la base inicial de todas las sesiones. Se escribe en el archivo `.Rprofile`:
+#' `options(incorer.base = "C:/datos/INCORE_2026.xlsx")`.
 #'
 #' @param base Dirección web, ruta de un archivo `.xlsx` o data frame. Si se
 #'   omite, la función devuelve la base en uso.
@@ -44,7 +59,7 @@
 #' }
 #' @export
 incore_base <- function(base = NULL) {
-  actual <- if (is.null(.incorer$base)) .url_base else .incorer$base
+  actual <- if (is.null(.incorer$base)) .base_inicial() else .incorer$base
   if (is.null(base)) return(actual)
 
   if (identical(base, "inicial")) {

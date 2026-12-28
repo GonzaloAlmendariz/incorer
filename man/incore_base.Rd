@@ -27,7 +27,9 @@ Cada indicador se reconoce por su nombre, aunque el IPE cambie su número. Uno
 nuevo recibe el código siguiente de su pilar, por ejemplo \code{LAB8}.
 
 El cambio dura hasta que se cierra la sesión. Para volver a la base inicial
-se usa \code{incore_base("inicial")}.
+se usa \code{incore_base("inicial")}. Con la opción \code{incorer.base}, un archivo del equipo
+es la base inicial de todas las sesiones. Se escribe en el archivo \code{.Rprofile}:
+\code{options(incorer.base = "C:/datos/INCORE_2026.xlsx")}.
 }
 \section{Ediciones anteriores}{
 

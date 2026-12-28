@@ -21,6 +21,7 @@ NULL
 #' @rdname catalogos
 #' @export
 catalogo_anio <- function() {
+  .cargar_base_propia()
   ediciones <- if (is.null(.incorer$tabla)) 2016:2025 else .ediciones_base()
   tibble::tibble(codigo = as.character(ediciones),
                  nombre = as.character(ediciones))
@@ -41,6 +42,7 @@ catalogo_pilar <- function() {
 #' @export
 catalogo_indicador <- function() {
   df <- .catalogo_2025()
+  .cargar_base_propia()
   propios <- .incorer$indicadores
   if (is.null(propios)) return(df)
   i <- match(df$codigo, propios$codigo)

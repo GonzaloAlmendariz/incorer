@@ -8,7 +8,7 @@ citar_incore(edicion = NULL, formato = c("texto", "nota", "bibtex"))
 }
 \arguments{
 \item{edicion}{Edición del índice. Con \code{NULL} se usa la más reciente de la
-base.}
+base. No necesita descargarla.}
 
 \item{formato}{\code{"texto"} devuelve la referencia en estilo APA, \code{"nota"}, una
 línea para el pie de un gráfico y \code{"bibtex"}, una entrada para un archivo

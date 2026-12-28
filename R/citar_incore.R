@@ -11,7 +11,7 @@
 #' comerciales sin su autorización.
 #'
 #' @param edicion Edición del índice. Con `NULL` se usa la más reciente de la
-#'   base.
+#'   base. No necesita descargarla.
 #' @param formato `"texto"` devuelve la referencia en estilo APA, `"nota"`, una
 #'   línea para el pie de un gráfico y `"bibtex"`, una entrada para un archivo
 #'   `.bib`.
@@ -26,7 +26,7 @@
 citar_incore <- function(edicion = NULL,
                          formato = c("texto", "nota", "bibtex")) {
   formato <- match.arg(formato)
-  if (is.null(edicion)) edicion <- max(.ediciones_base())
+  if (is.null(edicion)) edicion <- max(as.integer(catalogo_anio()$codigo))
   edicion <- suppressWarnings(as.integer(as.character(edicion)))
   if (length(edicion) != 1L || is.na(edicion)) {
     stop("`edicion` debe ser un año, por ejemplo 2025.", call. = FALSE)

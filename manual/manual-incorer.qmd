@@ -244,6 +244,8 @@ incore_base("inicial")   # vuelve a la base inicial
 incore_actualizar()      # borra la copia guardada
 ```
 
+Para usar siempre el mismo archivo se escribe su ruta en el archivo `.Rprofile`, con `options(incorer.base = "C:/datos/INCORE_2026.xlsx")`.
+
 ## Selección de indicadores y regiones
 
 ### Catálogos
