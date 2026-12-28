@@ -167,10 +167,7 @@ general_aportes <- function(desde,
 
   # ---- Rótulos y orden de las barras ----
   # El aporte de un indicador suele ser de milésimas.
-  cifra <- function(x, d = 2) {
-    sub("^[+-](0\\.0+)$", "\\1", sprintf(paste0("%+.", d, "f"), x))
-  }
-  df$texto <- cifra(df$aporte, if (is.null(pilar)) 2 else 3)
+  df$texto <- .con_signo(df$aporte, if (is.null(pilar)) 2 else 3)
   df$sentido <- factor(ifelse(df$aporte >= 0, "Aumento", "Reducción"),
                        c("Aumento", "Reducción"))
   df$nombre <- ifelse(is.na(df$situacion), df$nombre,
@@ -179,7 +176,7 @@ general_aportes <- function(desde,
   df$nombre <- factor(df$nombre, df$nombre[order(df$aporte)])
 
   # ---- Subtítulo con el cambio total ----
-  signo <- cifra(total$aporte)
+  signo <- .con_signo(total$aporte)
   subtitulo <- if (is.null(pilar)) {
     sprintf("De %.2f en %d a %.2f en %d: %s puntos", total$puntaje_desde,
             ediciones[1], total$puntaje_hasta, ediciones[2], signo)
@@ -204,7 +201,7 @@ general_aportes <- function(desde,
       name = NULL, guide = "none"
     ) +
     ggplot2::scale_x_continuous(
-      labels = function(x) cifra(x, .decimales_eje(x)),
+      labels = function(x) .con_signo(x, .decimales_eje(x)),
       expand = ggplot2::expansion(mult = ifelse(lados, 0.14, 0.02))
     ) +
     ggplot2::labs(
@@ -228,7 +225,7 @@ general_aportes <- function(desde,
   lista <- function(y, signo) {
     y <- y[signo * y$aporte >= 0.0005, ]
     y <- utils::head(y[order(-signo * y$aporte), ], 3)
-    .enumerar(paste0(y$nombre, sprintf(" (%+.3f)", y$aporte)))
+    .enumerar(paste0(y$nombre, " (", .con_signo(y$aporte, 3), ")"))
   }
   frase <- function(verbo, y) {
     if (nzchar(y)) paste0(" Los indicadores que m\u00e1s ", verbo, ": ", y, ".") else ""
@@ -241,8 +238,8 @@ general_aportes <- function(desde,
     frase("sumaron", lista(x, 1)), frase("restaron", lista(x, -1)),
     "\n\nEl aporte se mide en puntos del puntaje general.",
     if (abs(lista_nueva) >= 0.0005) {
-      sprintf(paste(" Los indicadores que entraron o salieron del \u00edndice",
-                    "explican %+.3f puntos."), lista_nueva)
+      paste0(" Los indicadores que entraron o salieron del \u00edndice explican ",
+             .con_signo(lista_nueva, 3), " puntos.")
     },
     if (length(repetidos)) {
       paste0(" Sin una medici\u00f3n nueva en ", hasta, ": ", .enumerar(repetidos), ".")

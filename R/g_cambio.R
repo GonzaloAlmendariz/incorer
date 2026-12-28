@@ -24,11 +24,10 @@
   tabla$region <- stats::reorder(tabla$region, tabla$cambio * sentido)
   decimales <- if (.tipo_unidad(unidad) %in% c("porcentaje", "puntos",
                                               "centavos", "horas")) 1 else 2
-  tabla$texto <- sprintf(paste0("%+.", decimales, "f"), tabla$cambio)
-  tabla$texto <- sub("^[+-](0\\.?0*)$", "\\1", tabla$texto)
+  tabla$texto <- .con_signo(tabla$cambio, decimales)
   # Un cambio que se escribe como cero no se pinta como mejora ni retroceso.
   tabla$efecto <- factor(
-    dplyr::case_when(!grepl("^[+-]", tabla$texto) ~ "Sin cambio",
+    dplyr::case_when(!grepl("^[+\u2212]", tabla$texto) ~ "Sin cambio",
                      tabla$cambio * sentido > 0 ~ "Mejora",
                      TRUE ~ "Retroceso"),
     c("Mejora", "Sin cambio", "Retroceso")

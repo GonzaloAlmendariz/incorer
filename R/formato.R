@@ -96,8 +96,7 @@
   maximo
 }
 
-.con_signo <- function(x) {
-  texto <- sprintf("%+.2f", x)
-  sub("-", "\u2212", ifelse(grepl("^[+-]0\\.00$", texto), "0.00", texto),
-      fixed = TRUE)
+.con_signo <- function(x, decimales = 2) {
+  texto <- sprintf(paste0("%+.", decimales, "f"), x)
+  sub("-", "\u2212", sub("^[+-](0(\\.0+)?)$", "\\1", texto), fixed = TRUE)
 }
