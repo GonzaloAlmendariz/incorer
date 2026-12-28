@@ -4,12 +4,13 @@
 \alias{traducir_codigo}
 \title{Traducir códigos a nombres con un catálogo}
 \usage{
-traducir_codigo(x, dic)
+traducir_codigo(x, dic = NULL)
 }
 \arguments{
 \item{x}{Vector de códigos o nombres.}
 
-\item{dic}{Catálogo con las columnas \code{codigo} y \code{nombre}.}
+\item{dic}{Catálogo con las columnas \code{codigo} y \code{nombre}. Con \code{NULL} se buscan los
+códigos de regiones, pilares e indicadores.}
 }
 \value{
 Un vector de nombres. Los elementos que no figuran en el catálogo se
@@ -19,6 +20,7 @@ devuelven sin cambios, con una advertencia.
 Traducir códigos a nombres con un catálogo
 }
 \examples{
+traducir_codigo(c("AQP", "CUS"))
 traducir_codigo(c("AQP", "CUS"), catalogo_region())
 }
 \seealso{

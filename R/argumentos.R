@@ -35,9 +35,9 @@
   if (!length(numero) || anyNA(numero)) {
     omitir <- if (is.character(x) && length(x)) {
       ejemplos <- .con_su_nombre(x[1])
-      if (nombre %in% c("edicion", "ediciones")) {
-        paste0(" Se puede omitir si los demás argumentos llevan su nombre, como ",
-               if (is.null(ejemplos)) "pilar = \"SAL\"" else ejemplos, ".")
+      if (is.null(ejemplos) && "pilar" %in% .argumentos_propios()) ejemplos <- "pilar = \"SAL\""
+      if (nombre %in% c("edicion", "ediciones") && !is.null(ejemplos)) {
+        paste0(" Se puede omitir si los demás argumentos llevan su nombre, como ", ejemplos, ".")
       } else if (!is.null(ejemplos)) {
         paste0(" Los demás argumentos llevan su nombre, como ", ejemplos, ".")
       }
@@ -65,21 +65,29 @@
 # Argumento que corresponde a un texto escrito en el lugar de la edición: "Puno" es una
 # región y "SAL", un pilar. Depende de los argumentos de la función que se llamó.
 .con_su_nombre <- function(x) {
+  regiones    <- c(catalogo_region()$nombre, catalogo_region()$codigo)
+  indicadores <- c(.nombre_indicador(catalogo_indicadores()$codigo), catalogo_indicadores()$codigo)
   clases <- list(
-    region   = c(catalogo_region()$nombre, catalogo_region()$codigo),
-    pilar    = c(.nombre_pilar(.pilares), .pilares),
-    regiones = c(catalogo_region()$nombre, catalogo_region()$codigo)
+    region      = regiones,
+    pilar       = c(.nombre_pilar(.pilares), .pilares),
+    regiones    = regiones,
+    indicador   = indicadores,
+    indicadores = indicadores
   )
-  propios <- unlist(lapply(seq_len(sys.nframe()), function(i) {
-    f <- sys.function(i)
-    if (identical(environmentName(environment(f)), "incorer")) names(formals(f))
-  }))
-  for (nombre in intersect(names(clases), propios)) {
+  for (nombre in intersect(names(clases), .argumentos_propios())) {
     if (.simplificar(x) %in% .simplificar(clases[[nombre]])) {
       return(paste0(nombre, " = \"", x, "\""))
     }
   }
   NULL
+}
+
+# Argumentos de la función del paquete que se está usando.
+.argumentos_propios <- function() {
+  unlist(lapply(seq_len(sys.nframe()), function(i) {
+    f <- sys.function(i)
+    if (identical(environmentName(environment(f)), "incorer")) names(formals(f))
+  }))
 }
 
 .rango_texto <- function(x) {

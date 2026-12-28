@@ -174,6 +174,11 @@
   salida <- .hallar_pilar(x, usar_codigos)
   if (anyNA(salida)) {
     .codigo_desactivado(x[is.na(salida)], dic$codigo, usar_codigos)
+    ejemplo <- .con_su_nombre(x[is.na(salida)][1])
+    if (!is.null(ejemplo)) {
+      stop(x[is.na(salida)][1], " no es un pilar. Los demás argumentos llevan su nombre, como ",
+           ejemplo, ".", call. = FALSE)
+    }
     stop("No se reconoce el pilar: ", paste(x[is.na(salida)], collapse = ", "),
          ". Opciones: ",
          paste0(dic$nombre[-1], " (", dic$codigo[-1], ")", collapse = ", "),

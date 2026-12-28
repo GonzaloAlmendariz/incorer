@@ -80,3 +80,15 @@ test_that("una tabla del paquete sirve como selección de regiones", {
   expect_error(general_tabla(2025, regiones = c("Puno", NA)), "valor vacío")
   expect_error(general_mapa(2025, paleta = "rojo"), "`paleta` debe ser una de estas")
 })
+
+test_that("un indicador en el lugar del pilar indica cómo pasarlo", {
+  usar_base_sintetica()
+  expect_error(valor_largo(2020:2025, "SAL2"), "indicadores = \"SAL2\"")
+  expect_error(general_barras(2025, "Puno"), "regiones = \"Puno\"")
+  # escala_indicadores() no tiene otros argumentos que sugerir.
+  expect_error(escala_indicadores("SAL"), "por ejemplo 2025\\.$")
+})
+
+test_that("traducir_codigo() busca en todos los catálogos si no se indica uno", {
+  expect_equal(traducir_codigo(c("AQP", "SAL", "SAL2")), c("Arequipa", "Salud", "Anemia infantil"))
+})
