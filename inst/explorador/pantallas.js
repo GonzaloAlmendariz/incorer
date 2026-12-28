@@ -575,7 +575,7 @@ function relacion() {
         ${cor.r === null ? "" : `<div class="eje-correlacion" aria-hidden="true"><i style="left:${(Math.min(0, cor.r) + 1) * 50}%;width:${Math.abs(cor.r) * 50}%"></i><span>-1</span><span>0</span><span>1</span></div>`}
         <p class="nota">Pearson mide la relación lineal entre los valores y Spearman, la de los puestos, menos sensible a los valores extremos. ${plural(cor.n, "región", "regiones")} con dato. La correlación no indica una causa. Es un cálculo propio, no del IPE.</p>
         ${influye ? `<h3>Región con más influencia</h3><ul class="lista-breve es-relacion"><li><button type="button" data-h="${esc(aqui({ r: influye.c }))}" aria-pressed="${influye.c === r}"><span class="nombre">${esc(regionDe(influye.c).n)}<small>Pearson sin esta región</small></span><span class="cifra-puesto">${numero(influye.r, 2)}</span></button></li></ul>` : ""}
-        <h3>${esc(D.regiones[j].n)}</h3><dl class="lineas-dato"><div><dt>${esc(I.nombre(x))}</dt><dd>${fx(vx[j])}</dd></div><div><dt>${esc(I.nombre(y))}</dt><dd>${fy(vy[j])}</dd></div></dl>
+        <div class="region-relacion">${selectorRegion("Región elegida")}</div><dl class="lineas-dato"><div><dt>${esc(I.nombre(x))}</dt><dd>${fx(vx[j])}</dd></div><div><dt>${esc(I.nombre(y))}</dt><dd>${fy(vy[j])}</dd></div>${cor.r === null || !conDato(vx[j]) ? "" : `<div><dt>Estimación de la recta para ${esc(I.nombre(y))}</dt><dd>${fy(cor.origen + cor.pendiente * vx[j])}</dd></div>`}</dl>
         <h3>Indicadores más asociados con "${esc(I.nombre(y))}"</h3><ul class="lista-breve es-relacion">${asociados(y, usar, e).map((a) => `<li><button type="button" data-h="${esc(aqui({ x: a.c }))}" aria-pressed="${a.c === x}"><span class="nombre">${esc(I.nombre(a.c))}</span><span class="cifra-puesto">${numero(a.r, 2)}</span></button></li>`).join("")}</ul></aside>
     </div>${PIE}`;
 }
@@ -820,7 +820,7 @@ function codigoR() {
     const l = Q.rs.split(",").filter(Boolean), par = Q.o.split("-"), [a, b] = par.length === 2 && par.every((c) => l.includes(c)) && par[0] !== par[1] ? par : l;
     return Q.rs ? [...(l.length > 1 ? [`diferencia_regiones(${e}, ${n(a)}, ${n(b)})`, `general_diferencia(${e}, ${n(a)}, ${n(b)}${pilar === "GEN" ? "" : `, pilar = "${pilar}"`})`] : []), `general_radar(${e}, regiones = ${rs})`, `general_largo(${periodo}, regiones = ${rs})`, ...(pilar === "GEN" ? [] : [`${Q.m === "valor" ? "valor" : "indc"}_tabla(${e}, "${pilar}", regiones = ${rs})`])] : ["catalogo_region()"];
   }
-  if (p === "relacion") return I.esIndicador(x) && I.esIndicador(y) ? [`bivalor_dispersion(${e}, "${x}", "${y}"${regiones})`] : [`general_tabla(${e}${regiones})`];
+  if (p === "relacion") return I.esIndicador(x) && I.esIndicador(y) ? [`bivalor_dispersion(${e}, "${x}", "${y}"${regiones}, mostrar_recta = TRUE)`] : [`general_tabla(${e}${regiones})`];
   if (p === "simulador") {
     const c = Object.entries(leerCambios(Q.s)).filter(([k]) => control(k));
     return c.length ? [`simular_puntaje(${e}, ${n(r)}, c(${c.map(([k, v]) => `${k} = ${v}`).join(", ")}))`] : [`escala_indicadores(${e})`];

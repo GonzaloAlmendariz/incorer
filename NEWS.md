@@ -33,6 +33,7 @@ Funciones de tablas y gráficos:
 * `general_heatmap()` acepta un pilar, o los seis en una edición con
   `modo = "pilares"`. `general_tabla()` acepta `pilar`. `indc_heatmap()` acepta la
   edición como primer argumento.
+* `bivalor_dispersion()` dibuja la recta de regresión con `mostrar_recta = TRUE`.
 * `valor_dispersion()` puede marcar el promedio de las regiones, como
   `indc_dispersion()`.
 * `pilar` es ahora el segundo argumento de `general_mapa()`, e `indicadores`, el
@@ -46,6 +47,7 @@ IncoreR Web, además:
 * "Ponderación" incluye la consistencia de los pilares, con el alfa de Cronbach y los
   indicadores que se correlacionan de forma negativa con el puntaje general.
 * "Relación" muestra la correlación de Spearman junto a la de Pearson.
+* "Relación" permite elegir la región y muestra la estimación de la recta para ella.
 * "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
   de los indicadores.
 

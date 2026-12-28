@@ -12,12 +12,15 @@
 #'   que haya alguna región destacada.
 #' @param highlight_regiones Nombre anterior de `resaltar`.
 #' @param highlight_color Color de las regiones destacadas.
+#' @param mostrar_recta Si es `TRUE`, dibuja la recta de regresión y agrega al
+#'   subtítulo la correlación de Pearson. Se calculan con las regiones del gráfico,
+#'   sin la fila Perú. Son un cálculo propio, no del IPE.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
 #' bivalor_dispersion(2025, "INF1", "SAL1")
 #' bivalor_dispersion(2025, "INF1", "SAL1",
-#'                    resaltar = c("Loreto", "Puno"))
+#'                    resaltar = c("Loreto", "Puno"), mostrar_recta = TRUE)
 #' }
 #' @export
 bivalor_dispersion <- function(edicion = NULL,
@@ -33,7 +36,8 @@ bivalor_dispersion <- function(edicion = NULL,
                                highlight_regiones = character(0),
                                highlight_color = "#A0134F",
                                mostrar_leyenda = TRUE,
-                               resaltar = NULL) {
+                               resaltar = NULL,
+                               mostrar_recta = FALSE) {
 
   # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
@@ -63,8 +67,17 @@ bivalor_dispersion <- function(edicion = NULL,
   }
   df$frente <- !length(resaltadas) | df$region %in% resaltadas
 
+  # ---- Recta de regresión y correlación ----
+  recta <- if (isTRUE(mostrar_recta)) .recta(dplyr::filter(df, .data$region != "Perú"))
+
   # ---- Puntos: un solo color con nombres, o un color por región ----
   p <- ggplot2::ggplot(df, ggplot2::aes(.data$x, .data$y))
+  if (!is.null(recta)) {
+    p <- p + ggplot2::geom_abline(
+      intercept = recta$origen, slope = recta$pendiente, linetype = "42",
+      linewidth = 0.5, colour = .color[["gris"]]
+    )
+  }
   if (length(resaltadas) || paleta %in% c("incorer", "mono")) {
     color <- if (length(resaltadas)) {
       highlight_color
@@ -108,10 +121,30 @@ bivalor_dispersion <- function(edicion = NULL,
     ggplot2::scale_y_continuous(labels = .marca_eje) +
     ggplot2::labs(
       title    = .cortar(paste(nombres[1], "y", .minuscula(nombres[2])), 60),
-      subtitle = paste0("Un punto por región, INCORE ", edicion),
+      subtitle = paste0(
+        "Un punto por región, INCORE ", edicion,
+        if (!is.null(recta)) sprintf(". Correlación de Pearson: %.2f", recta$pearson)
+      ),
       x        = eje(1, en_x),
       y        = eje(2, en_y),
-      caption  = .nota_fuente(par$datos)
+      caption  = .cortar(paste0(
+        gsub("\n", " ", .nota_fuente(par$datos)),
+        if (!is.null(recta)) " La recta y la correlación son un cálculo propio."
+      ), 110)
     ) +
     tema_incore()
+}
+
+# Recta de mínimos cuadrados. Necesita tres regiones y datos que varíen.
+.recta <- function(df) {
+  if (nrow(df) < 3 || stats::sd(df$x) == 0 || stats::sd(df$y) == 0) {
+    message("No hay datos suficientes para la recta.")
+    return(NULL)
+  }
+  pendiente <- stats::cov(df$x, df$y) / stats::var(df$x)
+  list(
+    pendiente = pendiente,
+    origen    = mean(df$y) - pendiente * mean(df$x),
+    pearson   = stats::cor(df$x, df$y)
+  )
 }

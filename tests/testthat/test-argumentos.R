@@ -85,3 +85,17 @@ test_that("la leyenda oculta no aparece al resaltar una distribución", {
                                                    resaltar = "Cusco"))
   expect_false("fill" %in% names(hecho$plot$guides$params[[1]]$key))
 })
+
+test_that("mostrar_recta usa la regresión de las regiones, sin Perú", {
+  usar_base_sintetica()
+  p <- bivalor_dispersion(2025, "INF1", "SAL1", mostrar_recta = TRUE,
+                          incluir_peru = TRUE)
+  datos <- p$data[p$data$region != "Perú", ]
+  recta <- ggplot2::layer_data(p, 1)
+  esperada <- unname(stats::coef(stats::lm(y ~ x, datos)))
+  expect_equal(c(recta$intercept, recta$slope), esperada)
+  expect_match(p$labels$subtitle, sprintf("%.2f", stats::cor(datos$x, datos$y)),
+               fixed = TRUE)
+  expect_message(bivalor_dispersion(2025, "INF1", "SAL1", c("CUS", "PUN"),
+                                    mostrar_recta = TRUE), "suficientes")
+})

@@ -622,7 +622,7 @@ bivalor_dispersion(2025, "INF7", "LAB2")
 
 ```{r}
 #| fig-cap: "Regiones de la selva en la relación entre uso de internet y formalidad laboral"
-bivalor_dispersion(2025, "INF7", "LAB2", resaltar = "gr_selva")
+bivalor_dispersion(2025, "INF7", "LAB2", resaltar = "gr_selva", mostrar_recta = TRUE)
 ```
 
 ### Correlaciones
