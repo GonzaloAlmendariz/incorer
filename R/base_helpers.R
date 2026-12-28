@@ -191,9 +191,18 @@
   sin_dato <- is.na(df$valor)
   if (all(sin_dato)) {
     stop("La base no tiene datos de ", paste(unique(df$ind_cod), collapse = ", "),
-         " para ", .rango_texto(ediciones), ".", call. = FALSE)
+         " para ", .rango_texto(ediciones), ".", .con_dato_en(unique(df$ind_cod)),
+         call. = FALSE)
   }
   df
+}
+
+# Ediciones en las que un indicador tiene dato, para el mensaje de error.
+.con_dato_en <- function(codigo) {
+  if (length(codigo) != 1L) return(NULL)
+  base <- .leer_base()
+  con  <- unique(base$edicion[base$ind_cod %in% codigo & !is.na(base$valor)])
+  if (length(con)) paste0(" Tiene dato en ", .rango_texto(con), ".")
 }
 
 .ediciones_base <- function() sort(unique(.leer_base()$edicion))

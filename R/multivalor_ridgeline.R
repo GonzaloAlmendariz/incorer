@@ -56,11 +56,15 @@ valor_ridgeline <- function(indicador = NULL,
   }
   con_leyenda <- isTRUE(mostrar_leyenda) && paleta != "incorer"
 
+  # ---- Suavizado común: el promedio del de cada edición ----
+  con_dato  <- df[!is.na(df$valor), ]
+  suavizado <- mean(tapply(con_dato$valor, con_dato$edicion, stats::bw.nrd0))
+
   # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$edicion_f,
                                    fill = .data$edicion_f)) +
     ggridges::geom_density_ridges(
-      scale = scale, rel_min_height = rel_min_height,
+      scale = scale, rel_min_height = rel_min_height, bandwidth = suavizado,
       colour = .color[["oscuro"]], linewidth = 0.5, alpha = 0.92
     ) +
     ggplot2::scale_fill_manual(values = stats::setNames(colores, niveles),
