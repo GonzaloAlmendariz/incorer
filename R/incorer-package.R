@@ -16,10 +16,9 @@
 #'
 #' * Una región: [ficha_region()], [informe_region()], [regiones_similares()] y
 #'   [simular_puntaje()].
-#' * Todas las regiones en una edición: [informe_edicion()], [brecha_regiones()] y
-#'   [general_puestos()].
-#' * Cambios y diferencias: [cambio_region()], [cambio_indicadores()] y
-#'   [diferencia_regiones()].
+#' * Todas las regiones en una edición: [informe_edicion()].
+#' * Cambios y diferencias: [general_puestos()], [general_cambio()], [brecha_regiones()],
+#'   [cambio_region()], [cambio_indicadores()] y [diferencia_regiones()].
 #' * Método del índice: [escala_indicadores()], [rango_puestos()], [comparar_metodos()] y
 #'   [consistencia_pilares()].
 #' * Códigos y fuentes: [catalogo_indicadores()], [buscar_indicador()],
