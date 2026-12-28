@@ -284,7 +284,7 @@ function panorama() {
       ${pilar === "GEN" ? "" : `${selector("Indicador", "d", `<option value="${pilar}">Puntaje del pilar</option>${opciones(I.indicadoresDe(pilar).map((i) => [i.c, i.n]), d)}`, "es-ancho")}`}
       ${ind ? segmentado("Medida", "m", m, [["puntaje", "Puntaje"], ["valor", "Valor"]]) : ""}
     </div>
-    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(ind.u)}. ${sentidoDe(d, e)}.${/logaritmos/i.test(ind.u) ? " El logaritmo acerca las regiones grandes y las pequeñas: cada unidad equivale a multiplicar el PBI por diez." : ""}</p>` : ""}
+    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(ind.u)}. ${sentidoDe(d, e)}.${/logaritmos/i.test(ind.u) ? " El logaritmo reduce la diferencia de escala entre regiones: cada unidad equivale a multiplicar el PBI por diez." : ""}</p>` : ""}
     ${avisoEscala(d)}
     ${hay ? `<dl class="tarjeta cifras" data-ayuda="cifras">
       ${cifra(g ? `Promedio de ${conValor.length} regiones` : `Promedio de regiones`, formato(promedioAhora), conDato(promedioAntes) ? `${diferencia(d, m, promedioAhora - promedioAntes, true)} desde ${previa}` : "Sin edición anterior")}
@@ -558,7 +558,7 @@ function relacion() {
   const [vx, vy] = [I.fila(x, medida(x), e), I.fila(y, medida(y), e)];
   const grupo = g ? D.grupos[g] : null, usar = (v) => v.map((k, i) => (!grupo || grupo.includes(D.regiones[i].c) ? k : null));
   const cor = I.relacion(usar(vx), usar(vy)), [fx, fy] = [formatoDe(x, medida(x)), formatoDe(y, medida(y))];
-  const j = I.region(r), hay = cor.n > 0, influye = masInfluyente(usar(vx), usar(vy), cor.r);
+  const j = I.region(r), hay = cor.n > 0, orden = cor.r === null ? null : I.spearman(usar(vx), usar(vy)), influye = masInfluyente(usar(vx), usar(vy), cor.r);
   const eje = (c) => (I.esIndicador(c) ? `${I.nombre(c)} (${I.indicador(c).u})` : `${I.nombre(c)} (puntaje de 0 a 10)`);
   globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `${I.nombre(x)}|${fx(vx[i])}`, `${I.nombre(y)}|${fy(vy[i])}`]; };
   const falta = [x, y].find((c) => !I.fila(c, medida(c), e).some(conDato));
@@ -569,9 +569,9 @@ function relacion() {
       <section class="tarjeta"><header><div><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(I.indicador(y).u) : "Puntaje de 0 a 10"}</p></div>${hay ? botonImagen("dispersion", `${I.nombre(y)} según ${I.nombre(x).toLowerCase()}`, `${eje(y)}, edición ${e}${cor.r === null ? "" : `. Correlación de Pearson: ${numero(cor.r, 2)}, cálculo propio`}`) : ""}</header>
         ${hay ? figura("dispersion", (c) => dibujarDispersion(c, { puntos: D.regiones.map((q, i) => ({ r: q.c, n: q.n, x: vx[i], y: vy[i] })), elegida: r, apagadas: grupo ? D.regiones.map((q) => q.c).filter((q) => !grupo.includes(q)) : [], ejeX: eje(x), recta: cor.r === null ? null : cor }), `Relación entre ${I.nombre(x)} y ${I.nombre(y)}`) : sinDatos(falta, e)}</section>
       <aside class="tarjeta"><header><h2>Correlación</h2></header>
-        <dl class="par">${cifra("Pearson", cor.r === null ? "s. d." : numero(cor.r, 2), "", "es-principal")}${cifra("Regiones con dato", cor.n, "", "es-principal")}</dl>
+        <dl class="par">${cifra("Pearson", cor.r === null ? "s. d." : numero(cor.r, 2), "", "es-principal")}${cifra("Spearman", orden === null ? "s. d." : numero(orden, 2), "", "es-principal")}</dl>
         ${cor.r === null ? "" : `<div class="eje-correlacion" aria-hidden="true"><i style="left:${(Math.min(0, cor.r) + 1) * 50}%;width:${Math.abs(cor.r) * 50}%"></i><span>-1</span><span>0</span><span>1</span></div>`}
-        <p class="nota">Va de -1 a 1. Describe la asociación entre regiones y no indica una causa. Es un cálculo propio, no del IPE.</p>
+        <p class="nota">Pearson mide la relación lineal entre los valores y Spearman, la de los puestos, menos sensible a los valores extremos. ${plural(cor.n, "región", "regiones")} con dato. La correlación no indica una causa. Es un cálculo propio, no del IPE.</p>
         ${influye ? `<h3>Región con más influencia</h3><ul class="lista-breve es-relacion"><li><button type="button" data-h="${esc(aqui({ r: influye.c }))}" aria-pressed="${influye.c === r}"><span class="nombre">${esc(regionDe(influye.c).n)}<small>Pearson sin esta región</small></span><span class="cifra-puesto">${numero(influye.r, 2)}</span></button></li></ul>` : ""}
         <h3>${esc(D.regiones[j].n)}</h3><dl class="lineas-dato"><div><dt>${esc(I.nombre(x))}</dt><dd>${fx(vx[j])}</dd></div><div><dt>${esc(I.nombre(y))}</dt><dd>${fy(vy[j])}</dd></div></dl>
         <h3>Indicadores más asociados con "${esc(I.nombre(y))}"</h3><ul class="lista-breve es-relacion">${asociados(y, usar, e).map((a) => `<li><button type="button" data-h="${esc(aqui({ x: a.c }))}" aria-pressed="${a.c === x}"><span class="nombre">${esc(I.nombre(a.c))}</span><span class="cifra-puesto">${numero(a.r, 2)}</span></button></li>`).join("")}</ul></aside>
@@ -681,7 +681,7 @@ function tarjetaMetodos(e, r) {
   const filas = [
     ["Publicado", "Límites fijos para cada indicador y promedio simple de los seis pilares", m.publicado[j], null],
     ["Media geométrica", "Un pilar alto compensa solo en parte a uno bajo", m.geometrica[j], distintos(m.geometrica)],
-    ["Puntuación z", "Cada indicador se mide por su distancia al promedio, en desviaciones estándar (la distancia típica entre las regiones y su promedio)", m.z[j], distintos(m.z)],
+    ["Puntuación z", "Cada indicador se mide por su distancia al promedio de las regiones, en desviaciones estándar", m.z[j], distintos(m.z)],
     ["Mínimo y máximo", "En cada indicador, la región más baja recibe 0 y la más alta, 10", m.extremos[j], distintos(m.extremos)],
     ["Orden", "Cada indicador se reemplaza por el puesto que la región ocupa en él", m.orden[j], distintos(m.orden)],
     ["Sin un indicador", `Se retira un indicador y se repite el cálculo con cada uno de los ${VIGENTES_EN(e)}`, textoRango(m.sinUno[j]), m.sinUno.filter((x, i) => x.mejor !== m.publicado[i] || x.menor !== m.publicado[i]).length],
@@ -690,6 +690,15 @@ function tarjetaMetodos(e, r) {
     <div class="tabla-marco" tabindex="0" role="region" aria-label="Puesto de ${esc(n)} con otros métodos"><table class="tabla-metodos"><thead><tr><th scope="col">Método</th><th scope="col" class="col-detalle">Diferencia con el INCORE</th><th scope="col" class="num">Puesto de ${esc(n)}</th><th scope="col" class="num">Regiones que cambian de puesto</th></tr></thead><tbody>
       ${filas.map(([a, b, c, d]) => `<tr${d === null ? ' class="es-total"' : ""}><th scope="row">${a}<small class="es-telefono">${b}</small></th><td class="col-detalle">${b}</td><td class="num${d !== null && String(c) !== String(m.publicado[j]) ? " es-distinto" : ""}">${c}</td><td class="num">${d === null ? "" : `${d} de ${TOTAL}`}</td></tr>`).join("")}</tbody></table></div>
     <p class="nota">${fijas ? `${plural(fijas, "región conserva", "regiones conservan")} su puesto con todos los métodos.` : "Ninguna región conserva su puesto con todos los métodos."} El mayor rango es de ${mayores.map((i) => `${esc(D.regiones[i].n)} (${textoRango(m.rango[i])})`).join(", ").replace(/, (?=[^,]*$)/, " y ")}. Es un cálculo propio, no del IPE.</p></section>`;
+}
+// Relación entre los indicadores de un mismo pilar. No depende de la región elegida.
+function tarjetaConsistencia(e) {
+  const x = I.consistenciaDe(e), nombre = (c) => esc(I.nombre(c)), contrarios = x.flatMap((g) => g.indicadores).filter((i) => i.general !== null && i.general < -0.2).sort((a, b) => a.general - b.general);
+  return `<section class="tarjeta" data-ayuda="consistencia"><header><h2>Consistencia de los pilares</h2><p class="nota">Alfa de Cronbach, edición ${e}</p></header>
+    <div class="rejilla-consistencia"><div><ul class="lista-consistencia">${x.map((g) => `<li data-k="${g.p}"><button type="button" data-h="${esc(direccion("matriz", { d: g.p }))}"><span class="nombre">${nombre(g.p)}</span><span class="barra-dato" aria-hidden="true"><i style="width:${Math.max(0, g.alfa ?? 0) * 100}%"></i></span><span class="cifra-puesto">${g.alfa === null ? "s. d." : numero(g.alfa, 2)}</span></button></li>`).join("")}</ul></div>
+    <div><p>El alfa de Cronbach resume la correlación entre los indicadores de un pilar. Cerca de 1, el puntaje del pilar los representa bien. Cerca de 0, los indicadores miden aspectos distintos y conviene revisarlos por separado.</p>
+      ${contrarios.length ? `<h3>Indicadores con correlación negativa con el puntaje general</h3><ul class="lista-breve es-relacion">${contrarios.map((i) => `<li><button type="button" data-h="${esc(direccion("relacion", { x: "GEN", y: i.c }))}"><span class="nombre">${nombre(i.c)}<small>${nombre(I.pilarDe(i.c))}</small></span><span class="cifra-puesto">${numero(i.general, 2)}</span></button></li>`).join("")}</ul>` : ""}
+      <p class="nota">Correlación de Pearson entre puntajes de ${TOTAL} regiones. Es un cálculo propio, no del IPE.</p></div></div></section>`;
 }
 const VIGENTES_EN = (e) => D.indicadores.filter((i) => I.fila(i.c, "puntaje", e).some(conDato)).length;
 
@@ -713,7 +722,7 @@ function ponderacion() {
       <section class="tarjeta" data-ayuda="rangos"><header><div><h2>Rango de puestos por región</h2><p class="nota">Punto: puesto publicado. ${detalle.replace(/^.*?\. /, "")}${cambiado ? ". Rombo: puesto con los pesos elegidos, si es distinto" : ""}</p></div><div class="al-lado">${botonImagen("rangos", "Rango de puestos según el peso de los pilares", `${detalle}. Punto: puesto publicado. El rango es un cálculo propio${cambiado ? `. Rombo: pesos de ${I.pilares.map((p, i) => `${I.nombre(p)} ${numero((pesos[i] / total) * 100, 0)} %`).join(", ")}` : ""}`)}</div></header>
         ${figura("rangos", (c) => dibujarRangos(c, { filas, elegida: r, cambiado }), `Rango de puestos de cada región, edición ${e}. Al elegir una región, sus datos aparecen en texto.`)}
         <p class="nota">${fijas ? `${plural(fijas, "región conserva", "regiones conservan")} el mismo puesto` : "Ninguna región conserva el mismo puesto"} en las ${3 ** I.pilares.length} combinaciones de pesos. El rango no incluye el error de muestreo de las encuestas. Es un cálculo propio, no del IPE.</p></section>
-    </div>${tarjetaMetodos(e, r)}${PIE}`;
+    </div>${tarjetaMetodos(e, r)}${tarjetaConsistencia(e)}${PIE}`;
 }
 
 // Brechas -------------------------------------------------------------------------------
@@ -820,7 +829,7 @@ function codigoR() {
   }
   if (p === "ponderacion") {
     const w = escribirPesos(leerPesos(Q.w)), v = Q.k === INICIAL.k ? "" : `, variacion = ${Number(Q.k) / 100}`;
-    return [...(w ? [`ponderar_pilares(${e}, c(${w.replace(/:/g, " = ").replace(/,/g, ", ")}))`] : []), `rango_puestos(${e}${v})`, `general_ponderacion(${e}${v}, resaltar = ${n(r)})`, `comparar_metodos(${e})`];
+    return [...(w ? [`ponderar_pilares(${e}, c(${w.replace(/:/g, " = ").replace(/,/g, ", ")}))`] : []), `rango_puestos(${e}${v})`, `general_ponderacion(${e}${v}, resaltar = ${n(r)})`, `comparar_metodos(${e})`, `consistencia_pilares(${e})`];
   }
   return [pilar === "GEN" ? `general_tabla(${e})` : `${Q.m === "valor" ? "valor" : "indc"}_tabla(${e}, "${pilar}")`];
 }

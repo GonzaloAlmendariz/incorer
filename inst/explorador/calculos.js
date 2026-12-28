@@ -149,6 +149,13 @@ function crearIndice(datos) {
     return { n: pares.length, r: sxy / Math.sqrt(sxx * syy), pendiente: sxy / sxx, origen: my - (sxy / sxx) * mx };
   };
 
+  // Correlación de los puestos. Los empates reciben el puesto promedio, como en cor() de R.
+  const spearman = (x, y) => {
+    const ambos = x.map((v, i) => conDato(v) && conDato(y[i]));
+    const enOrden = (v) => { const u = v.filter((_, i) => ambos[i]); return v.map((a, i) => (ambos[i] ? u.filter((b) => b < a).length + (u.filter((b) => b === a).length + 1) / 2 : null)); };
+    return relacion(enOrden(x), enOrden(y)).r;
+  };
+
   const otraEscala = (codigo) =>
     datos.otra_escala.filter((x) => x.startsWith(`${codigo} `)).map((x) => Number(x.split(" ")[1]));
 
@@ -216,6 +223,25 @@ function crearIndice(datos) {
     metodos.set(e, salida);
     return salida;
   };
+  // Alfa de Cronbach de cada pilar y correlación de cada indicador con el promedio de los
+  // demás de su pilar y con el puntaje general, como consistencia_pilares() de R.
+  const consistenciaDe = (e) => {
+    const usa = pilaresCoherentes(e, datos.regiones[0].c).some((x) => x.ajustado) ? conEscalaHabitual : (c) => fila(c, "puntaje", e);
+    const junta = (filas) => datos.regiones.map((_, i) => promedio(filas.map((f) => f[i])));
+    const varianza = (v) => { const m = promedio(v); return v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1); };
+    const grupos = pilares.map((p) => ({ p, ind: indicadoresDe(p).map((i) => ({ c: i.c, f: usa(i.c, e) })).filter((i) => i.f.some(conDato)) })).filter((g) => g.ind.length);
+    const general = junta(grupos.map((g) => junta(g.ind.map((i) => i.f))));
+    const alfa = (filas) => {
+      const k = filas.length, completas = datos.regiones.map((_, i) => i).filter((i) => filas.every((f) => conDato(f[i])));
+      if (k < 2 || completas.length < 3) return null;
+      const total = varianza(completas.map((i) => filas.reduce((s, f) => s + f[i], 0)));
+      return total < 1e-12 ? null : (k / (k - 1)) * (1 - filas.reduce((s, f) => s + varianza(completas.map((i) => f[i])), 0) / total);
+    };
+    return grupos.map((g) => ({
+      p: g.p, alfa: alfa(g.ind.map((i) => i.f)),
+      indicadores: g.ind.map((i) => ({ c: i.c, pilar: g.ind.length > 1 ? relacion(i.f, junta(g.ind.filter((o) => o !== i).map((o) => o.f))).r : null, general: relacion(i.f, general).r })),
+    })).sort((a, b) => (b.alfa ?? -Infinity) - (a.alfa ?? -Infinity));
+  };
   // Promedio de las n regiones con mayor y con menor puntaje en cada edición, como en brecha_regiones().
   // Usa los indicadores con dato en todas las ediciones y una misma escala.
   const brechas = (desde, hasta, n = 5) => {
@@ -241,7 +267,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, repite, metodosDe,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, repite, metodosDe, consistenciaDe, spearman,
     indicador: (c) => porCodigo.get(c),
   };
 }

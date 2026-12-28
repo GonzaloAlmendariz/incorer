@@ -21,6 +21,12 @@ Dependencia del método de cálculo:
 * `consistencia_pilares()` indica si los indicadores de un pilar se mueven juntos, con
   el alfa de Cronbach y la correlación de cada indicador con su pilar.
 
+IncoreR Web, además:
+
+* "Ponderación" incluye la consistencia de los pilares, con el alfa de Cronbach y los
+  indicadores que se correlacionan de forma negativa con el puntaje general.
+* "Relación" muestra la correlación de Spearman junto a la de Pearson.
+
 Informe y manual:
 
 * `informe_region()` incluye el cambio desde la edición anterior: los indicadores que
