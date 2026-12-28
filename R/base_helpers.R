@@ -139,7 +139,21 @@
 
   salida$pilar_cod <- .buscar_pilar(salida$pilar)
   salida$ind_cod <- .codigos_base(salida)
-  salida
+  .sin_repetidos(salida)
+}
+
+# Al unir archivos de dos años, las ediciones comunes quedan dos veces. Se conserva la
+# primera fila de cada dato.
+.sin_repetidos <- function(df) {
+  llave     <- paste(df$edicion, df$pilar_cod, df$ind_cod, df$region, df$unidad %in% .puntaje)
+  repetidas <- duplicated(llave) & !is.na(df$ind_cod)
+  if (!any(repetidas)) return(df)
+  primera   <- df$valor[match(llave[repetidas], llave)]
+  distintas <- sum(abs(primera - df$valor[repetidas]) > 1e-9, na.rm = TRUE)
+  warning("La base tiene ", sum(repetidas), " filas repetidas",
+          if (distintas) paste0(", ", distintas, " con otro valor"),
+          ". Se usa la primera de cada dato.", call. = FALSE)
+  df[!repetidas, ]
 }
 
 .columnas_base <- c("edicion", "pilar", "indicador", "unidad", "fuente", "nota",

@@ -143,3 +143,16 @@ test_that("la cita no necesita descargar la base", {
   local_mocked_bindings(.descargar_base = function(...) stop("sin conexión"))
   expect_match(citar_incore(), "2025")
 })
+
+test_that("las filas repetidas al unir dos archivos se usan una vez", {
+  withr::defer(incore_base("inicial"))
+  base   <- base_sintetica()
+  incore_base(base)
+  tabla  <- general_tabla(2025)
+  otra   <- base[base$`Edición` == 2025, ]
+  expect_warning(incore_base(rbind(base, otra)), "filas repetidas\\. Se usa la primera")
+  expect_equal(general_tabla(2025), tabla)
+  otra$Valor <- otra$Valor + 1
+  expect_warning(incore_base(rbind(base, otra)), "con otro valor")
+  expect_equal(general_tabla(2025), tabla)
+})
