@@ -1,7 +1,9 @@
 #' Cita de los datos del INCORE
 #'
 #' Devuelve la referencia de la edición usada, para la bibliografía o la nota de
-#' una tabla o un gráfico. La cita del paquete se obtiene con
+#' una tabla o un gráfico. Los resultados de todas las ediciones se toman de una misma
+#' base, así que corresponde citar la más reciente, que es la opción por defecto. Los del
+#' informe de un año anterior pueden diferir, como se explica en [incore_base()]. La cita del paquete se obtiene con
 #' `citation("incorer")`.
 #'
 #' Según los términos de su sitio web, el IPE admite el uso con fines informativos

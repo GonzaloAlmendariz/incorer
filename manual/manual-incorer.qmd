@@ -218,6 +218,18 @@ leer_total(edicion = 2025, indicador = "SAL2", region = "Cusco", verbose = FALSE
   dplyr::select(edicion, anio, indicador, unidad, valor)
 ```
 
+### Ediciones anteriores
+
+El IPE revisa la metodología del índice y actualiza con ella los resultados de las
+ediciones anteriores (INCORE 2021, p. 15). La base contiene esa serie actualizada. El informe que se
+publicó en cada año usó la metodología de ese momento, de modo que sus puestos pueden
+diferir. Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el
+`r with(subset(comparar_metodos(2021), region == "Puno"), puesto)` de la edición 2021 en
+la base.
+
+Para comparar ediciones se usan los datos de una misma base. La cita corresponde a la
+edición de esa base, que `citar_incore()` toma por defecto.
+
 ### Año de la edición y año del dato
 
 La columna `edicion` es el año de publicación del índice y `anio` es el año del dato, que suele ser el anterior.

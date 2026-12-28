@@ -102,3 +102,14 @@
   subtitulo <- sub(" o ", " o\u00a0", gsub("\\s+", " ", g$labels$subtitle))
   g + ggplot2::labs(subtitle = .cortar(subtitulo, ancho))
 }
+
+# Aclaración para una edición anterior a la más reciente de la base.
+.texto_ediciones <- function(edicion) {
+  ultima <- max(.ediciones_base())
+  if (edicion == ultima) return("")
+  paste0(
+    "Los resultados de ", edicion, " se toman de la base de ", ultima, ". El IPE la ",
+    "actualiza con la metodología vigente, por lo que los puestos pueden diferir de los ",
+    "del informe que publicó en ", edicion, "."
+  )
+}

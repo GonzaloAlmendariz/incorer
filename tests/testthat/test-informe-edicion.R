@@ -32,3 +32,12 @@ test_that("la primera edición no se compara con otra", {
   expect_no_match(.texto_edicion(2020), "Desde")
   expect_false(any(grepl("Puesto [0-9]", names(.tabla_puestos(2020)))))
 })
+
+test_that("una edición anterior avisa que su informe impreso puede diferir", {
+  usar_base_sintetica()
+  expect_equal(incorer:::.texto_ediciones(2025), "")
+  expect_match(incorer:::.texto_ediciones(2021), "base de 2025.*informe que publicó en 2021")
+  # La fuente de un gráfico es la base, no el informe de esa edición.
+  expect_match(general_aportes(2020, 2021, "Puno")$labels$caption, "INCORE 2025")
+  expect_match(general_diferencia(2021, "Puno", "Cusco")$labels$caption, "INCORE 2025")
+})

@@ -196,6 +196,8 @@ if (web) {
 ::: {.nota custom-style="Nota"}
 Cita de los datos: `r citar_incore()`
 
+`r .texto_ediciones(edicion)`
+
 Informe generado con el paquete incorer, que es independiente del IPE.
 :::
 

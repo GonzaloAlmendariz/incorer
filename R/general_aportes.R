@@ -68,7 +68,7 @@ general_aportes <- function(desde,
     ggplot2::labs(
       title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
       x = "Puntos del puntaje general", y = NULL,
-      caption = paste(citar_incore(ediciones[2], "nota"),
+      caption = paste(.fuente_ipe(),
                       "El reparto es un cálculo propio.")
     ) +
     tema_incore() +

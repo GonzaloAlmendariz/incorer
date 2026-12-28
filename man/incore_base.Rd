@@ -29,6 +29,15 @@ nuevo recibe el código siguiente de su pilar, por ejemplo \code{LAB8}.
 El cambio dura hasta que se cierra la sesión. Para volver a la base inicial
 se usa \code{incore_base("inicial")}.
 }
+\section{Ediciones anteriores}{
+
+El IPE revisa la metodología del índice y actualiza con ella los resultados de las
+ediciones anteriores, que son los que contiene la base. El informe que se publicó en
+cada año usó la metodología de ese momento, de modo que sus puestos pueden diferir.
+Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el 21 de la edición
+2021 en la base de 2025. Para comparar ediciones se usan los datos de una misma base.
+}
+
 \examples{
 incore_base()
 
@@ -39,4 +48,8 @@ general_barras(2026)
 
 incore_base("inicial")
 }
+}
+\references{
+Instituto Peruano de Economía (2021). \emph{Índice de Competitividad Regional
+(INCORE) 2021}, p. 15, sobre la metodología y las ediciones anteriores.
 }

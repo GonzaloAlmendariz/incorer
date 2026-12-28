@@ -68,7 +68,7 @@ general_diferencia <- function(edicion = NULL,
       title = .cortar(titulo, 60),
       subtitle = .cortar(paste0(trimws(resumen), ", INCORE ", edicion)),
       x = "Puntos del puntaje general", y = NULL,
-      caption = paste(citar_incore(edicion, "nota"),
+      caption = paste(.fuente_ipe(),
                       "El reparto es un cálculo propio.")
     ) +
     tema_incore() +
