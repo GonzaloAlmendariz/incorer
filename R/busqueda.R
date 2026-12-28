@@ -35,6 +35,7 @@
 .codigo_desde_nombre <- function(x) {
   dic <- catalogo_indicadores()
   # Un número puede pasar de un indicador retirado a otro. Vale el vigente.
+  .cargar_base_propia()
   propios <- .incorer$indicadores
   if (!is.null(propios)) {
     dic <- dic[order(dic$codigo %in% propios$codigo[!propios$vigente]), ]

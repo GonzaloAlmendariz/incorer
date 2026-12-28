@@ -70,6 +70,12 @@ Lectura de los valores en IncoreR Web:
 
 Correcciones:
 
+* Con `options(incorer.base = "archivo.xlsx")` un archivo del equipo es la base de todas las
+  sesiones. `citar_incore()` ya no necesita descargar la base.
+* La fuente de `general_aportes()` y `general_diferencia()` es la base en uso, como en los
+  demás gráficos. Las ediciones anteriores de la base están actualizadas por el IPE y sus
+  puestos pueden diferir de los del informe de cada año. Se explica en `incore_base()`,
+  en el manual, en los informes y en "Acerca del índice".
 * Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las
   25. Ahora es un error.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.

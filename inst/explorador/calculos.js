@@ -275,7 +275,7 @@ function crearIndice(datos) {
 // Formatos: decimales con punto, como en los gráficos del paquete
 const numero = (v, d = 1) =>
   v === null || v === undefined ? "s. d."
-    : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0.]+$)/, "");
+    : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0.]+$)/, "").replace("-", "−");
 const conSigno = (v, d = 1) => (Number(v.toFixed(d)) > 0 ? "+" : "") + numero(v, d);
 
 // Unidad breve para acompañar una cifra

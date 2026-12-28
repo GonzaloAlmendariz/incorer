@@ -3,6 +3,19 @@
   "1752079464_INCORE_2025_OpenData_1752079464.xlsx"
 )
 
+.base_inicial <- function() getOption("incorer.base", .url_base)
+
+# Los catálogos toman los nombres de la base ya leída. Con la opción `incorer.base`, la
+# primera consulta la lee, para reconocer sus ediciones e indicadores.
+.cargar_base_propia <- function() {
+  if (is.null(.incorer$tabla) && !is.null(getOption("incorer.base")) &&
+      !isTRUE(.incorer$leyendo)) {
+    .incorer$leyendo <- TRUE
+    on.exit(.incorer$leyendo <- FALSE)
+    .leer_base()
+  }
+}
+
 #' Base de datos que usa el paquete
 #'
 #' Todas las funciones de tablas y gráficos leen la misma base. Por defecto es
@@ -15,11 +28,23 @@
 #' Cada indicador se reconoce por su nombre, aunque el IPE cambie su número. Uno
 #' nuevo recibe el código siguiente de su pilar, por ejemplo `LAB8`.
 #'
+#' @section Ediciones anteriores:
+#' El IPE revisa la metodología del índice y actualiza con ella los resultados de las
+#' ediciones anteriores, que son los que contiene la base. El informe que se publicó en
+#' cada año usó la metodología de ese momento, de modo que sus puestos pueden diferir.
+#' Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el 21 de la edición
+#' 2021 en la base de 2025. Para comparar ediciones se usan los datos de una misma base.
+#'
+#' @details
 #' El cambio dura hasta que se cierra la sesión. Para volver a la base inicial
-#' se usa `incore_base("inicial")`.
+#' se usa `incore_base("inicial")`. Con la opción `incorer.base`, un archivo del equipo
+#' es la base inicial de todas las sesiones. Se escribe en el archivo `.Rprofile`:
+#' `options(incorer.base = "C:/datos/INCORE_2026.xlsx")`.
 #'
 #' @param base Dirección web, ruta de un archivo `.xlsx` o data frame. Si se
 #'   omite, la función devuelve la base en uso.
+#' @references Instituto Peruano de Economía (2021). *Índice de Competitividad Regional
+#'   (INCORE) 2021*, p. 15, sobre la metodología y las ediciones anteriores.
 #' @return La base en uso: una dirección, una ruta o un data frame. Si se cambió
 #'   la base, el resultado es invisible.
 #' @examples
@@ -34,7 +59,7 @@
 #' }
 #' @export
 incore_base <- function(base = NULL) {
-  actual <- if (is.null(.incorer$base)) .url_base else .incorer$base
+  actual <- if (is.null(.incorer$base)) .base_inicial() else .incorer$base
   if (is.null(base)) return(actual)
 
   if (identical(base, "inicial")) {

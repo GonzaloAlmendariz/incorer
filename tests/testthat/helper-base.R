@@ -2,7 +2,10 @@
 #
 # El valor original de cada indicador es 100 veces su puntaje. Así, una función
 # que mezcle ambos devuelve un número reconocible.
-base_sintetica <- function(ediciones = 2020:2025) {
+#
+# Con una semilla, los puntajes son aleatorios y un indicador (EDU3) empieza en la
+# segunda edición, como los que el INCORE fue incorporando.
+base_sintetica <- function(ediciones = 2020:2025, semilla = NULL) {
   regiones <- catalogo_region()
   regiones <- regiones[regiones$codigo != "PER", ]
   indicadores <- catalogo_indicadores()
@@ -10,7 +13,14 @@ base_sintetica <- function(ediciones = 2020:2025) {
   filas <- expand.grid(r = seq_len(nrow(regiones)),
                        i = seq_len(nrow(indicadores)),
                        edicion = ediciones)
+  if (!is.null(semilla)) {
+    nuevo <- indicadores$codigo[filas$i] == "EDU3" & filas$edicion == min(ediciones)
+    filas <- filas[!nuevo, ]
+  }
   puntaje <- 1 + ((filas$r * 7 + filas$i * 3 + filas$edicion) %% 80) / 10
+  if (!is.null(semilla)) {
+    puntaje <- withr::with_seed(semilla, stats::runif(nrow(filas), 0.5, 9.5))
+  }
   general <- indicadores$codigo[filas$i] == "GEN"
   comunes <- data.frame(
     Edición = filas$edicion,

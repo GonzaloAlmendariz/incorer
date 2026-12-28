@@ -81,3 +81,26 @@ test_that("una descarga fallida no queda guardada", {
   expect_identical(incore_base(), antes)
   expect_length(list.files(carpeta), 0)
 })
+
+test_that("la opción incorer.base fija la base inicial", {
+  skip_if_not_installed("writexl")
+  incore_base("inicial")
+  withr::defer(incore_base("inicial"))
+  archivo <- withr::local_tempfile(fileext = ".xlsx")
+  writexl::write_xlsx(base_sintetica(2024:2027), archivo)
+  withr::local_options(incorer.base = archivo)
+  expect_equal(catalogo_anio()$codigo, as.character(2024:2027))
+  expect_match(citar_incore(), "2027")
+  expect_equal(incore_base(), archivo)
+  incore_base(base_sintetica())
+  expect_match(citar_incore(), "2025")
+  incore_base("inicial")
+  expect_equal(max(general_tabla()$puntaje_2027), max(general_tabla(2027)$puntaje_2027))
+})
+
+test_that("la cita no necesita descargar la base", {
+  incore_base("inicial")
+  withr::local_options(incorer.cache = withr::local_tempdir())
+  local_mocked_bindings(.descargar_base = function(...) stop("sin conexión"))
+  expect_match(citar_incore(), "2025")
+})

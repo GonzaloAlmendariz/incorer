@@ -58,7 +58,7 @@ El Índice de Competitividad Regional (INCORE) es elaborado por el Instituto Per
 ::: {.fuente-datos}
 **Fuente de los datos.** Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE) 2025 \[Base de datos\]. <https://incoreperu.pe>
 
-En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore()` devuelve la cita de cada edición.
+En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore()` devuelve la cita.
 :::
 
 Este manual muestra un uso básico de cada función y las opciones que más se emplean. La lista completa de argumentos está en la ayuda de R, por ejemplo con `?general_barras`.
@@ -218,6 +218,18 @@ leer_total(edicion = 2025, indicador = "SAL2", region = "Cusco", verbose = FALSE
   dplyr::select(edicion, anio, indicador, unidad, valor)
 ```
 
+### Ediciones anteriores
+
+El IPE revisa la metodología del índice y actualiza con ella los resultados de las
+ediciones anteriores (INCORE 2021, p. 15). La base contiene esa serie actualizada. El informe que se
+publicó en cada año usó la metodología de ese momento, de modo que sus puestos pueden
+diferir. Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el
+`r with(subset(comparar_metodos(2021), region == "Puno"), puesto)` de la edición 2021 en
+la base.
+
+Para comparar ediciones se usan los datos de una misma base. La cita corresponde a la
+edición de esa base, que `citar_incore()` toma por defecto.
+
 ### Año de la edición y año del dato
 
 La columna `edicion` es el año de publicación del índice y `anio` es el año del dato, que suele ser el anterior.
@@ -231,6 +243,8 @@ incore_base("datos/INCORE_2026.xlsx")
 incore_base("inicial")   # vuelve a la base inicial
 incore_actualizar()      # borra la copia guardada
 ```
+
+Para usar siempre el mismo archivo se escribe su ruta en el archivo `.Rprofile`, con `options(incorer.base = "C:/datos/INCORE_2026.xlsx")`.
 
 ## Selección de indicadores y regiones
 
@@ -741,7 +755,7 @@ Un aporte igual a cero no siempre significa que la situación se mantuvo. La col
 - "Dato repetido": todas las regiones tienen el mismo valor en las dos ediciones, porque no hubo una medición nueva. En 2025 ocurre con el acceso a agua clorada, el precio de la electricidad y las comisarías en buen estado.
 - "Límite de la escala": el valor cambió, pero el puntaje ya estaba en 0 o en 10.
 
-Cuando el índice incorpora indicadores, el promedio de un pilar cambia aunque la región siga igual. Ese efecto va en una fila aparte, "Cambio en la lista de indicadores".
+Algunos indicadores no tienen dato en las primeras ediciones de la base. Cuando se suman, el promedio de su pilar cambia aunque la región siga igual. Ese efecto va en una fila aparte, "Cambio en la lista de indicadores".
 
 ## Simulación
 
@@ -790,7 +804,7 @@ general_brechas(2018:2025, pilar = "SAL")
 
 Hay dos condiciones para interpretar estos resultados:
 
-- El índice agregó indicadores en 2017, 2018 y 2021. Para que la brecha no cambie por ese motivo, el cálculo usa solo los que tienen dato en todas las ediciones elegidas, y sus puntajes pueden diferir de los publicados. Si el periodo empieza en 2021, se usan los 42.
+- En la base, seis indicadores empiezan en 2017, 2018 o 2021. Para que la brecha no cambie por ese motivo, el cálculo usa solo los que tienen dato en todas las ediciones elegidas, y sus puntajes pueden diferir de los publicados. Si el periodo empieza en 2021, se usan los 42.
 - Un puntaje no pasa de 10. Cuando las regiones más altas se acercan a ese límite, la brecha se reduce aunque el valor del indicador siga aumentando en ellas.
 
 # Peso de los pilares {#ponderacion}
