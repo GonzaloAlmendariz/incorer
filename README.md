@@ -181,7 +181,8 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 
 Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o grupo
 (`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los indicadores se
-buscan con `catalogo_indicadores()`.
+buscan con `buscar_indicador("agua")` y la lista completa está en
+`catalogo_indicadores()`.
 
 El código del manual está en [manual/manual-incorer.qmd](manual/manual-incorer.qmd).
 
