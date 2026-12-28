@@ -46,6 +46,8 @@ IncoreR Web, además:
 * "Ponderación" incluye la consistencia de los pilares, con el alfa de Cronbach y los
   indicadores que se correlacionan de forma negativa con el puntaje general.
 * "Relación" muestra la correlación de Spearman junto a la de Pearson.
+* "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
+  de los indicadores.
 
 Informe y manual:
 

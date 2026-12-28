@@ -472,7 +472,9 @@ function dibujarMatriz({ w, h, marco }, { grupos, filas, por, elegida }) {
   // Los nombres van en horizontal si la palabra más larga cabe en su columna
   const renglones = unPilar && columnas.map((c) => enRenglones(nombre(c), paso - 10, 12, 600));
   const horizontal = unPilar && renglones.every((t) => t.every((l) => anchoTexto(l, 12, 600) <= paso - 10));
-  const alto = horizontal ? 14 + 15 * Math.max(...renglones.map((t) => t.length)) : breve ? 164 : Math.min(324, 34 + Math.ceil(Math.max(...columnas.map((c) => anchoTexto(nombre(c), 12, 600)))));
+  // En una columna angosta, el nombre girado ocupa hasta dos renglones
+  const girados = !breve && columnas.map((c) => { const n = unPilar ? nombre(c) : nombre(c).replace(/ \(.*\)$/, ""); for (let tope = 110; ; tope += 10) { const l = enRenglones(n, tope, 12, 600); if (l.length <= (unPilar ? 2 : 1)) return l; } });
+  const alto = horizontal ? 14 + 15 * Math.max(...renglones.map((t) => t.length)) : breve ? 164 : Math.min(350, 34 + Math.ceil(Math.max(...girados.flat().map((l) => anchoTexto(l, 12, 600)))));
   if (unPilar && marco.style) { // el alto depende de los nombres
     h = alto + filas.length * 27;
     marco.style.height = `${h}px`;
@@ -486,12 +488,12 @@ function dibujarMatriz({ w, h, marco }, { grupos, filas, por, elegida }) {
     const cx = x[c] + paso / 2 - 1, arriba = horizontal ? 0 : 18;
     const texto = horizontal
       ? renglones[k].map((t, n, todos) => `<text text-anchor="middle" x="${cx}" y="${alto - 10 - (todos.length - 1 - n) * 15}">${esc(t)}</text>`).join("")
-      : `<text transform="translate(${cx + 5} ${alto - 8}) rotate(-90)">${esc(recortar(nombre(c), alto - 32))}</text>`;
+      : (breve ? [nombre(c)] : girados[k]).map((l, n, todos) => `<text transform="translate(${cx + 5 + (n - (todos.length - 1) / 2) * Math.min(14, paso / 2)} ${alto - 8}) rotate(-90)">${esc(recortar(l, alto - 32))}</text>`).join("");
     return `<g class="columna-matriz${c === por ? " es-orden" : ""}" data-orden="${c}"><rect x="${x[c]}" y="${arriba}" width="${paso}" height="${alto - arriba - 2}" fill="transparent"/>${texto}</g>`;
   }).join("");
   const cuerpo = filas.map((i, k) => {
     const reg = D.regiones[i];
-    return `<g data-k="${reg.c}" class="fila-matriz${reg.c === elegida ? " es-elegida" : ""}" style="transform:translateY(${alto + k * fila}px)"><rect class="fondo-fila" x="0" y="0" width="${w}" height="${fila}" rx="3"/><text class="rotulo" x="0" y="${fila / 2 + 4}">${esc(reg.n)}</text>${columnas.map((c) => { const v = I.fila(c, "puntaje", e)[i], color = tono(v, [0, 10]); return `<g data-k="${c}" data-celda="${reg.c}|${c}"><rect x="${x[c]}" y="1" width="${Math.max(1, paso - 2)}" height="${Math.max(1, fila - 2)}" rx="3" fill="${color}"/>${paso > 30 ? `<text class="cifra-celda" x="${x[c] + paso / 2 - 1}" y="${fila / 2 + 4}" fill="${tintaSobre(color)}">${conDato(v) ? numero(v, 1) : ""}</text>` : ""}</g>`; }).join("")}</g>`;
+    return `<g data-k="${reg.c}" class="fila-matriz${reg.c === elegida ? " es-elegida" : ""}" style="transform:translateY(${alto + k * fila}px)"><rect class="fondo-fila" x="0" y="0" width="${w}" height="${fila}" rx="3"/><text class="rotulo" x="0" y="${fila / 2 + 4}">${esc(reg.n)}</text>${columnas.map((c) => { const v = I.fila(c, "puntaje", e)[i], color = tono(v, [0, 10]); return `<g data-k="${c}" data-celda="${reg.c}|${c}"><rect x="${x[c]}" y="1" width="${Math.max(1, paso - 2)}" height="${Math.max(1, fila - 2)}" rx="3" fill="${color}"/>${paso > 21 ? `<text class="cifra-celda" x="${x[c] + paso / 2 - 1}" y="${fila / 2 + 4}" fill="${tintaSobre(color)}">${!conDato(v) ? "" : paso < 30 && v > 9.95 ? "10" : numero(v, 1)}</text>` : ""}</g>`; }).join("")}</g>`;
   }).join("");
   return svg(w, h, `${titulos}${cabecera}${cuerpo}`, "matriz");
 }

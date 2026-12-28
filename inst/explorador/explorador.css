@@ -486,7 +486,9 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Relación */
 .rejilla-relacion { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--e-4); }
-.g-dispersion { height: clamp(420px, calc(100vh - 260px), 720px); }
+/* El gráfico ocupa el alto de la tarjeta, que se iguala con la de al lado */
+.rejilla-relacion > .tarjeta:first-child { display: flex; flex-direction: column; }
+.g-dispersion { flex: 1 0 clamp(420px, calc(100vh - 260px), 720px); min-height: 0; overflow: hidden; }
 .eje-correlacion { position: relative; display: flex; justify-content: space-between; margin: var(--e-4) 0 var(--e-3); padding-top: 14px; font-size: var(--t-nota); color: var(--tinta-3); }
 .eje-correlacion::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 3px; background: var(--dato-fondo); }
 .eje-correlacion i { position: absolute; top: 0; height: 8px; background: var(--dato); }
@@ -852,7 +854,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .par-regiones .campo { flex: 1; }
   .tabla-comparacion th:first-child { position: sticky; left: 0; background: var(--superficie); }
   .tabla-comparacion .es-total th:first-child { background: var(--superficie-2); }
-  .g-dispersion { height: 460px; }
+  .g-dispersion { flex-basis: 460px; }
   .g-evolucion { height: 280px; }
   .ficha { grid-template-columns: 1fr 1fr; }
   .es-tabla .tabla-marco { max-height: none; }
