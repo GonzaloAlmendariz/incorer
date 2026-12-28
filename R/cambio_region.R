@@ -7,8 +7,8 @@
 #'
 #' `cambio_region()` calcula el reparto y `general_aportes()` lo dibuja.
 #'
-#' El INCORE incorporó indicadores en algunas ediciones, por ejemplo en 2021. Un
-#' indicador nuevo modifica el promedio de su pilar aunque la región no haya
+#' Algunos indicadores no tienen dato en las primeras ediciones de la base. Cuando uno
+#' se suma, modifica el promedio de su pilar aunque la región no haya
 #' cambiado. Ese efecto se separa en la fila "Cambio en la lista de indicadores" de
 #' cada pilar, que solo aparece cuando la lista de indicadores con dato es distinta.
 #'

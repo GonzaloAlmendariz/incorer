@@ -25,7 +25,7 @@ trabajo que los use corresponde citar esta fuente:
 > Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
 > 2025 \[Base de datos\]. <https://incoreperu.pe>
 
-`citar_incore()` devuelve la cita de cada edición, también en BibTeX. Los gráficos,
+`citar_incore()` devuelve la cita, también en BibTeX. Los gráficos,
 las tablas con formato, la ficha y los informes incluyen la fuente.
 
 ## Instalación
