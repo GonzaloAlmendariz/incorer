@@ -13,6 +13,17 @@
     stop("No existe la carpeta '", dirname(archivo), "'.", call. = FALSE)
   }
 
+  # ---- Dentro de otro documento, que knitr no permite compilar en la misma sesión ----
+  if (isTRUE(getOption("knitr.in.progress"))) {
+    return(.compilar_en_otra_sesion(plantilla = plantilla,
+                                    archivo   = file.path(carpeta, basename(archivo)),
+                                    titulo    = titulo,
+                                    subtitulo = subtitulo,
+                                    pagina    = pagina,
+                                    params    = params,
+                                    abrir     = FALSE))
+  }
+
   # ---- Taller: carpeta temporal, porque la del paquete es de solo lectura ----
   taller <- tempfile("incorer")
   dir.create(taller)
@@ -57,6 +68,29 @@
     envir = new.env(parent = asNamespace("incorer")), quiet = TRUE
   )
   if (isTRUE(abrir)) utils::browseURL(salida)
+  invisible(salida)
+}
+
+# Compila el informe en una sesión nueva de R, con la misma base y los mismos grupos de
+# regiones. Así se pueden generar varios informes desde un documento de Quarto o R Markdown.
+.compilar_en_otra_sesion <- function(...) {
+  bibliotecas <- Sys.getenv("R_LIBS", unset = NA)
+  on.exit(if (is.na(bibliotecas)) Sys.unsetenv("R_LIBS") else Sys.setenv(R_LIBS = bibliotecas))
+  Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
+
+  opciones <- options()
+  opciones <- opciones[startsWith(names(opciones), "incorer.")]
+  compilar <- function(estado, opciones, argumentos) {
+    options(opciones)
+    list2env(estado, envir = .incorer)
+    do.call(.compilar_informe, argumentos)
+  }
+  environment(compilar) <- asNamespace("incorer")
+  salida <- xfun::Rscript_call(
+    fun  = compilar,
+    args = list(estado = as.list(.incorer), opciones = opciones, argumentos = list(...)),
+    fail = "No se pudo generar el informe"
+  )
   invisible(salida)
 }
 

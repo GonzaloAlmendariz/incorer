@@ -680,6 +680,14 @@ informe_region("Cusco", 2025, "cusco.html")
 informe_region("Cusco", 2025, "cusco.docx")
 ```
 
+Si no se indica el archivo, el nombre incluye la edición y la región, como `incore-2025-cusco.html`. De esa forma se generan los de varias regiones, también desde un documento de Quarto o R Markdown:
+
+``` r
+for (region in c("Cusco", "Puno", "Tacna")) {
+  informe_region(region, 2025, abrir = FALSE)
+}
+```
+
 `informe_edicion()` hace un documento similar con las 25 regiones: mapa, puestos, puntaje por pilar, cambio desde la edición anterior con los indicadores que lo explican, brecha entre regiones y puestos con otras ponderaciones.
 
 ``` r
