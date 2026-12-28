@@ -35,7 +35,7 @@
   }
   anios <- sort(unique(df$anio[!is.na(df$anio) & !is.na(df$valor)]))
   if (length(unique(df$edicion)) == 1 && length(anios)) {
-    nota <- paste0(nota, " Año del dato: ", paste(anios, collapse = " y "), ".")
+    nota <- paste0(nota, " Año del dato: ", .enumerar(anios), ".")
   }
   .cortar(nota, 110)
 }

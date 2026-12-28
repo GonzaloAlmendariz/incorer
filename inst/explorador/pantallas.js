@@ -112,11 +112,18 @@ function cambioPuesto(antes, ahora) {
   return `<span class="cambio${d ? (d > 0 ? " es-alza" : " es-baja") : ""}" title="${texto}"><span class="oculto">${texto}</span>${d ? `<span aria-hidden="true">${icono(d > 0 ? "sube" : "baja", 14)}${Math.abs(d)}</span>` : `<span aria-hidden="true">=</span>`}</span>`;
 }
 
+const enumerar = (lista) => (lista.length < 2 ? lista.join("") : `${lista.slice(0, -1).join(", ")} ${/^"?h?[ií](?!e)/i.test(lista.at(-1)) ? "e" : "y"} ${lista.at(-1)}`);
+
+// Un aviso por cada grupo de indicadores con otra escala en las mismas ediciones
+function avisosEscala(codigos) {
+  const grupos = new Map();
+  codigos.forEach((c) => { const e = enumerar(I.otraEscala(c)); if (e) grupos.set(e, [...(grupos.get(e) ?? []), c]); });
+  return [...grupos].map(([e, lista]) => `<p class="advertencia">${enumerar(lista.map((c) => `"${esc(I.nombre(c))}"`))} ${lista.length > 1 ? "tienen" : "tiene"} otra escala de puntaje en ${/\D/.test(e) ? "las ediciones" : "la edición"} ${e}. Sus puntajes no son comparables con los de las demás.</p>`).join("");
+}
+
 function avisoEscala(codigo) {
-  const lectura = I.esIndicador(codigo) ? [codigo] : codigo === "GEN" ? [] : I.indicadoresDe(codigo).map((i) => i.c);
-  const con = lectura.map((c) => [c, I.otraEscala(c)]).filter(([, e]) => e.length);
-  if (!con.length || medidaDe(codigo) !== "puntaje") return "";
-  return con.map(([c, e]) => `<p class="advertencia">"${I.nombre(c)}" tiene otra escala de puntaje en ${e.length > 1 ? "las ediciones" : "la edición"} ${e.join(" y ")}. Sus puntajes no son comparables con los de las demás.</p>`).join("");
+  if (codigo === "GEN" || medidaDe(codigo) !== "puntaje") return "";
+  return avisosEscala(I.esIndicador(codigo) ? [codigo] : I.indicadoresDe(codigo).map((i) => i.c));
 }
 const notasEscala = (codigo) => (medidaDe(codigo) === "puntaje" ? (I.esIndicador(codigo) ? [codigo] : codigo === "GEN" ? [] : I.indicadoresDe(codigo).map((i) => i.c)).flatMap(I.otraEscala) : []);
 
@@ -222,7 +229,6 @@ function muestra() {
 // Acerca del índice ----------------------------------------------------------------
 
 function acerca() {
-  const otra = D.indicadores.filter((i) => I.otraEscala(i.c).length);
   globoDeRegion = null;
   const enBase = I.puestosDe("GEN", 2021)[I.region("PUN")]; // puesto de Puno, para comparar con el informe de ese año
   const externo = (url, texto) => `<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
@@ -245,7 +251,7 @@ function acerca() {
       <li><b>Pilar.</b> Promedio simple de los puntajes de sus indicadores con dato.</li>
       <li><b>Puntaje general.</b> Promedio simple de los ${D.pilares.length} pilares.</li></ol>
       <p>El puesto 1 corresponde al puntaje más alto y los empates comparten puesto. El simulador aplica estas mismas reglas.</p>
-      ${otra.map((i) => `<p class="advertencia">"${esc(i.n)}" usa otra escala en las ediciones ${I.otraEscala(i.c).join(" y ")}. Sus puntajes no son comparables con los de las demás.</p>`).join("")}</section>
+      ${avisosEscala(D.indicadores.map((i) => i.c))}</section>
     <section class="tarjeta es-media"><h2>Ediciones anteriores</h2>
       <p>El IPE revisa la metodología del índice y actualiza con ella los resultados de las ediciones anteriores. IncoreR Web usa esa serie, tomada de la base de ${EDICION}.</p>
       <p>El informe que se publicó en cada año usó la metodología de ese momento, de modo que sus puestos pueden diferir.${enBase && enBase !== 23 ? ` Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el ${enBase} en la base.` : ""}</p></section>
