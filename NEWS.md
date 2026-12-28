@@ -120,6 +120,8 @@ Correcciones:
   `indicadores = "SAL2"`.
 * `traducir_codigo()` traduce códigos de regiones, pilares e indicadores sin indicar el
   catálogo.
+* Al unir los archivos de dos años, las ediciones que están en ambos aparecían dos veces y las
+  tablas fallaban. Ahora se usa la primera fila de cada dato, con un aviso.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
 * `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
   diferencias.
