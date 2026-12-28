@@ -14,8 +14,8 @@ letras_incore(activar = TRUE)
 }
 \description{
 Los gráficos usan la letra del sistema, que está disponible en cualquier
-equipo. \code{letras_incore()} activa hasta cerrar la sesión las letras de IncoreR
-Web, Inter y Literata, que vienen con el paquete y no hay que instalar.
+equipo. \code{letras_incore()} activa hasta cerrar la sesión la letra de IncoreR
+Web, Archivo en dos anchos, que viene con el paquete y no hay que instalar.
 }
 \details{
 Las letras se ven en los dispositivos gráficos del paquete ragg.

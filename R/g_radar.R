@@ -56,11 +56,11 @@
   p <- ggplot2::ggplot() +
     ggplot2::geom_polygon(
       data = malla, ggplot2::aes(.data$x, .data$y, group = .data$nivel),
-      fill = NA, colour = "#DDD6D9", linewidth = 0.35
+      fill = NA, colour = .color[["tenue"]], linewidth = 0.35
     ) +
     ggplot2::geom_segment(
       data = rayos, ggplot2::aes(x = 0, y = 0, xend = .data$x, yend = .data$y),
-      colour = "#DDD6D9", linewidth = 0.4
+      colour = .color[["tenue"]], linewidth = 0.4
     ) +
     ggplot2::geom_polygon(
       data = df, ggplot2::aes(.data$x, .data$y, fill = .data$region,

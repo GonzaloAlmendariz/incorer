@@ -12,10 +12,10 @@ bivalor_dispersion(
   usar_codigos = TRUE,
   incluir_peru = FALSE,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis", "mono"),
-  color_mono = "#7486EE",
+  color_mono = "#2C7774",
   modo = c("normal", "resaltar"),
   highlight_regiones = character(0),
-  highlight_color = "#A0134F",
+  highlight_color = "#C22F12",
   mostrar_leyenda = TRUE,
   resaltar = NULL,
   mostrar_recta = FALSE

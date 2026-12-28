@@ -50,13 +50,10 @@ ficha_region <- function(region,
   region <- .una_region(region, usar_codigos)
   x <- .datos_ficha(region, edicion)
   cabecera <- patchwork::wrap_plots(
-    .g_ficha_cifras(x), .g_ficha_mapa(region, .color[["franja"]]),
+    .g_ficha_cifras(x), .g_ficha_mapa(region),
     widths = c(4.4, 1)
   ) +
-    # El mismo fondo detrás de las dos partes evita una línea entre ellas.
     patchwork::plot_annotation(theme = ggplot2::theme(
-      plot.background = ggplot2::element_rect(fill = .color[["franja"]],
-                                              colour = NA),
       plot.margin = ggplot2::margin()
     ))
   # Cada fila se compone aparte para que no compartan los ejes.
@@ -142,6 +139,7 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
        total = length(unique(gen$region)),
        general = actual[actual$pilar_cod == "GEN", ],
        pilares = actual[actual$pilar_cod != "GEN", ],
+       todas = gen[gen$edicion == edicion & gen$pilar_cod != "GEN", ],
        serie = serie, previa = if (nrow(previa)) previa else NULL)
 }
 
@@ -169,10 +167,10 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
   cifras$rotulo <- stringr::str_wrap(cifras$rotulo, 18)
   tinta <- .color[["tinta"]]
   ggplot2::ggplot(cifras, ggplot2::aes(.data$x)) +
-    ggplot2::annotate("text", 0, 0.97, label = x$region, hjust = 0, vjust = 1,
-                      size = 11, family = .letra_titulo(), fontface = "bold",
+    ggplot2::annotate("text", 0, 1, label = x$region, hjust = 0, vjust = 1,
+                      size = 17, family = .letra_titulo(), fontface = "bold",
                       colour = tinta) +
-    ggplot2::annotate("text", 0, 0.62, hjust = 0, vjust = 1, size = 4,
+    ggplot2::annotate("text", 0, 0.6, hjust = 0, vjust = 1, size = 4,
                       label = paste("Índice de Competitividad Regional, INCORE",
                                     x$edicion),
                       family = .letra(), colour = tinta) +
@@ -184,14 +182,12 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
                              clip = "off") +
     ggplot2::theme_void() +
     ggplot2::theme(
-      plot.background = ggplot2::element_rect(fill = .color[["franja"]],
-                                              colour = NA),
-      plot.margin = ggplot2::margin(18, 0, 16, 22)
+      plot.margin = ggplot2::margin(18, 0, 16, 27.5)
     )
 }
 
 # Ubicación de la región en el país.
-.g_ficha_mapa <- function(region, fondo = NA) {
+.g_ficha_mapa <- function(region) {
   mapa <- incorer::peru_mapa
   mapa$propia <- mapa$region == region
   punto <- as.data.frame(.centros(mapa[mapa$propia, ]))
@@ -199,28 +195,27 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
   area <- as.numeric(sum(sf::st_area(sf::st_geometry(mapa)[mapa$propia])))
   mapita <- ggplot2::ggplot(mapa) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$propia),
-                     colour = .color[["franja"]], linewidth = 0.25) +
+                     colour = "white", linewidth = 0.25) +
     # Las regiones de menos de 17 000 km2 se ubican por el anillo.
     if (area < 1.7e10) {
       ggplot2::geom_point(data = punto, ggplot2::aes(.data$x, .data$y),
                           shape = 21, size = 4.5, stroke = 0.7, fill = NA,
-                          colour = .color[["magenta"]])
+                          colour = .color[["elegida"]])
     }
   mapita +
     ggplot2::scale_fill_manual(
-      values = c(`FALSE` = "#FFFFFF", `TRUE` = .color[["magenta"]]),
+      values = c(`FALSE` = .color[["dato_suave"]], `TRUE` = .color[["elegida"]]),
       guide = "none"
     ) +
     ggplot2::coord_sf(datum = NA, expand = FALSE, clip = "off") +
     ggplot2::theme_void() +
     ggplot2::theme(
-      plot.background = ggplot2::element_rect(fill = fondo, colour = NA),
       plot.margin = ggplot2::margin(10, 20, 10, 0)
     )
 }
 
 .g_ficha_pilares_y_serie <- function(x) {
-  patchwork::wrap_plots(.g_ficha_pilares(x$pilares), .g_ficha_general(x),
+  patchwork::wrap_plots(.g_ficha_pilares(x$pilares, x$todas), .g_ficha_general(x),
                         widths = c(1.25, 1))
 }
 
@@ -253,23 +248,31 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
   )
 }
 
-.g_ficha_pilares <- function(df) {
-  df$nombre <- factor(.nombre_pilar(df$pilar_cod), rev(.nombre_pilar(.pilares)))
+# Una regla de 0 a 10 por pilar, con un trazo por región y el de la elegida en rojo.
+.g_ficha_pilares <- function(df, todas) {
+  orden <- rev(.nombre_pilar(.pilares))
+  df$fila <- as.integer(factor(.nombre_pilar(df$pilar_cod), orden))
+  df$y <- df$fila - 0.2
+  todas$y <- as.integer(factor(.nombre_pilar(todas$pilar_cod), orden)) - 0.2
   tinta <- .color[["tinta"]]
   encabezado <- function(x, texto) {
     ggplot2::annotate("text", x, 6.75, label = texto, hjust = 1, size = 3,
                       family = .letra(), colour = .color[["tinta2"]])
   }
-  ggplot2::ggplot(df, ggplot2::aes(y = .data$nombre)) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = .data$menor, xend = .data$mayor, yend = .data$nombre),
-      linewidth = 3.4, colour = "#DDE2FC", lineend = "round"
-    ) +
-    ggplot2::geom_point(ggplot2::aes(.data$promedio), shape = 124, size = 4.6,
-                        colour = .color[["oscuro"]]) +
-    ggplot2::geom_point(ggplot2::aes(.data$valor), size = 4.2, shape = 21,
-                        fill = .color[["magenta"]], colour = "white",
-                        stroke = 0.9) +
+  ggplot2::ggplot(df, ggplot2::aes(y = .data$fila)) +
+    ggplot2::geom_segment(ggplot2::aes(x = 0, xend = 10, y = .data$y,
+                                       yend = .data$y),
+                          linewidth = 0.35, colour = .color[["gris"]]) +
+    ggplot2::geom_segment(data = todas,
+                          ggplot2::aes(.data$valor, .data$y,
+                                       yend = .data$y + 0.26),
+                          linewidth = 0.45, colour = .color[["dato"]],
+                          alpha = 0.65) +
+    ggplot2::geom_segment(ggplot2::aes(.data$valor, .data$y,
+                                       yend = .data$y + 0.44),
+                          linewidth = 1.5, colour = .color[["elegida"]]) +
+    ggplot2::geom_point(ggplot2::aes(.data$promedio, .data$y - 0.09), shape = 17,
+                        size = 1.5, colour = .color[["tinta2"]]) +
     .g_texto(
       ggplot2::aes(11.9, label = sprintf("%.2f", .data$valor)), hjust = 1,
       size = 3.6, fontface = "bold", colour = tinta
@@ -279,11 +282,12 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
     encabezado(11.9, "Puntaje") +
     encabezado(13.9, "Puesto") +
     ggplot2::scale_x_continuous(breaks = seq(0, 10, 2)) +
+    ggplot2::scale_y_continuous(breaks = seq_along(orden), labels = orden) +
     ggplot2::coord_cartesian(xlim = c(0, 13.9), ylim = c(0.5, 6.4),
                              expand = FALSE, clip = "off") +
     ggplot2::labs(
       title = "Puntaje por pilar", x = NULL, y = NULL,
-      subtitle = "Franja: del menor al mayor puntaje regional. Línea: promedio"
+      subtitle = "Cada trazo es una región. Triángulo: promedio"
     ) +
     .tema_ficha() +
     ggplot2::theme(
@@ -314,7 +318,7 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
     ggplot2::geom_hline(yintercept = mean(df$valor), linewidth = 0.8,
                         linetype = "42", colour = .color[["tinta2"]]) +
     ggplot2::scale_fill_manual(
-      values = c(`FALSE` = "#C3CBFA", `TRUE` = .color[["magenta"]]),
+      values = c(`FALSE` = .color[["dato_suave"]], `TRUE` = .color[["elegida"]]),
       guide = "none"
     ) +
     ggplot2::scale_x_continuous(
@@ -352,11 +356,11 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
     ggplot2::geom_line(ggplot2::aes(y = .data$promedio), linewidth = 0.8,
                        linetype = "42", colour = .color[["tinta2"]]) +
     ggplot2::geom_line(ggplot2::aes(y = .data$valor), linewidth = 1.3,
-                       colour = .color[["magenta"]], lineend = "round",
+                       colour = .color[["elegida"]], lineend = "round",
                        linejoin = "round") +
     ggplot2::geom_point(
       data = extremos, ggplot2::aes(y = .data$valor), shape = 21, size = 3.4,
-      fill = .color[["magenta"]], colour = "white", stroke = 0.9
+      fill = .color[["elegida"]], colour = "white", stroke = 0.9
     ) +
     .g_texto(
       data = extremos,
@@ -400,10 +404,10 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
     ggplot2::geom_hline(yintercept = seq_len(n) + 0.5, linewidth = 0.3,
                         colour = .color[["suave"]]) +
     ggplot2::annotate("segment", x = inicio, xend = fin, y = seq_len(n),
-                      yend = seq_len(n), colour = "#DDE2FC", linewidth = 1.6,
-                      lineend = "round") +
+                      yend = seq_len(n), colour = .color[["gris"]],
+                      linewidth = 0.35) +
     ggplot2::geom_point(ggplot2::aes(.data$x), size = 7,
-                        colour = .color[["magenta"]]) +
+                        colour = .color[["elegida"]]) +
     .g_texto(ggplot2::aes(.data$x, label = .data$puesto), colour = "white",
              size = 3.1, fontface = "bold") +
     .g_texto(ggplot2::aes(0, label = .data$nombre), hjust = 0, size = 3.3,

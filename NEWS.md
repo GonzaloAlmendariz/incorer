@@ -8,6 +8,12 @@
   región entre las 25.
 * Los cinco colores de "Comparación" se distinguen también con daltonismo.
 * Logo nuevo: el mapa del Perú con un cuadro por región.
+* Los gráficos, los informes, las tablas y el manual usan los mismos colores que IncoreR Web. El
+  rojo señala lo que se elige o se resalta, el verde petróleo un aumento y el ocre una
+  reducción. Para usar otros colores están los argumentos de siempre.
+* `letras_incore()` activa la letra Archivo en lugar de Inter y Literata.
+* `ficha_region()` y `informe_region()` muestran la posición de la región entre las 25 en cada
+  pilar. El informe la muestra también en cada indicador.
 
 # incorer 0.9.0
 

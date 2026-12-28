@@ -6,7 +6,7 @@
 }
 
 .formato_gt <- function(tabla, titulo, subtitulo, nota) {
-  letras <- c("Inter", "system-ui", "Segoe UI", "Roboto", "sans-serif")
+  letras <- c("Archivo", "system-ui", "Segoe UI", "Roboto", "sans-serif")
   # Quarto no traslada a Typst, su formato PDF, los pesos de letra escritos como número.
   en_typst <- isTRUE(getOption("knitr.in.progress")) && knitr::pandoc_to("typst")
   gt::gt(tabla) |>
@@ -18,8 +18,7 @@
     gt::opt_align_table_header("left") |>
     gt::opt_table_font(font = letras) |>
     gt::tab_style(
-      gt::cell_text(font = c("Literata", "Georgia", "serif"),
-                    weight = if (en_typst) "bold" else 600,
+      gt::cell_text(weight = if (en_typst) "bold" else 700,
                     color = .color[["tinta"]]),
       gt::cells_title("title")
     ) |>

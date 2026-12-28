@@ -47,7 +47,7 @@ general_diferencia <- function(edicion = NULL,
 
   # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$aporte, .data$nombre)) +
-    ggplot2::geom_col(ggplot2::aes(fill = .data$favor), width = 0.62) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$favor), width = 0.42) +
     ggplot2::geom_vline(xintercept = 0, linewidth = 0.4,
                         colour = .color[["tinta2"]]) +
     .g_texto_dentro(
@@ -56,7 +56,7 @@ general_diferencia <- function(edicion = NULL,
       size = 3.3, colour = .color[["tinta"]]
     ) +
     ggplot2::scale_fill_manual(
-      values = stats::setNames(.color[c("magenta", "azul")], nombres),
+      values = stats::setNames(.color_serie[1:2], nombres),
       labels = function(x) paste("A favor de", x), name = NULL,
       guide = if (ambas) "legend" else "none"
     ) +

@@ -1,22 +1,25 @@
 # Los mismos colores de IncoreR Web (inst/explorador/explorador.css).
 .color <- c(
-  azul     = "#7486EE",  # color principal
-  magenta  = "#A0134F",  # dato que se destaca
-  ocre     = "#B87A14",
-  verde    = "#4FA070",
-  petroleo = "#0B5E90",
-  lila     = "#9A6BB0",
-  terracota = "#C8684A",
-  gris     = "#958B90",  # puntos de contexto
-  tenue    = "#CFC6CA",  # líneas de contexto
-  claro    = "#C9D1F9",  # áreas de contexto
-  franja   = "#CFD6FC",
-  oscuro   = "#3D4EB0",
-  suave    = "#ECE7E9",  # cuadrícula
-  tinta    = "#2B1420",  # textos y líneas de referencia
-  tinta2   = "#5E4651",  # ejes y subtítulos
-  tinta3   = "#745F69"   # notas
+  dato        = "#2C7774",  # dato principal
+  dato_fuerte = "#10474A",
+  dato_suave  = "#A9C9C4",  # áreas de contexto
+  dato_fondo  = "#DFE7E5",
+  elegida     = "#C22F12",  # región o dato que se destaca
+  alza        = "#1F6564",  # aumento, mejora o valor sobre el promedio
+  baja        = "#A86400",  # reducción, retroceso o valor bajo el promedio
+  gris        = "#8A9694",  # puntos de contexto
+  tenue       = "#C5CFCD",  # líneas de contexto
+  suave       = "#E3E9E7",  # cuadrícula
+  fondo       = "#EDF1F0",
+  tinta       = "#13201F",  # textos y líneas de referencia
+  tinta2      = "#41514F",  # ejes y subtítulos
+  tinta3      = "#586866"   # notas
 )
+
+# Regiones resaltadas, en el orden en que se piden. Los cinco primeros colores son los
+# de "Comparación" en IncoreR Web y se distinguen también con daltonismo.
+.color_serie <- c("#C22F12", "#2F8A86", "#D39A12", "#3C4390", "#6D2147", "#7FB3DD",
+                  "#BFAE80")
 
 .paletas_discretas <- c("incorer", "ipe", "okabe_ito", "viridis")
 
@@ -27,7 +30,7 @@
 .colores_discretos <- function(n, paleta) {
   base <- switch(
     paleta,
-    incorer = unname(.color[1:7]),
+    incorer = .color_serie,
     ipe = c(
       "#355C7D", "#6C5B7B", "#C06C84", "#F67280", "#F8B195", "#4575B4",
       "#74ADD1", "#ABD9E9", "#E0F3F8", "#FEE090", "#FDAE61", "#F46D43",
@@ -50,7 +53,7 @@
 .colores_continuos <- function(paleta) {
   switch(
     paleta,
-    incorer = c("#E4E8FC", "#A9B5F5", "#7486EE", "#3D4EB0", "#1F2560"),
+    incorer = c("#E2EBE8", "#A9C9C4", "#5D9C97", "#1F6564", "#0A3437"),
     blues = c("#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#3182BD",
               "#08519C"),
     greens = c("#F7FCF5", "#E5F5E0", "#C7E9C0", "#A1D99B", "#74C476", "#31A354",
@@ -58,7 +61,7 @@
     viridis = c("#440154", "#3B528B", "#21918C", "#5DC863", "#FDE725"),
     cividis = c("#00204D", "#31446B", "#7C7B78", "#BBAE6F", "#FFEA46"),
     magma = c("#000004", "#3B0F70", "#8C2981", "#DE4968", "#FCA636", "#FCFDBF"),
-    divergente = c("#A0134F", "#D7A1B6", "#F0ECEE", "#9CBFD3", "#0B5E90")
+    divergente = c("#8A5300", "#D9B98A", "#EEF1F0", "#8FBAB5", "#10474A")
   )
 }
 
@@ -76,7 +79,7 @@
   ggplot2::scale_fill_gradientn(
     colours = .colores_continuos(paleta), limits = limites, name = titulo,
     values = .posicion_tonos(paleta, limites),
-    na.value = "#EDE8EA",
+    na.value = .color[["fondo"]],
     breaks = if (identical(limites, c(0, 10))) seq(0, 10, 2) else ggplot2::waiver(),
     labels = .marca_eje,
     guide = ggplot2::guide_colourbar(

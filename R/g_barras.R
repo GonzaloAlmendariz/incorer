@@ -13,9 +13,9 @@
   # ---- Colores ----
   colores <- if (length(resaltadas)) {
     base <- .color_region(niveles, "incorer", resaltadas)
-    base[] <- .color[["claro"]]
+    base[] <- .color[["dato_suave"]]
     if ("Perú" %in% niveles) base[["Perú"]] <- .color[["tinta"]]
-    base[resaltadas] <- .color[["magenta"]]
+    base[resaltadas] <- .color[["elegida"]]
     base
   } else {
     .color_region(niveles, paleta)

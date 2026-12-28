@@ -48,7 +48,7 @@ general_aportes <- function(desde,
 
   # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$aporte, .data$nombre)) +
-    ggplot2::geom_col(ggplot2::aes(fill = .data$sentido), width = 0.62) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$sentido), width = 0.42) +
     ggplot2::geom_vline(xintercept = 0, linewidth = 0.4,
                         colour = .color[["tinta2"]]) +
     .g_texto_dentro(
@@ -57,7 +57,7 @@ general_aportes <- function(desde,
       size = 3.3, colour = .color[["tinta"]]
     ) +
     ggplot2::scale_fill_manual(
-      values = c(Aumento = .color[["petroleo"]], `Reducción` = .color[["magenta"]]),
+      values = c(Aumento = .color[["alza"]], `Reducción` = .color[["baja"]]),
       name = NULL, guide = "none"
     ) +
     ggplot2::scale_x_continuous(

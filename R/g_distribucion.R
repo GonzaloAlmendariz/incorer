@@ -22,7 +22,7 @@
   if (!libre) df$categoria <- factor(df$categoria, levels = niveles)
 
   colores <- if (paleta == "incorer") {
-    rep("#DDE2FC", length(niveles))
+    rep(.color[["dato_fondo"]], length(niveles))
   } else {
     grDevices::colorRampPalette(.colores_continuos(paleta))(length(niveles))
   }
@@ -31,12 +31,12 @@
   # ---- Diagrama ----
   geom <- if (tipo == "boxplot") {
     ggplot2::geom_boxplot(width = 0.55, linewidth = 0.5,
-                          colour = .color[["oscuro"]],
+                          colour = .color[["dato_fuerte"]],
                           outlier.shape = if (isTRUE(jitter)) NA else 19,
                           outlier.size = 1.6)
   } else {
     ggplot2::geom_violin(width = 0.9, linewidth = 0.5,
-                         colour = .color[["oscuro"]])
+                         colour = .color[["dato_fuerte"]])
   }
   p <- ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$categoria,
                                         fill = .data$categoria)) +
@@ -56,7 +56,7 @@
       data = medias, inherit.aes = FALSE,
       ggplot2::aes(x = .data$valor, xend = .data$valor), y = -Inf,
       yend = Inf, linetype = "42", linewidth = 0.6,
-      colour = .color[["magenta"]]
+      colour = .color[["tinta"]]
     )
     subtitulo <- paste0(subtitulo, ". Línea punteada: promedio de las regiones")
   }

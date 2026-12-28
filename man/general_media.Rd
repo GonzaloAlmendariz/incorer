@@ -11,10 +11,10 @@ general_media(
   usar_codigos = TRUE,
   promedio_nacional = FALSE,
   esquema = c("binario", "divergente", "semaforo", "region", "monocromo"),
-  color_arriba = "#0B5E90",
-  color_abajo = "#A0134F",
+  color_arriba = "#1F6564",
+  color_abajo = "#A86400",
   paleta_region = c("incorer", "ipe", "okabe_ito", "viridis"),
-  color_mono = "#7486EE",
+  color_mono = "#2C7774",
   mostrar_leyenda = FALSE,
   resaltar = NULL
 )

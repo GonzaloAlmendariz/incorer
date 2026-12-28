@@ -98,11 +98,11 @@ bivalor_correlaciones <- function(edicion = NULL,
   GGally::ggpairs(
     datos,
     upper = list(continuous = GGally::wrap(
-      "points", alpha = alpha_puntos, size = 1.6, colour = .color[["azul"]]
+      "points", alpha = alpha_puntos, size = 1.6, colour = .color[["dato"]]
     )),
     lower = list(continuous = coeficiente),
     diag = list(continuous = GGally::wrap(
-      "densityDiag", fill = "#DDE2FC", colour = .color[["oscuro"]]
+      "densityDiag", fill = .color[["dato_fondo"]], colour = .color[["dato_fuerte"]]
     )),
     columnLabels = .cortar(.nombre_indicador(names(datos)), 17)
   ) +

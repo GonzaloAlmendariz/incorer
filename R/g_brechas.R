@@ -84,7 +84,7 @@
   ggplot2::ggplot(df, ggplot2::aes(.data$edicion)) +
     ggplot2::geom_ribbon(
       ggplot2::aes(ymin = .data$inferior, ymax = .data$superior),
-      fill = .color[["claro"]], alpha = 0.6
+      fill = .color[["dato_suave"]], alpha = 0.6
     ) +
     ggplot2::geom_line(ggplot2::aes(y = .data$superior,
                                     colour = "superior"), linewidth = 1) +
@@ -98,8 +98,8 @@
     ggplot2::facet_wrap(~panel, ncol = columnas,
                         labeller = ggplot2::as_labeller(nombres)) +
     ggplot2::scale_colour_manual(
-      values = c(superior = .color[["oscuro"]], region = .color[["tinta"]],
-                 inferior = .color[["magenta"]]),
+      values = c(superior = .color[["dato_fuerte"]], region = .color[["tinta"]],
+                 inferior = .color[["baja"]]),
       breaks = c("superior", if (!is.null(region)) "region", "inferior"),
       labels = append(leyenda, region, 1), name = NULL
     ) +

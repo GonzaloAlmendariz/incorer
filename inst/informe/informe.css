@@ -1,15 +1,18 @@
 /* Colores y letras de IncoreR Web (inst/explorador/explorador.css) */
-@font-face { font-family: Inter; src: url("inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: Literata; src: url("literata-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; }
-:root { --tinta: #2b1420; --tinta-2: #5e4651; --tinta-3: #745f69; --linea: #e8dfe3; --marca: #a0134f; --franja: #cfd6fc; --dato: #7486ee; --dato-fondo: #eceef9; --lado: max(24px, calc((100vw - 1080px) / 2)); }
+@font-face { font-family: Archivo; src: url("archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+:root { --tinta: #13201f; --tinta-2: #41514f; --tinta-3: #586866; --linea: #d3dbd9; --marca: #c22f12; --dato: #2c7774; --lado: max(24px, calc((100vw - 1080px) / 2)); }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--tinta); background: #fff; font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--tinta); background: #fff; font: 16px/1.55 Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .main-container { max-width: none; }
-h1, h2, h3 { font-family: Literata, Georgia, serif; font-weight: 600; line-height: 1.2; }
-.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 40px var(--lado) 32px; background: var(--franja); }
+h1, h2, h3 { font-weight: 750; font-stretch: 82%; line-height: 1.15; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 0 var(--lado); padding: 28px 0 32px; }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 700; font-stretch: 88%; }
+.marca svg { width: 30px; height: 30px; }
 .cabecera > div { flex: 1; }
-.cabecera h1 { margin: 0; font-size: 3.4rem; letter-spacing: -.015em; }
+.cabecera h1 { margin: 28px 0 0; font-size: 4.6rem; font-weight: 800; font-stretch: 72%; line-height: .95; letter-spacing: -.01em; }
+.cabecera p { margin-top: 10px; }
 .cabecera p { margin: 4px 0 0; }
+.cabecera .marca { margin: 0; }
 .cabecera .fuente { margin-top: 10px; font-size: .9rem; font-weight: 600; }
 .cabecera img { width: auto; height: 250px; }
 dl { display: flex; flex-wrap: wrap; gap: 20px 48px; margin: 32px 0 0; }
@@ -17,7 +20,7 @@ dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-
 dt { max-width: 10rem; font-size: .84rem; line-height: 1.35; }
 dd { margin: 0; font-size: 2.2rem; font-weight: 600; line-height: 1.25; }
 .contenido { padding: 8px var(--lado) 56px; }
-h2 { margin: 3.2rem 0 .6rem; font-size: 1.7rem; }
+h2 { margin: 3.2rem 0 .8rem; padding-top: .8rem; border-top: 1px solid var(--tinta); font-size: 1.7rem; }
 h3 { margin: 2.2rem 0 .6rem; font-size: 1.2rem; }
 .contenido p { max-width: 70ch; color: var(--tinta-2); }
 /* Cada gráfico tiene un margen propio del 5,7 %, que se descuenta a los lados. */
@@ -43,16 +46,18 @@ tbody th small { display: block; color: var(--tinta-3); font-size: .8rem; line-h
 .pilares tbody tr:first-child > * { font-weight: 700; }
 .pilares td:nth-child(2), .indicadores td:nth-child(4) { white-space: nowrap; font-weight: 600; }
 .pilares :is(th, td):nth-child(2), .indicadores :is(th, td):nth-child(4) { width: 13rem; }
-.barra { display: inline-block; width: 110px; height: 8px; margin-right: 12px; border-radius: 4px; background: var(--dato-fondo); overflow: hidden; vertical-align: 1px; }
-.barra i { display: block; height: 100%; border-radius: 4px; background: var(--dato); }
+.regla { display: inline-block; width: 124px; height: 20px; margin-right: 12px; vertical-align: -3px; overflow: visible; }
+.regla path { fill: none; stroke: var(--dato); stroke-width: .8; opacity: .65; }
+.regla .eje { stroke: var(--tinta-3); }
+.regla .elegida { stroke: var(--marca); stroke-width: 2.6; opacity: 1; }
 .nota { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linea); font-size: .85rem; }
 .contenido .nota p { max-width: none; color: var(--tinta-3); }
 @page { size: A4; margin: 14mm 0; }
-@media print { :root { --lado: 14mm; } body { font-size: 10.5pt; } .cabecera { padding-top: 24px; } .cabecera img { height: 190px; } h2, h3 { break-after: avoid; } tr, img { break-inside: avoid; } .barra { width: 80px; } .pilares :is(th, td):nth-child(2), .indicadores :is(th, td):nth-child(4) { width: 9.5rem; } .num { width: 5.2rem; } }
+@media print { :root { --lado: 14mm; } body { font-size: 10.5pt; } .cabecera { padding-top: 24px; } .cabecera img { height: 190px; } h2, h3 { break-after: avoid; } tr, img { break-inside: avoid; } .regla { width: 80px; } .pilares :is(th, td):nth-child(2), .indicadores :is(th, td):nth-child(4) { width: 9.5rem; } .num { width: 5.2rem; } }
 @media (max-width: 720px) {
   .cabecera { padding-top: 28px; }
   .cabecera h1 { font-size: 2.5rem; }
-  .cabecera img, .barra { display: none; }
+  .cabecera img, .regla { display: none; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   dd { font-size: 1.7rem; }
   table { font-size: .8rem; }

@@ -30,7 +30,7 @@
     colores <- .color_region(regiones, "incorer", resaltadas)
     visibles <- resaltadas
   } else if (is.null(resaltadas)) {
-    colores <- stats::setNames(rep(.color[["azul"]], length(regiones)), regiones)
+    colores <- stats::setNames(rep(.color[["dato"]], length(regiones)), regiones)
     visibles <- character(0)
   } else {
     colores <- .colores_series(regiones, paleta, pedidas, usar_codigos)

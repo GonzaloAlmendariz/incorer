@@ -301,6 +301,8 @@ escala_indicadores(2025) |>
 
 Los límites se mantienen entre ediciones, por lo que los puntajes de distintos años se pueden comparar. La excepción es el logro en lectura (EDU2) de las ediciones 2017 y 2025, que tiene otra escala en la base. `verificar_base()` identifica estos casos.
 
+En la edición 2025, el puntaje de Educación que publica la base usa esa otra escala y el puntaje general usa la habitual. Por eso el promedio de los seis pilares difiere del puntaje general publicado, hasta en 0.05 puntos en Loreto. Las funciones que reparten el puntaje entre los pilares usan la escala del puntaje general.
+
 ```{r}
 verificar_base() |>
   dplyr::count(edicion, nivel, codigo, name = "regiones")
@@ -946,7 +948,7 @@ general_barras(2025, regiones = "gr_norte") +
 
 ### Letras
 
-Los gráficos usan la letra del sistema. `letras_incore()` activa hasta cerrar la sesión las letras de este manual, Inter y Literata, que vienen con el paquete.
+Los gráficos usan la letra del sistema. `letras_incore()` activa hasta cerrar la sesión la letra de este manual, Archivo, que viene con el paquete.
 
 ``` r
 letras_incore()

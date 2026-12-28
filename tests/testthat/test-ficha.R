@@ -50,11 +50,11 @@ test_that("el informe se genera en Word con su plantilla", {
 })
 
 test_that("las tablas del informe protegen los signos de HTML", {
-  tabla <- data.frame(Nombre = .html("A < B & C"), Puntaje = .html_barra("4.50"))
+  tabla <- data.frame(Nombre = .html("A < B & C"), Puntaje = .html_regla("4.50", list(c(2, 4.5))))
   texto <- .html_tabla(tabla)
   expect_match(texto, "A &lt; B &amp; C", fixed = TRUE)
-  expect_match(texto, "width:45.0%", fixed = TRUE)
-  expect_equal(.html_barra("s. d."), "s. d.")
+  expect_match(texto, "M45.0 0V16", fixed = TRUE)
+  expect_equal(.html_regla("s. d.", list(NA_real_)), "s. d.")
 })
 
 test_that("el resumen nombra los puestos y el cambio desde la primera edición", {

@@ -40,8 +40,8 @@
   tabla$borde <- pmax(tabla$inicio, tabla$fin)
   resaltadas <- .resaltadas(resaltar, levels(tabla$region), usar_codigos)
   tabla$frente <- !length(resaltadas) | tabla$region %in% resaltadas
-  colores <- c(Mejora = .color[["petroleo"]], `Sin cambio` = .color[["tinta2"]],
-               Retroceso = .color[["magenta"]])
+  colores <- c(Mejora = .color[["alza"]], `Sin cambio` = .color[["tinta2"]],
+               Retroceso = .color[["baja"]])
 
   # ---- Gráfico ----
   ggplot2::ggplot(tabla, ggplot2::aes(y = .data$region,
