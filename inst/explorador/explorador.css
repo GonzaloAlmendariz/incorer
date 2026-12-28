@@ -941,6 +941,7 @@ tbody th a:hover { color: var(--dato-fuerte); }
 
 .contexto-impreso { display: none; }
 @media print {
+  .carrera li { content-visibility: visible; }
   .con-hoja body > :not(#hoja) { display: none !important; }
   .con-hoja #hoja { display: block; }
   #hoja svg { display: block; width: 210mm; height: 296.5mm; }
