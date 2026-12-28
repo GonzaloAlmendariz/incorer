@@ -193,7 +193,7 @@ function apilar(xs, separacion, limite) {
 
 // Una fila por pilar: rango de las regiones, promedio y puntos de las comparadas
 function dibujarPerfil({ w, h }, { filas, grupos }) {
-  const izquierda = Math.min(150, w * 0.36), [x0, x1] = [izquierda, w - 14];
+  const izquierda = Math.min(176, w * 0.42), [x0, x1] = [izquierda, w - 14];
   const x = (v) => x0 + (v / 10) * (x1 - x0);
   const paso = (h - 28) / filas.length;
   let s = [0, 2, 4, 6, 8, 10].map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - 24}"/><text class="eje" x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join("");
@@ -201,7 +201,7 @@ function dibujarPerfil({ w, h }, { filas, grupos }) {
     const y = paso * (i + 0.5);
     const altura = apilar(f.puntos.map((v) => (v === null ? null : x(v))), 13, paso / 2 - 7);
     const puntos = f.puntos.map((v, k) => (v === null ? "" : `<circle data-k="${grupos[k].id}" data-tip="${esc(`${grupos[k].n}|${f.n}|${numero(v, 2)}`)}" cx="${x(v)}" cy="${y + altura[k]}" r="6" fill="${grupos[k].color}" class="punto-perfil"/>`)).join("");
-    return `<g data-k="${f.id}"><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><line class="rango" x1="${x(f.min)}" x2="${x(f.max)}" y1="${y}" y2="${y}"/><line class="promedio" x1="${x(f.promedio)}" x2="${x(f.promedio)}" y1="${y - 13}" y2="${y + 13}"/>${puntos}</g>`;
+    return `<g data-k="${f.id}">${iconoEn(f.id, 0, y - 9)}<text class="rotulo" x="25" y="${y + 4}">${esc(f.n)}</text><line class="rango" x1="${x(f.min)}" x2="${x(f.max)}" y1="${y}" y2="${y}"/><line class="promedio" x1="${x(f.promedio)}" x2="${x(f.promedio)}" y1="${y - 13}" y2="${y + 13}"/>${puntos}</g>`;
   }).join("");
   return svg(w, h, s, "perfil");
 }
@@ -286,9 +286,11 @@ function dibujarRangos({ w, h }, { filas, elegida, cambiado }) {
 // Puesto publicado a la izquierda y puesto con otros pesos a la derecha
 function dibujarPendiente({ w, h }, { filas, elegida }) {
   const n = filas.length, arriba = 26, paso = (h - arriba) / n, y = (p) => arriba + paso * (p - 0.5), lado = Math.min(170, w * 0.34), [xa, xb] = [lado, w - lado];
+  // Dos regiones empatadas comparten puesto, pero cada una ocupa su propio renglón
+  const renglon = (clave) => new Map([...filas].sort((a, b) => a[clave] - b[clave]).map((f, i) => [f.r, y(i + 1)])), [antes, luego] = [renglon("puesto"), renglon("nuevo")];
   const lineas = [...filas].sort((a, b) => (a.r === elegida) - (b.r === elegida) || Math.abs(a.puesto - a.nuevo) - Math.abs(b.puesto - b.nuevo)).map((f) => {
     const d = f.puesto - f.nuevo, clase = `${d > 0 ? " es-alza" : d < 0 ? " es-baja" : ""}${f.r === elegida ? " es-elegida" : ""}`;
-    return `<g data-k="${f.r}" data-r="${f.r}" class="pendiente${clase}"><path class="zona" d="M0 ${y(f.puesto)}H${xa}L${xb} ${y(f.nuevo)}H${w}" stroke-width="${paso}"/><path class="trazo" d="M${xa} ${y(f.puesto)}L${xb} ${y(f.nuevo)}"/><circle cx="${xa}" cy="${y(f.puesto)}" r="3.5"/><circle cx="${xb}" cy="${y(f.nuevo)}" r="3.5"/><text class="rotulo" x="${xa - 12}" y="${y(f.puesto) + 4}" text-anchor="end">${esc(f.n)}<tspan class="cifra" dx="8">${f.puesto}</tspan></text><text class="rotulo" x="${xb + 12}" y="${y(f.nuevo) + 4}"><tspan class="cifra">${f.nuevo}</tspan><tspan dx="8">${esc(f.n)}</tspan></text></g>`;
+    return `<g data-k="${f.r}" data-r="${f.r}" class="pendiente${clase}"><path class="zona" d="M0 ${antes.get(f.r)}H${xa}L${xb} ${luego.get(f.r)}H${w}" stroke-width="${paso}"/><path class="trazo" d="M${xa} ${antes.get(f.r)}L${xb} ${luego.get(f.r)}"/><circle cx="${xa}" cy="${antes.get(f.r)}" r="3.5"/><circle cx="${xb}" cy="${luego.get(f.r)}" r="3.5"/><text class="rotulo" x="${xa - 12}" y="${antes.get(f.r) + 4}" text-anchor="end">${esc(f.n)}<tspan class="cifra" dx="8">${f.puesto}</tspan></text><text class="rotulo" x="${xb + 12}" y="${luego.get(f.r) + 4}"><tspan class="cifra">${f.nuevo}</tspan><tspan dx="8">${esc(f.n)}</tspan></text></g>`;
   }).join("");
   return svg(w, h, `<text class="eje" x="${xa - 12}" y="12" text-anchor="end">Puesto publicado</text><text class="eje" x="${xb + 12}" y="12">${w < 520 ? "Puesto nuevo" : "Con los pesos elegidos"}</text>${lineas}`, "pendiente");
 }

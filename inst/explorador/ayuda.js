@@ -1,6 +1,7 @@
 // Los recorridos son datos: cada paso señala un elemento con data-ayuda
 const RECORRIDOS = {
   panorama: [
+    { en: "niveles", titulo: "Niveles del índice", texto: "Los indicadores forman los pilares, y los pilares, el puntaje general. Al pulsar un nivel, el mapa y la lista muestran ese dato." },
     { en: "cifras", titulo: "Resumen de la edición", texto: "Promedio de las regiones, puntaje más alto y más bajo. En el promedio todas las regiones cuentan igual, sin importar su población." },
     { en: "mapa", titulo: "Mapa", texto: "El tono indica el puntaje o el valor. Al pulsar una región queda elegida en toda la pantalla." },
     { en: "lista", titulo: "Lista de regiones", texto: "Ordenada por puntaje, con el puesto y los puestos que cada región ganó o perdió desde la edición anterior." },

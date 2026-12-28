@@ -18,7 +18,7 @@ function pilaresHoja(e, j, y) {
   const x0 = HOJA.m + 160, x1 = HOJA.w - HOJA.m - 160, x = (v) => x0 + (v / 10) * (x1 - x0);
   return I.pilares.map((p, i) => {
     const f = I.fila(p, "puntaje", e), b = y + i * 29, prom = x(I.promedio(f));
-    return `${textoHoja(HOJA.m, b, I.nombre(p), 14, { peso: 600 })}
+    return `<g transform="translate(${HOJA.m} ${b - 14}) scale(.75)" fill="none" stroke="#10474a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${zonas[p]}" fill="#10474a" stroke="none" opacity=".22"/><path d="${trazos[p]}"/></g>${textoHoja(HOJA.m + 26, b, I.nombre(p), 14, { peso: 600 })}
       <path d="M${x0} ${b + 3}H${x1}" stroke="#7f8d8b" stroke-width="1"/><path d="${f.filter(conDato).map((v) => `M${x(v).toFixed(1)} ${b + 3}V${b - 7}`).join("")}" stroke="#2c7774" stroke-width="1.2" opacity=".6"/>
       <path d="M${prom - 4} ${b + 10}L${prom} ${b + 4.5}L${prom + 4} ${b + 10}Z" fill="${GRIS}"/>${conDato(f[j]) ? `<path d="M${x(f[j])} ${b + 3}V${b - 12}" stroke="${ROJO}" stroke-width="4"/>` : ""}
       ${textoHoja(HOJA.w - HOJA.m - 104, b, conDato(f[j]) ? numero(f[j], 2) : "s. d.", 14, { peso: 600, lado: "end" })}${textoHoja(HOJA.w - HOJA.m, b, conDato(f[j]) ? `Puesto ${I.puestosDe(p, e)[j]} de ${TOTAL}` : "", 13, { color: GRIS, lado: "end" })}`;
