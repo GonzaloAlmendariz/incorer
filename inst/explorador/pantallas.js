@@ -254,9 +254,9 @@ function acerca() {
       <pre tabindex="0"><code>remotes::install_github("GonzaloAlmendariz/incorer")
 incorer::explorar_incore()</code></pre>
       <div class="acciones"><a class="boton" href="https://github.com/GonzaloAlmendariz/incorer" target="_blank" rel="noopener">Repositorio en GitHub</a><a class="boton" href="${SITIO}manual-incorer.html" target="_blank" rel="noopener">Manual del paquete</a></div></section>
-    <section class="tarjeta es-media"><h2>Autoría y fuentes</h2><p>Desarrollado por ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del Instituto Peruano de Economía.</p>
+    <section class="tarjeta es-media"><h2>IncoreR</h2><p>IncoreR es un paquete para usar la base del INCORE en R. IncoreR Web permite consultarla sin programar. Los desarrolló ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del IPE.</p>
       <p>Son cálculos propios, no del IPE: el aporte de los pilares e indicadores, la brecha entre regiones, el rango de puestos, los otros métodos de cálculo, la consistencia de los pilares, la simulación, la distancia entre perfiles y la correlación.</p>
-      <dl class="ficha"><div class="es-ancha"><dt>Datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>Natural Earth, de dominio público</dd></div></dl></section>
+      <dl class="ficha"><div class="es-ancha"><dt>Índice y datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>Natural Earth, de dominio público</dd></div></dl></section>
   </div>`;
 }
 const SITIO = "https://gonzaloalmendariz.github.io/ladatafora/";

@@ -11,6 +11,8 @@
 * Los gráficos, los informes, las tablas y el manual usan los mismos colores que IncoreR Web. El
   rojo señala lo que se elige o se resalta, el verde petróleo un aumento y el ocre una
   reducción. Para usar otros colores están los argumentos de siempre.
+* Los mapas marcan el contorno del Perú y los límites entre regiones con una línea oscura. La
+  escala de colores es más breve, para que la línea se vea también en los puntajes altos.
 * `letras_incore()` activa la letra Archivo en lugar de Inter y Literata.
 * `ficha_region()` y `informe_region()` muestran la posición de la región entre las 25 en cada
   pilar. El informe la muestra también en cada indicador.
