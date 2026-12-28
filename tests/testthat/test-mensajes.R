@@ -32,6 +32,7 @@ test_that("una región en el lugar de la edición indica cómo escribirla", {
 })
 
 test_that("un argumento que falta se nombra en español", {
+  skip_if_not_installed("patchwork")
   usar_base_sintetica()
   expect_error(ficha_region(), "`region` debe ser una sola región")
   expect_error(diferencia_regiones(2025, "Puno"), "`otra` debe ser una sola región")
