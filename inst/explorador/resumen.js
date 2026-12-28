@@ -39,42 +39,48 @@ function evolucionHoja(r, y, alto) {
     ${rotulos.map((q) => `${textoHoja(x1 + 12, q.y - 2, esc(q.n), 12, { color: q.color })}${textoHoja(x1 + 12, q.y + 13, numero(q.v, 2), 13, { peso: 600, color: q.color })}`).join("")}`;
 }
 
-// Un indicador con su definición, su valor y el promedio de las regiones
-function indicadoresHoja(titulo, lista, e, x, y, ancho) {
+// Un indicador con su definición, su valor en la región y el del Perú
+function indicadoresHoja(titulo, { lista, empate }, e, x, y, ancho) {
   let s = lineaHoja(y, x, x + ancho) + textoHoja(x, y + 24, titulo, 16, { peso: 700, ancho: 88 }) + textoHoja(x + ancho, y + 24, "Puesto", 12, { color: GRIS, lado: "end" });
   let b = y + 47;
   for (const i of lista) {
-    const { valor, promedio } = valorYPromedio(i, e);
+    const { valor, pais } = valorYPais(i, e);
     const nombre = enRenglones(i.n, ancho - 44, 13, 600), definicion = enRenglones(unidadCompleta(i.u), ancho - 44, 11, 400).slice(0, 3);
     s += textoHoja(x + ancho, b, i.k, 15, { peso: 700, lado: "end" });
     nombre.forEach((t) => { s += textoHoja(x, b, esc(t), 13, { peso: 600 }); b += 15; });
     definicion.forEach((t) => { s += textoHoja(x, b, esc(t), 11, { color: GRIS }); b += 13.5; });
-    s += `<text x="${x}" y="${b + 1}" style="font-family:Archivo,sans-serif;font-size:12px;fill:#13201f"><tspan font-weight="600">${esc(valor)}</tspan>${promedio ? `<tspan dx="10" fill="${GRIS}">Promedio de regiones ${esc(promedio)}</tspan>` : ""}</text>`;
+    s += `<text x="${x}" y="${b + 1}" style="font-family:Archivo,sans-serif;font-size:12px;fill:#13201f"><tspan font-weight="600">${esc(valor)}</tspan>${pais ? `<tspan dx="10" fill="${GRIS}">Perú ${esc(pais)}</tspan>` : ""}</text>`;
     b += 23;
   }
+  if (empate) { s += textoHoja(x, b - 2, empate, 11, { color: GRIS }); b += 14; }
   return { s, y: b };
 }
 
 function resumenEnUnaPagina(e, r) {
   const { m, w, h } = HOJA, j = I.region(r), f = I.fila("GEN", "puntaje", e), puesto = I.puestosDe("GEN", e)[j], nombre = regionDe(r).n;
-  const porPuesto = indicadoresPorPuesto(e, j), mitad = (ANCHO_HOJA - 32) / 2;
+  const mitad = (ANCHO_HOJA - 32) / 2;
   let s = textoHoja(m, 62, `Índice de Competitividad Regional del Perú. INCORE ${e}`, 13, { color: GRIS }) + textoHoja(m - 2, 122, esc(nombre), 66, { peso: 700, ancho: 70 }) + mapaHoja(r, w - m, 40, 150);
   [["Puntaje general", numero(f[j], 2), "de 10"], ["Puesto", String(puesto), `de ${TOTAL} regiones`], ["Promedio de regiones", numero(I.promedio(f), 2), "de 10"]].forEach(([a, b, c], i) => {
     const x = m + i * 178;
     s += textoHoja(x, 152, a, 12, { color: GRIS }) + textoHoja(x, 183, b, 30, { peso: 700, ancho: 88 }) + textoHoja(x + anchoTexto(b, 30, 700) + 4, 183, c, 13, { color: GRIS });
   });
   let y = 222;
-  enRenglones(resumenRegion(e, r).slice(1, -1).join(" "), ANCHO_HOJA, 15, 400).forEach((t) => { s += textoHoja(m, y, esc(t), 15); y += 21; });
+  // Letra algo menor si evita un último renglón con una sola cifra
+  const resumen = resumenRegion(e, r).slice(1, -1).join(" "), [px, renglones] = [15, 14.5, 14].map((q) => [q, enRenglones(resumen, ANCHO_HOJA, q, 400)]).reduce((p, q) => (q[1].length < p[1].length ? q : p));
+  renglones.forEach((t) => { s += textoHoja(m, y, esc(t), px); y += 21; });
   y += 2;
   s += lineaHoja(y) + textoHoja(m, y + 25, "Puntaje por pilar", 16, { peso: 700, ancho: 88 }) + textoHoja(w - m, y + 25, "Escala de 0 a 10. Cada trazo es una región y el triángulo es el promedio", 11, { color: GRIS, lado: "end" });
   s += pilaresHoja(e, j, y + 56); y += 56 + 29 * I.pilares.length;
-  s += lineaHoja(y) + textoHoja(m, y + 25, "Puntaje general por edición", 16, { peso: 700, ancho: 88 }) + evolucionHoja(r, y + 46, 84);
-  y += 46 + 84 + 40;
-  const a = indicadoresHoja("Indicadores con mejor puesto", porPuesto.slice(0, 5), e, m, y, mitad), b = indicadoresHoja("Indicadores con peor puesto", porPuesto.slice(-5).reverse(), e, m + mitad + 32, y, mitad);
-  const pie = [`${D.fuente} incoreperu.pe`, `El aporte de cada pilar al cambio y los promedios son cálculos propios, no del IPE.${r === "LIM*" ? " Lima* reúne la provincia de Lima y el Callao." : ""} Elaborado con IncoreR Web, de Gonzalo Almendariz.`];
-  const notas = enRenglones(pie[1], ANCHO_HOJA, 10.5, 400), sube = (notas.length - 1) * 13;
-  s += a.s + b.s + lineaHoja(h - 58 - sube, m, w - m, "#c9d2d0") + textoHoja(m, h - 39 - sube, esc(pie[0]), 12, { peso: 600 }) + notas.map((t, i) => textoHoja(m, h - 23 - sube + i * 13, esc(t), 10.5, { color: GRIS })).join("");
-  return { libre: h - 58 - sube - Math.max(a.y, b.y) + 23, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Resumen de ${esc(nombre)}, INCORE ${e}"><rect width="${w}" height="${h}" fill="#fff"/>${s}</svg>` };
+  // La base trae pocos puestos que no siguen el orden de sus puntajes: la hoja lo dice en esas regiones
+  const otros = D.otro_puesto.filter((x) => String(x.e) === e && x.r === r && I.pilares.includes(x.d)).map((x) => ` En ${I.nombre(x.d)}, la base del IPE indica el puesto ${x.k}. Aquí es el ${x.calculado}, según el puntaje.`);
+  const notas = enRenglones(`El aporte de cada pilar al cambio y el promedio de las regiones son cálculos propios, no del IPE.${r === "LIM*" ? " Lima* reúne la provincia de Lima y el Callao." : ""}${otros.join("")} Elaborado con IncoreR Web, de Gonzalo Almendariz.`, ANCHO_HOJA, 10.5, 400);
+  const pie = h - 58 - (notas.length - 1) * 13, listas = (desde) => [[false, m, "mejor"], [true, m + mitad + 32, "peor"]].map(([fin, x, cual]) => indicadoresHoja(`Indicadores con ${cual} puesto`, extremosPorPuesto(e, j, 5, fin), e, x, desde, mitad));
+  // La evolución cede altura cuando las definiciones son largas
+  const alto = Math.max(48, Math.min(84, pie - Math.max(...listas(y + 86).map((l) => l.y)) + 5));
+  s += lineaHoja(y) + textoHoja(m, y + 25, "Puntaje general por edición", 16, { peso: 700, ancho: 88 }) + evolucionHoja(r, y + 46, alto);
+  const [a, b] = listas(y + 86 + alto);
+  s += a.s + b.s + lineaHoja(pie, m, w - m, "#c9d2d0") + textoHoja(m, pie + 19, esc(`${D.fuente} incoreperu.pe`), 12, { peso: 600 }) + notas.map((t, i) => textoHoja(m, pie + 35 + i * 13, esc(t), 10.5, { color: GRIS })).join("");
+  return { libre: pie - Math.max(a.y, b.y) + 10, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Resumen de ${esc(nombre)}, INCORE ${e}"><rect width="${w}" height="${h}" fill="#fff"/>${s}</svg>` };
 }
 
 const textoDelResumen = (e, r) => `${resumenRegion(e, r).join(" ")}\n\n${D.fuente} El aporte de los pilares y el rango de puestos son cálculos propios.`;

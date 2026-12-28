@@ -3,13 +3,19 @@
 const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, matriz, relacion, simulador, ponderacion, brechas, datos };
 const app = document.getElementById("app"), globo = document.getElementById("globo"), aviso = document.getElementById("aviso");
 const ATAJO = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
-const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i].c).join(",");
+// La región elegida y la de mayor puntaje entre las demás
+const rsInicial = () => [Q.r, I.orden("GEN", Q.e).map((i) => D.regiones[i].c).find((c) => c !== Q.r)].join(",");
+// Nombre de la región en su dirección propia: #/cusco, #/lima-provincias
+const enDireccion = (texto) => sinTildes(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const direccionRegion = (r) => `#/${enDireccion(regionDe(r).n)}${Q.e === INICIAL.e ? "" : `?e=${Q.e}`}`;
 
 // La dirección guarda todo el estado. Lo que no se reconoce vuelve al valor inicial.
 function leerDireccion() {
   const [ruta, consulta = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const q = { ...INICIAL, ...Object.fromEntries(new URLSearchParams(consulta)) };
-  q.p = VISTAS[ruta] ? ruta : "inicio";
+  const nombrada = D.regiones.find((x) => ruta && enDireccion(x.n) === enDireccion(decodeURIComponent(ruta)));
+  if (nombrada) q.r = nombrada.c;
+  q.p = nombrada ? "region" : VISTAS[ruta] ? ruta : "inicio";
   if (!D.ediciones.includes(Number(q.e))) q.e = INICIAL.e;
   const dato = (c, inicial) => (I.nombre(c) ? c : inicial);
   q.d = dato(q.d, "GEN");
@@ -230,6 +236,16 @@ const ACCIONES = {
     avisar(`Archivo descargado: ${nombre}`);
   },
   resumen: abrirResumen,
+  // En un archivo guardado en el equipo, la dirección que sirve a otra persona es la de la web
+  async enlace(boton) {
+    const pagina = location.protocol === "file:" ? "https://gonzaloalmendariz.github.io/ladatafora/incorer-web.html" : location.href.split("#")[0];
+    const url = pagina + direccionRegion(Q.r), rotulo = boton.querySelector("span");
+    if (TACTIL && navigator.share) { try { await navigator.share({ title: `${regionDe(Q.r).n}, INCORE ${Q.e}`, url }); return; } catch (falla) { if (falla.name === "AbortError") return; } }
+    await copiar(url);
+    const antes = boton.dataset.rotulo ??= rotulo.textContent;
+    rotulo.textContent = "Enlace copiado";
+    setTimeout(() => { rotulo.textContent = antes; }, 2600);
+  },
   async cita() {
     await copiar(D.cita);
     avisar("Cita copiada");

@@ -149,7 +149,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Inicio | Mapa, puestos, resumen de una región y accesos a las pantallas de análisis |
 | Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, definición del indicador e indicadores que explican el cambio del promedio |
 | Región | Pilares, indicadores, resumen en una página, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
-| Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
+| Comparación | Diferencias entre dos regiones, por pilar y por indicador, y evolución de hasta cinco |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
 | Relación | Dispersión de dos indicadores, correlación, región con más influencia en ella e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
@@ -172,7 +172,11 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 
 Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. En Región, Panorama, Comparación, Relación y Ponderación, el botón "Más detalle" abre las tablas y los cálculos adicionales. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
 
-En "Región", el botón "Resumen en una página" reúne en una hoja A4 el puntaje, el puesto, los pilares, la evolución y los indicadores con mejor y peor puesto, cada uno con su definición y el promedio de las regiones. La hoja incluye la fuente y se puede imprimir, guardar en PDF, descargar como imagen o compartir desde el teléfono.
+En "Región", el botón "Resumen en una página" reúne en una hoja A4 el puntaje, el puesto, los pilares, la evolución y los indicadores con mejor y peor puesto, cada uno con su definición y el valor nacional. La hoja incluye la fuente y se puede imprimir, guardar en PDF, descargar como imagen o compartir desde el teléfono.
+
+Cada región tiene su propia dirección, que termina en su nombre sin tildes: `#/cusco`, `#/lima-provincias`. El botón "Copiar enlace" de "Región" la copia para enviarla.
+
+IncoreR ordena las regiones por su puntaje. En la edición 2025, seis puestos de la base del IPE no siguen ese orden, dos en Entorno económico y cuatro en Apertura externa. "Acerca del índice" los enumera.
 
 ![Resumen de Cusco en una página](explorador-resumen.png){width=70% fig-alt="Resumen de Cusco en una hoja A4, con su puntaje, sus pilares, su evolución y sus indicadores con mejor y peor puesto"}
 

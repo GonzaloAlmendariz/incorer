@@ -8,16 +8,18 @@ const RECORRIDOS = {
     { en: "evolucion", titulo: "Evolución", texto: "La región elegida aparece resaltada sobre las demás. El cursor muestra el nombre y el dato de cada línea." },
   ],
   region: [
-    { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto publicados, y el promedio de las regiones." },
+    { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto, y el promedio de las regiones." },
     { en: "posicion", titulo: "Posición entre las regiones", texto: "Cada trazo es una región, ubicada según su puntaje. El trazo rojo es la elegida. Los trazos juntos son regiones con puntajes casi iguales, aunque tengan puestos distintos." },
     { en: "pilares", titulo: "Pilares e indicadores", texto: "Al pulsar un pilar, la tabla muestra el valor, el puntaje y el puesto de sus indicadores." },
     { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren el aporte de cada pilar e indicador al cambio del puntaje, el puesto por año y las cinco regiones con el perfil más parecido." },
     { en: "hoja", titulo: "Resumen en una página", texto: "Reúne lo principal de la región para imprimirlo, guardarlo en PDF o compartirlo como imagen." },
   ],
   comparacion: [
-    { en: "regiones", titulo: "Regiones elegidas", texto: "Hasta cinco. Cada una conserva su color en toda la pantalla." },
+    { en: "regiones", titulo: "Regiones elegidas", texto: "Cada región se cambia en su lista. Con \"Agregar región\" se comparan hasta cinco, y cada una conserva su color." },
+    { en: "diferencias", titulo: "Diferencia principal", texto: "Puntaje y puesto de las dos regiones, y el pilar en el que más se diferencian." },
     { en: "perfil", titulo: "Puntaje por pilar", texto: "Cada punto es una región elegida. La línea gris va del menor al mayor puntaje de las 25 regiones y la marca es el promedio." },
-    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren la diferencia entre dos regiones, repartida por pilar e indicador, y la tabla con todos los datos." },
+    { en: "indicadores", titulo: "Indicadores que más las diferencian", texto: "Los seis que más pesan en la diferencia del puntaje general, con el valor y el puesto de cada región." },
+    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren la evolución, la diferencia repartida por pilar e indicador, y la tabla con todos los datos." },
   ],
   brechas: [
     { en: "brecha", titulo: "Evolución de la brecha", texto: "La franja va del puntaje promedio de las cinco regiones más bajas al de las cinco más altas. Las líneas grises son las regiones." },

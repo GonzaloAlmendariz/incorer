@@ -13,6 +13,7 @@ const trazos = {
   inicio: "M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6",
   acerca: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
   salir: "M9 7h8v8M17 7 7 17",
+  enlace: "M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7L12 17.7",
   panorama: "M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13",
   matriz: "M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
   region: "M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
@@ -220,6 +221,13 @@ function muestra() {
 
 // Acerca del índice ----------------------------------------------------------------
 
+// Puestos de la base que no siguen el orden de sus puntajes
+function avisoPuestos() {
+  if (!D.otro_puesto.length) return "";
+  const casos = D.otro_puesto.map((x) => `${regionDe(x.r).n} en ${I.nombre(x.d)} (${x.k} en la base y ${x.calculado} según el puntaje)`);
+  return `<p>En la edición ${[...new Set(D.otro_puesto.map((x) => x.e))].join(" y ")}, la base del IPE trae ${plural(casos.length, "puesto", "puestos")} que no ${casos.length === 1 ? "sigue" : "siguen"} el orden de los puntajes: ${esc(casos.join(", "))}. IncoreR ordena siempre por puntaje.</p>`;
+}
+
 function acerca() {
   globoDeRegion = null;
   const enBase = I.puestosDe("GEN", 2021)[I.region("PUN")]; // puesto de Puno, para comparar con el informe de ese año
@@ -242,7 +250,7 @@ function acerca() {
       <li><b>Pilar.</b> Promedio simple de los puntajes de sus indicadores con dato.</li>
       <li><b>Puntaje general.</b> Promedio simple de los ${D.pilares.length} pilares.</li></ol>
       <p>El puesto 1 corresponde al puntaje más alto y los empates comparten puesto. El simulador aplica estas mismas reglas.</p>
-      ${avisosEscala(D.indicadores.map((i) => i.c))}</section>
+      ${avisoPuestos()}${avisosEscala(D.indicadores.map((i) => i.c))}</section>
     <section class="tarjeta es-media"><h2>Ediciones anteriores</h2>
       <p>El IPE revisa la metodología del índice y actualiza con ella los resultados de las ediciones anteriores. IncoreR Web usa esa serie, tomada de la base de ${EDICION}.</p>
       <p>El informe que se publicó en cada año usó la metodología de ese momento, de modo que sus puestos pueden diferir.${enBase && enBase !== 23 ? ` Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el ${enBase} en la base.` : ""}</p></section>
@@ -331,14 +339,20 @@ const unidadCompleta = (u) => u.replace(/\bPEA\b/, "población económicamente a
 // Nombre de un indicador, con la base de su cifra cuando la unidad no lleva símbolo
 const unidadBase = { " pp": "en puntos porcentuales (pp)", " cts.": "en centavos por kWh" };
 const nombreConBase = (i, v) => { const u = I.indicador(i.c).u, base = equivalente(u, v) ? `equivale a ${equivalente(u, v)}` : unidadPorHabitante(u) || unidadBase[unidadBreve(u)]; return `${esc(i.n)}${base ? ` <small class="base">${base}</small>` : ""}`; };
-// Valor de un indicador y promedio de las regiones, con la unidad en palabras. El PBI está en
-// logaritmos: va su equivalente en soles, sin promedio.
+// Valor de un indicador en la región y en el Perú. El PBI está en logaritmos: va su
+// equivalente en soles.
 const enPalabras = (texto) => texto.replace(/ cts\.$/, " centavos").replace(/ pp$/, " puntos porcentuales");
-const valorYPromedio = (i, e) => {
-  const f = formatoDe(i.c, "valor"), soles = equivalente(i.u, i.v);
-  return soles ? { valor: soles, promedio: "" } : { valor: enPalabras(f(i.v)), promedio: f(I.promedio(I.fila(i.c, "valor", e))) };
+const valorYPais = (i, e) => {
+  const f = formatoDe(i.c, "valor"), soles = equivalente(i.u, i.v), pais = D.nacional[i.c][I.edicion(e)];
+  return { valor: soles || enPalabras(f(i.v)), pais: soles || !conDato(pais) ? "" : f(pais).replace(/ (cts\.|pp)$/, "") };
 };
-const listaExtremos = (lista, e) => `<ol class="lista-extremos">${lista.map((i) => { const { valor, promedio } = valorYPromedio(i, e); return `<li><button type="button" data-h="${esc(direccion("panorama", { d: i.c }))}"><span class="nombre">${esc(i.n)}<small>${esc(unidadCompleta(i.u))}</small></span><span class="valor">${esc(valor)}${promedio ? `<small>Promedio ${esc(promedio)}</small>` : ""}</span><span class="cifra-puesto"><small>Puesto</small>${i.k}</span></button></li>`; }).join("")}</ol>`;
+// Los primeros o los últimos indicadores por puesto, y cuántos más empatan con el último de la lista
+function extremosPorPuesto(e, j, cuantos, alFinal) {
+  const todos = indicadoresPorPuesto(e, j), orden = alFinal ? todos.reverse() : todos, lista = orden.slice(0, cuantos), k = lista.at(-1)?.k;
+  const otros = orden.slice(cuantos).filter((i) => i.k === k).length;
+  return { lista, empate: otros ? `${otros === 1 ? "Otro indicador también ocupa" : `Otros ${otros} indicadores también ocupan`} el puesto ${k}` : "" };
+}
+const listaExtremos = ({ lista }, e) => `<ol class="lista-extremos">${lista.map((i) => { const { valor, pais } = valorYPais(i, e); return `<li><button type="button" data-h="${esc(direccion("panorama", { d: i.c }))}"><span class="nombre">${esc(i.n)}<small>${esc(unidadCompleta(i.u))}</small></span><span class="valor">${esc(valor)}${pais ? `<small>Perú ${esc(pais)}</small>` : ""}</span><span class="cifra-puesto"><small>Puesto</small>${i.k}</span></button></li>`; }).join("")}</ol>`;
 const listaBreve = (lista, enlace, elegido = "") =>
   `<ol class="lista-breve${lista.length > VISIBLES + 3 ? " es-larga" : ""}">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"${elegido ? ` aria-pressed="${i.c === elegido}"` : ""}><span class="nombre">${nombreConBase(i, i.v)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>${lista.length > VISIBLES + 3 ? `<button type="button" class="boton ver-resto" data-accion="resto">Ver ${lista.length - VISIBLES} más</button>` : ""}`;
 const sentidoDe = (codigo, e) => (I.sentido(codigo, e) < 0 ? "Un valor menor da más puntaje" : "Un valor mayor da más puntaje");
@@ -355,7 +369,7 @@ function panelRegion(r, j, { d, m, formato, valores, puestos }) {
     <div><h3>Puntaje por pilar</h3>
     <ul class="pilares-breves">${I.pilares.map((p) => { const v = I.fila(p, "puntaje", e)[j]; return `<li><button type="button" data-h="${esc(aqui({ d: p }))}" aria-pressed="${I.pilarDe(d) === p}"><span class="nombre">${I.nombre(p)}</span><span class="valor">${numero(v, 2)}</span>${regla10(I.fila(p, "puntaje", e), v)}</button></li>`; }).join("")}</ul></div>
     <div>${ind ? `<h3>Indicadores de ${I.nombre(pilar)}</h3>${listaBreve(indicadoresPorPuesto(e, j).filter((i) => i.p === pilar), aqui, d)}` : ""}</div>
-    <div class="acciones"><a class="boton es-principal" href="${esc(direccion("region"))}">Ver la región</a><a class="boton" href="${esc(direccion("comparacion", { rs: agregar(Q.rs, r) }))}">Comparar</a></div></aside>`;
+    <div class="acciones"><a class="boton es-principal" href="${esc(direccion("region"))}">Ver la región</a><a class="boton" href="${esc(direccion("comparacion", { rs: parCon(r) }))}">Comparar</a></div></aside>`;
 }
 
 function fichaIndicador(ind) {
@@ -376,11 +390,10 @@ function region() {
   const general = I.fila("GEN", "puntaje", e)[j], puesto = I.puestosDe("GEN", e)[j];
   const antes = previa ? I.fila("GEN", "puntaje", previa)[j] : null;
   const puestoAntes = previa ? I.puestosDe("GEN", previa)[j] : null;
-  const porPuesto = indicadoresPorPuesto(e, j);
   globoDeRegion = (c) => [regionDe(c).n, `Puntaje general|${numero(I.fila("GEN", "puntaje", e)[I.region(c)], 2)}`];
   const puntajes = I.fila("GEN", "puntaje", e);
 
-  return `<div class="barra es-region">${selectorRegion()}<div class="acciones al-final"><a class="boton" href="${esc(direccion("simulador"))}">${icono("simulador", 18)}Simular</a><a class="boton" href="${esc(direccion("comparacion", { rs: agregar(Q.rs, r) }))}">${icono("comparacion", 18)}Comparar</a><button type="button" class="boton es-principal" data-accion="resumen" data-ayuda="hoja">${icono("imprimir", 18)}Resumen en una página</button></div></div>
+  return `<div class="barra es-region">${selectorRegion()}<div class="acciones al-final"><button type="button" class="boton" data-accion="enlace">${icono("enlace", 18)}<span>${TACTIL && navigator.share ? "Compartir" : "Copiar enlace"}</span></button><a class="boton" href="${esc(direccion("comparacion", { rs: parCon(r) }))}">${icono("comparacion", 18)}Comparar</a><button type="button" class="boton es-principal" data-accion="resumen" data-ayuda="hoja">${icono("imprimir", 18)}Resumen en una página</button></div></div>
     <section class="tarjeta portada" data-ayuda="portada">
       ${figura("ubicacion", (c) => dibujarMapa(c, { valores: puntajes.map((_, i) => (i === j ? 10 : null)), limites: [0, 10], elegida: r, codigos: false, regiones: D.regiones, mapa: D.mapa }), `Ubicación de ${regionDe(r).n}`)}
       <div class="portada-nombre"><h2>${esc(regionDe(r).n)}</h2><p>INCORE ${e}</p></div>
@@ -403,8 +416,8 @@ function region() {
         }).join("")}</tbody></table></div>${avisoEscala(pilar)}</section>
     </div>
     <div class="rejilla-dos">
-      <section class="tarjeta" data-ayuda="extremos"><header><h2>Indicadores con mejor puesto</h2></header>${listaExtremos(porPuesto.slice(0, 5), e)}</section>
-      <section class="tarjeta"><header><h2>Indicadores con peor puesto</h2></header>${listaExtremos(porPuesto.slice(-5).reverse(), e)}</section>
+      <section class="tarjeta" data-ayuda="extremos"><header><h2>Indicadores con mejor puesto</h2></header>${listaExtremos(extremosPorPuesto(e, j, 3), e)}</section>
+      <section class="tarjeta"><header><h2>Indicadores con peor puesto</h2></header>${listaExtremos(extremosPorPuesto(e, j, 3, true), e)}</section>
     </div>
     ${masDetalle("region", "Cambio desde otra edición, puesto por año y regiones similares", `${tarjetaCambio(e, r)}
     <div class="rejilla-dos es-puestos">
@@ -523,7 +536,28 @@ const globoDeCelda = (clave) => {
 
 // Comparación -----------------------------------------------------------------------
 
+// La región indicada y otra: la que ya se comparaba o la de mayor puntaje
+const parCon = (r) => [r, [...Q.rs.split(",").filter(Boolean), ...I.orden("GEN", Q.e).map((i) => D.regiones[i].c)].find((c) => c !== r)].join(",");
 const agregar = (rs, r) => { const l = (rs ?? "").split(",").filter(Boolean); return (l.includes(r) ? l : [...l.slice(-(COLORES.length - 1)), r]).join(","); };
+
+// Dos regiones: quién tiene más puntaje, en qué pilar difieren más y qué indicadores lo explican
+function comparacionDeDos(elegidas) {
+  const { e } = Q, [a, b] = elegidas, en = (c, x) => I.fila(c, "puntaje", e)[I.region(x.r)];
+  const pilares = I.pilares.filter((p) => conDato(en(p, a)) && conDato(en(p, b))).map((p) => ({ p, dif: en(p, a) - en(p, b) })).sort((x, y) => Math.abs(y.dif) - Math.abs(x.dif));
+  const indicadores = I.diferencia(e, a.r, b.r).indicadores.filter((i) => Math.abs(i.aporte) > MARGEN).sort((x, y) => Math.abs(y.aporte) - Math.abs(x.aporte)).slice(0, 6);
+  const [alta, baja] = en("GEN", a) >= en("GEN", b) ? [a, b] : [b, a], signo = alta === a ? 1 : -1, contra = pilares.filter((x) => x.dif * signo < -MARGEN).map((x) => I.nombre(x.p)), mayor = pilares[0];
+  const frase = `${mayor ? `La mayor diferencia está en ${I.nombre(mayor.p)}, donde ${(mayor.dif > 0 ? a : b).n} tiene ${numero(Math.max(en(mayor.p, a), en(mayor.p, b)), 2)} puntos y ${(mayor.dif > 0 ? b : a).n}, ${numero(Math.min(en(mayor.p, a), en(mayor.p, b)), 2)}. ` : ""}${contra.length ? `${baja.n} supera a ${alta.n} en ${enumerar(contra)}.` : `${alta.n} tiene más puntaje en todos los pilares.`}`;
+  const lado = (x) => `<div><h2><i style="background:${x.color}"></i>${esc(x.n)}</h2><dl class="par">${cifra("Puntaje general", numero(en("GEN", x), 2), "", "es-principal")}${cifra("Puesto", `${I.puestosDe("GEN", e)[I.region(x.r)]}<small> de ${TOTAL}</small>`, "", "es-principal")}</dl></div>`;
+  const celda = (i, x, otra) => { const j = I.region(x.r), v = I.fila(i.c, "valor", e)[j], ind = I.indicador(i.c); return `<td class="num${en(i.c, x) > en(i.c, otra) + MARGEN ? " es-mejor" : ""}">${esc(equivalente(ind.u, v) || formatoDe(i.c, "valor")(v))}<small>Puesto ${I.puestosDe(i.c, e)[j]}</small></td>`; };
+  return `<section class="tarjeta dos-regiones" data-ayuda="diferencias">${elegidas.map(lado).join("")}<p>${esc(frase)}</p></section>
+    <div class="rejilla-dos">
+      <section class="tarjeta" data-ayuda="perfil"><header><div><h2>Puntaje por pilar</h2><p class="nota">De mayor a menor diferencia. Línea gris: rango de las 25 regiones. Marca vertical: promedio</p></div><div class="al-lado">${botonImagen("perfil", "Puntaje por pilar", `Edición ${e}. Línea gris: rango de las 25 regiones. Marca vertical: promedio`)}</div></header>
+        ${figuraPerfil(elegidas, pilares.map((x) => x.p))}</section>
+      <section class="tarjeta" data-ayuda="indicadores"><header><div><h2>Indicadores que más las diferencian</h2><p class="nota">En negrita, la región con mejor resultado</p></div></header>
+        <table class="tabla-dos"><thead><tr><th scope="col">Indicador</th>${elegidas.map((x) => `<th scope="col" class="num"><span class="con-color"><i style="background:${x.color}"></i>${esc(x.n)}</span></th>`).join("")}</tr></thead><tbody>${indicadores.map((i) => `<tr data-k="${i.c}"><th scope="row">${esc(I.nombre(i.c))}<small>${esc(unidadCompleta(I.indicador(i.c).u))}</small></th>${celda(i, a, b)}${celda(i, b, a)}</tr>`).join("")}</tbody></table></section>
+    </div>`;
+}
+const figuraPerfil = (elegidas, pilares) => figura("perfil", (c) => dibujarPerfil(c, { grupos: elegidas, filas: pilares.map((p) => { const f = I.fila(p, "puntaje", Q.e), [min, max] = extremos(f); return { id: p, n: I.nombre(p), min, max, promedio: I.promedio(f), puntos: elegidas.map((x) => f[I.region(x.r)]) }; }) }), "Puntaje por pilar de las regiones elegidas. La tabla contiene los mismos datos.");
 
 function comparacion() {
   const { e, d } = Q, rs = Q.rs.split(",").filter(Boolean), pilar = I.pilarDe(d);
@@ -533,16 +567,20 @@ function comparacion() {
   globoDeRegion = (c) => [regionDe(c).n, `${I.nombre(pilar)}|${numero(I.fila(pilar, "puntaje", e)[I.region(c)], 2)}`];
   const faltan = D.regiones.filter((x) => !rs.includes(x.c));
 
-  return `<div class="barra" data-ayuda="regiones"><ul class="fichas">${elegidas.map((x) => `<li data-k="${x.r}"><span class="ficha-region"><i style="background:${x.color}"></i>${esc(x.n)}<button type="button" data-h="${esc(aqui({ rs: rs.filter((y) => y !== x.r).join(",") || "-" }))}" data-reemplazar aria-label="Quitar ${esc(x.n)}">${icono("cerrar", 14)}</button></span></li>`).join("")}</ul>
+  // Con dos regiones, cada una se cambia en su lista
+  const dos = elegidas.length === 2, lista = (x, k) => `<label class="campo con-punto"><i style="background:${x.color}"></i><select data-q="rs" data-reemplazar aria-label="${k ? "Segunda región" : "Primera región"}">${D.regiones.map((y) => { const otra = rs[1 - k], par = y.c === otra ? [...rs].reverse() : k ? [otra, y.c] : [y.c, otra]; return `<option value="${esc(par.join(","))}"${y.c === x.r ? " selected" : ""}>${esc(y.n)}</option>`; }).join("")}</select></label>`;
+  const evolucionElegidas = `<section class="tarjeta"><header><h2>Evolución</h2><div class="al-lado"><p class="nota">${pilar === "GEN" ? "Puntaje general" : esc(I.nombre(pilar))}</p>${botonImagen("evolucion", I.nombre(pilar), `Puntaje de 0 a 10, ediciones ${D.ediciones[0]} a ${EDICION}`)}</div></header>
+        ${figura("evolucion", (c) => dibujarLineas(c, evolucion(pilar, "puntaje", elegidas, { fondo: false, w: c.w })), "Evolución del puntaje de las regiones elegidas")}</section>`;
+
+  return `<div class="barra" data-ayuda="regiones">${dos ? `<div class="par-elegido">${elegidas.map(lista).join("<span>y</span>")}</div>` : `<ul class="fichas">${elegidas.map((x) => `<li data-k="${x.r}"><span class="ficha-region"><i style="background:${x.color}"></i>${esc(x.n)}<button type="button" data-h="${esc(aqui({ rs: rs.filter((y) => y !== x.r).join(",") || "-" }))}" data-reemplazar aria-label="Quitar ${esc(x.n)}">${icono("cerrar", 14)}</button></span></li>`).join("")}</ul>`}
       <label class="campo"><span>Agregar región</span><select data-agregar${lleno ? ` disabled title="El máximo es de ${COLORES.length} regiones"` : ""}><option value="">${lleno ? `Máximo de ${COLORES.length} regiones` : "Elegir"}</option>${opciones(faltan.map((x) => [x.c, x.n]), "")}</select></label></div>
-    ${!rs.length ? `<section class="tarjeta"><div class="vacio"><p>No hay regiones elegidas.</p><button type="button" class="boton es-principal" data-h="${esc(aqui({ rs: rsInicial() }))}">Comparar los tres primeros puestos</button></div></section>` : `
-    <div class="rejilla-dos">
+    ${!rs.length ? `<section class="tarjeta"><div class="vacio"><p>No hay regiones elegidas.</p><button type="button" class="boton es-principal" data-h="${esc(aqui({ rs: rsInicial() }))}">Comparar dos regiones</button></div></section>` : `
+    ${dos ? comparacionDeDos(elegidas) : `<div class="rejilla-dos">
       <section class="tarjeta" data-ayuda="perfil"><header><div><h2>Puntaje por pilar</h2><p class="nota">Línea gris: rango de las 25 regiones. Marca vertical: promedio</p></div><div class="al-lado">${botonImagen("perfil", "Puntaje por pilar", `Edición ${e}. Línea gris: rango de las 25 regiones. Marca vertical: promedio`)}</div></header>
-        ${figura("perfil", (c) => dibujarPerfil(c, { grupos: elegidas, filas: D.pilares.map((p) => { const f = I.fila(p.c, "puntaje", e), [min, max] = extremos(f); return { id: p.c, n: p.n, min, max, promedio: I.promedio(f), puntos: rs.map((r) => f[I.region(r)]) }; }) }), "Puntaje por pilar de las regiones elegidas. La tabla contiene los mismos datos.")}</section>
-      <section class="tarjeta"><header><h2>Evolución</h2><div class="al-lado"><p class="nota">${pilar === "GEN" ? "Puntaje general" : esc(I.nombre(pilar))}</p>${botonImagen("evolucion", I.nombre(pilar), `Puntaje de 0 a 10, ediciones ${D.ediciones[0]} a ${EDICION}`)}</div></header>
-        ${figura("evolucion", (c) => dibujarLineas(c, evolucion(pilar, "puntaje", elegidas, { fondo: false, w: c.w })), "Evolución del puntaje de las regiones elegidas")}</section>
-    </div>
-    ${masDetalle("comparacion", rs.length > 1 ? "Diferencia entre dos regiones y tabla de datos" : "Tabla de datos", `${rs.length > 1 ? tarjetaDiferencia(elegidas) : ""}
+        ${figuraPerfil(elegidas, I.pilares)}</section>
+      ${evolucionElegidas}
+    </div>`}
+    ${masDetalle("comparacion", dos ? "Evolución, aporte de cada indicador a la diferencia y tabla de datos" : rs.length > 1 ? "Diferencia entre dos regiones y tabla de datos" : "Tabla de datos", `${dos ? evolucionElegidas : ""}${rs.length > 1 ? tarjetaDiferencia(elegidas) : ""}
     <section class="tarjeta" data-ayuda="detalle"><header><h2>Datos de las regiones</h2></header><div class="barra es-interna">${pestanas("d", pilar)}${pilar === "GEN" ? "" : segmentado("Medida", "m", Q.m, [["puntaje", "Puntaje"], ["valor", "Valor"]])}</div>${avisoEscala(pilar)}
       <div class="tabla-marco" tabindex="0" role="region" aria-label="Tabla de la comparación"><table class="tabla-comparacion"><thead><tr><th scope="col">${pilar === "GEN" ? "Pilar" : "Indicador"}</th>${elegidas.map((x) => `<th scope="col" class="num"><span class="con-color"><i style="background:${x.color}"></i><span class="es-completa">${esc(x.n)}</span><abbr class="es-breve" title="${esc(x.n)}">${esc(x.r)}</abbr></span></th>`).join("")}<th scope="col" class="num">Promedio</th></tr></thead><tbody>
         ${filas.map((f, n) => { const m = medidaDe(f.c), ft = formatoDe(f.c, m), v = I.fila(f.c, m, e), q = I.fila(f.c, "puntaje", e), mejor = Math.max(...rs.map((r) => q[I.region(r)] ?? -1)); return `<tr data-k="${f.c}"${n ? "" : ' class="es-total"'}><th scope="row">${esc(f.n)}</th>${rs.map((r) => { const k = I.region(r); return `<td class="num${rs.length > 1 && conDato(q[k]) && q[k] >= mejor - MARGEN ? " es-mejor" : ""}">${ft(v[k])}<span class="detalle">${conDato(q[k]) ? `Puesto ${I.puestos(q)[k]}` : ""}</span></td>`; }).join("")}<td class="num">${ft(I.promedio(v))}</td></tr>`; }).join("")}

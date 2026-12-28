@@ -48,3 +48,19 @@ test_that("el resumen en una página incluye la fuente y se imprime en A4", {
   expect_match(pagina, "size: A4 portrait", fixed = TRUE)
   expect_match(pagina, "${D.fuente} incoreperu.pe", fixed = TRUE)
 })
+
+test_that("el explorador incluye el valor nacional y los puestos que no siguen el puntaje", {
+  usar_base_sintetica()
+  datos <- incorer:::.explorador_datos()
+  expect_named(datos$nacional, datos$indicadores$c)
+  expect_true(all(lengths(datos$nacional) == length(datos$ediciones)))
+
+  regiones <- data.frame(codigo = c("A", "B"), nombre = c("Alfa", "Beta"))
+  puntajes <- data.frame(edicion = 2025, pilar_cod = "ECO", ind_cod = "GEN",
+                         region = c("Alfa", "Beta"), valor = c(7.8, 7.7),
+                         posicion = c(2L, 1L))
+  distintos <- incorer:::.otro_puesto(puntajes, regiones)
+  expect_equal(distintos$r, c("A", "B"))
+  expect_equal(distintos$k, c(2, 1))
+  expect_equal(distintos$calculado, c(1, 2))
+})

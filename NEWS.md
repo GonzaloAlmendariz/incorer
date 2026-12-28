@@ -1,3 +1,16 @@
+# incorer 0.13.0
+
+* "Comparación" empieza con dos regiones: puntaje y puesto de cada una, el pilar en el que más se
+  diferencian y los seis indicadores que más pesan en la diferencia. La evolución y las tablas
+  pasan a "Más detalle". Se pueden agregar hasta cinco regiones.
+* Cada región tiene su propia dirección, como `#/cusco` o `#/lima-provincias`. "Región" incluye un
+  botón para copiarla o compartirla.
+* Los indicadores destacados de "Región" se comparan con el valor nacional que publica el IPE, en
+  lugar del promedio simple de las regiones. En pantalla son tres por lista, y cinco en el resumen
+  en una página.
+* El resumen en una página indica los empates y los puestos de la base que no siguen el orden de
+  sus puntajes. "Acerca del índice" los enumera.
+
 # incorer 0.12.0
 
 * "Región" incluye el botón "Resumen en una página": puntaje, pilares, evolución e indicadores con
