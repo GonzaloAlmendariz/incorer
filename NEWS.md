@@ -1,14 +1,20 @@
+# incorer 0.11.0
+
+* Cada pantalla muestra primero lo principal. El cambio por indicador, las tablas, los otros
+  métodos de cálculo y las medidas adicionales se abren con el botón "Más detalle". Al imprimir
+  se incluye todo.
+* El menú reúne en "Análisis" las pantallas de uso menos frecuente, cada una con su descripción.
+* "Relación" describe en una oración la correlación entre los dos indicadores.
+* La lista de puestos de "Inicio" usa una barra por región, con el puntaje general.
+* Los indicadores por habitante muestran su base en "Región", como "por habitante adulto".
+* "Comparación" indica que la diferencia se calcula con todos los decimales.
+
 # incorer 0.10.0
 
 * IncoreR Web tiene un aspecto nuevo. El menú pasa a la parte superior y el contenido usa todo
   el ancho. El rojo queda reservado para la región elegida.
 * Una regla de 0 a 10 con un trazo por región reemplaza las barras de puntaje: muestra el
   puntaje y la posición frente a las demás regiones.
-* Cada pantalla muestra primero lo principal. El cambio por indicador, las tablas, los otros
-  métodos de cálculo y las medidas adicionales se abren con el botón "Más detalle". Al imprimir
-  se incluye todo.
-* El menú reúne en "Análisis" las pantallas de uso menos frecuente, cada una con su descripción.
-* "Relación" describe en una oración la correlación entre los dos indicadores.
 * "Inicio" reúne el mapa, los puestos y la región elegida. "Región" muestra la posición de la
   región entre las 25.
 * Los botones, las pestañas y los accesos tienen forma de botón en todas las pantallas.
