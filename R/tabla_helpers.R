@@ -7,6 +7,8 @@
 
 .formato_gt <- function(tabla, titulo, subtitulo, nota) {
   letras <- c("Inter", "system-ui", "Segoe UI", "Roboto", "sans-serif")
+  # Quarto no traslada a Typst, su formato PDF, los pesos de letra escritos como número.
+  en_typst <- isTRUE(getOption("knitr.in.progress")) && knitr::pandoc_to("typst")
   gt::gt(tabla) |>
     gt::tab_header(title = titulo, subtitle = subtitulo) |>
     gt::cols_label(region = "Región") |>
@@ -16,7 +18,8 @@
     gt::opt_align_table_header("left") |>
     gt::opt_table_font(font = letras) |>
     gt::tab_style(
-      gt::cell_text(font = c("Literata", "Georgia", "serif"), weight = 600,
+      gt::cell_text(font = c("Literata", "Georgia", "serif"),
+                    weight = if (en_typst) "bold" else 600,
                     color = .color[["tinta"]]),
       gt::cells_title("title")
     ) |>
@@ -24,7 +27,7 @@
                   list(gt::cells_title("subtitle"), gt::cells_column_labels())) |>
     gt::tab_style(gt::cell_text(color = .color[["tinta3"]]),
                   gt::cells_source_notes()) |>
-    gt::tab_style(gt::cell_text(weight = 500),
+    gt::tab_style(gt::cell_text(weight = if (en_typst) "normal" else 500),
                   gt::cells_body(columns = "region")) |>
     gt::tab_options(
       table.font.size = gt::px(14),
