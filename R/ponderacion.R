@@ -127,12 +127,16 @@ ponderar_pilares <- function(edicion = NULL, pesos) {
 #' }
 #' @export
 rango_puestos <- function(edicion = NULL, variacion = 0.5) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
   if (!is.numeric(variacion) || length(variacion) != 1L || is.na(variacion) ||
       variacion <= 0 || variacion >= 1) {
     stop("`variacion` debe ser un número mayor que 0 y menor que 1, por ",
          "ejemplo 0.5.", call. = FALSE)
   }
+
+  # ---- Puestos con todas las combinaciones de pesos ----
   x <- .pilares_coherentes(edicion)
   pesos <- as.matrix(expand.grid(
     rep(list(1 + c(-variacion, 0, variacion)), length(.pilares))
@@ -140,6 +144,8 @@ rango_puestos <- function(edicion = NULL, variacion = 0.5) {
   puntajes <- x$puntajes %*% t(pesos / rowSums(pesos))
   puestos <- apply(puntajes, 2, .puesto)
   publicado <- .puesto(x$general)
+
+  # ---- Resultado ----
   salida <- tibble::tibble(
     region = rownames(x$puntajes),
     puntaje = x$general,
@@ -153,7 +159,9 @@ rango_puestos <- function(edicion = NULL, variacion = 0.5) {
 
 #' @rdname rango_puestos
 #' @export
-general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL,
+general_ponderacion <- function(edicion = NULL,
+                                variacion = 0.5,
+                                resaltar = NULL,
                                 usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   df <- rango_puestos(edicion, variacion)
@@ -171,6 +179,8 @@ general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL
 
 # Una franja por región, del mejor puesto al más bajo, con el puesto publicado.
 .g_rangos <- function(df, resaltadas, titulo, subtitulo) {
+
+  # ---- Orden y rótulos ----
   df$frente <- df$region %in% resaltadas
   df$region <- factor(df$region, rev(df$region))
   df$texto <- ifelse(df$puesto_mejor == df$puesto_menor,
@@ -178,6 +188,8 @@ general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL
                      paste(df$puesto_mejor, "a", df$puesto_menor))
   letra <- ifelse(df$frente, "bold", "plain")
   total <- nrow(df)
+
+  # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(y = .data$region)) +
     .en_su_fila(ggplot2::geom_segment(
       ggplot2::aes(x = .data$puesto_mejor, xend = .data$puesto_menor,

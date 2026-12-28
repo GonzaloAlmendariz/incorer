@@ -486,6 +486,10 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Relación */
 .rejilla-relacion { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--e-4); }
+.region-relacion { margin: var(--e-5) 0 var(--e-2); }
+.region-relacion .campo { display: grid; gap: var(--e-1); }
+/* El gráfico y su eje siguen a la vista al recorrer la columna de al lado */
+.rejilla-relacion > .tarjeta:first-child { position: sticky; top: calc(var(--alto-cabecera, 64px) + var(--e-4)); align-self: start; }
 .g-dispersion { height: clamp(420px, calc(100vh - 260px), 720px); }
 .eje-correlacion { position: relative; display: flex; justify-content: space-between; margin: var(--e-4) 0 var(--e-3); padding-top: 14px; font-size: var(--t-nota); color: var(--tinta-3); }
 .eje-correlacion::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 3px; background: var(--dato-fondo); }
@@ -852,6 +856,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .par-regiones .campo { flex: 1; }
   .tabla-comparacion th:first-child { position: sticky; left: 0; background: var(--superficie); }
   .tabla-comparacion .es-total th:first-child { background: var(--superficie-2); }
+  .rejilla-relacion > .tarjeta:first-child { position: static; }
   .g-dispersion { height: 460px; }
   .g-evolucion { height: 280px; }
   .ficha { grid-template-columns: 1fr 1fr; }

@@ -3,6 +3,7 @@
 #' `indc_mapa()` usa el puntaje de 0 a 10 y `valor_mapa()`, el valor en su unidad
 #' original.
 #'
+#' @inheritParams parametros
 #' @inheritParams general_mapa
 #' @param indicador Indicador, por código, número o nombre.
 #' @param pilar Opcional. Si se indica, se comprueba que el indicador pertenece

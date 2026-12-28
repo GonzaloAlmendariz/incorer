@@ -51,8 +51,8 @@
 #'   `puesto_mejor` y `puesto_menor`, los extremos de todos ellos.
 #'   `general_metodos()` devuelve un gráfico de ggplot2.
 #' @seealso [rango_puestos()] para cambiar el peso de los pilares y
-#'   [consistencia_pilares()] para saber si los indicadores de un pilar se mueven
-#'   juntos.
+#'   [consistencia_pilares()] para saber si los indicadores de un pilar se correlacionan
+#'   entre sí.
 #' @references OCDE y Comisión Europea (2008). *Handbook on Constructing Composite
 #'   Indicators: Methodology and User Guide*, sobre la normalización, la agregación
 #'   y el análisis de sensibilidad de un índice.
@@ -99,7 +99,9 @@ comparar_metodos <- function(edicion = NULL) {
 
 #' @rdname comparar_metodos
 #' @export
-general_metodos <- function(edicion = NULL, resaltar = NULL, usar_codigos = TRUE) {
+general_metodos <- function(edicion = NULL,
+                            resaltar = NULL,
+                            usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   df <- comparar_metodos(edicion)
   .g_rangos(
@@ -115,12 +117,12 @@ general_metodos <- function(edicion = NULL, resaltar = NULL, usar_codigos = TRUE
 #' Consistencia de los indicadores de cada pilar
 #'
 #' Un pilar resume varios indicadores en un número. El resumen representa mejor a
-#' sus indicadores cuando estos se mueven juntos, es decir, cuando una región con
+#' sus indicadores cuando estos se correlacionan, es decir, cuando una región con
 #' puntaje alto en uno suele tenerlo también en los demás. `consistencia_pilares()`
 #' lo mide con los puntajes de una edición. Es un cálculo propio, no del IPE.
 #'
-#' `alfa` es el alfa de Cronbach del pilar. Cerca de 1, sus indicadores se mueven
-#' juntos. Cerca de 0, miden aspectos distintos y conviene revisarlos por separado.
+#' `alfa` es el alfa de Cronbach del pilar. Cerca de 1, sus indicadores están muy
+#' correlacionados. Cerca de 0, miden aspectos distintos y conviene revisarlos por separado.
 #' Puede ser negativo si varios van en sentido contrario.
 #'
 #' `con_su_pilar` es la correlación de Pearson de cada indicador con el promedio de

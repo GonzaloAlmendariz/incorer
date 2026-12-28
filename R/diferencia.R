@@ -40,13 +40,20 @@
 #' general_diferencia(2025, "Moquegua", "Puno", pilar = "INS")
 #' }
 #' @export
-diferencia_regiones <- function(edicion = NULL, region, otra, usar_codigos = TRUE) {
+diferencia_regiones <- function(edicion = NULL,
+                                region,
+                                otra,
+                                usar_codigos = TRUE) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
-  region <- .una_region(region, usar_codigos)
-  otra <- .una_region(otra, usar_codigos)
+  region  <- .una_region(region, usar_codigos)
+  otra    <- .una_region(otra, usar_codigos)
   if (region == otra) {
     stop("`region` y `otra` deben ser distintas.", call. = FALSE)
   }
+
+  # ---- Puntaje de los indicadores con dato en las dos regiones ----
   df <- .puntajes_coherentes(edicion)
   codigos <- intersect(catalogo_indicadores()$codigo, df$ind_cod)
   puntaje <- function(r) {
@@ -55,6 +62,8 @@ diferencia_regiones <- function(edicion = NULL, region, otra, usar_codigos = TRU
   }
   ind <- tibble::tibble(codigo = codigos, a = puntaje(region), b = puntaje(otra))
   ind <- ind[!is.na(ind$a) & !is.na(ind$b), ]
+
+  # ---- Aporte de cada indicador, de cada pilar y total ----
   pilar <- substr(ind$codigo, 1, 3)
   pilares <- intersect(.pilares, pilar)
   ind$aporte <- (ind$a - ind$b) / as.numeric(table(pilar)[pilar]) /
@@ -68,6 +77,7 @@ diferencia_regiones <- function(edicion = NULL, region, otra, usar_codigos = TRU
                             b = mean(por_pilar$b))
   general$aporte <- general$a - general$b
 
+  # ---- Resultado ----
   salida <- rbind(general, por_pilar, ind)
   tibble::tibble(
     nivel = rep(c("General", "Pilar", "Indicador"),
@@ -84,31 +94,40 @@ diferencia_regiones <- function(edicion = NULL, region, otra, usar_codigos = TRU
 
 #' @rdname diferencia_regiones
 #' @export
-general_diferencia <- function(edicion = NULL, region, otra, pilar = NULL,
+general_diferencia <- function(edicion = NULL,
+                               region,
+                               otra,
+                               pilar = NULL,
                                usar_codigos = TRUE) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
   nombres <- c(.una_region(region, usar_codigos), .una_region(otra, usar_codigos))
+
+  # ---- Datos: los seis pilares o los indicadores de uno ----
   df <- diferencia_regiones(edicion, region, otra, usar_codigos)
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
   if (is.null(pilar)) {
     total <- df$aporte[1]
     df <- df[df$nivel == "Pilar", ]
     titulo <- "Diferencia del puntaje general"
   } else {
     pilar <- .un_pilar(pilar, usar_codigos)
-    if (pilar == "GEN") {
-      stop("Para ver los seis pilares se usa `pilar = NULL`.", call. = FALSE)
-    }
     total <- df$aporte[df$codigo == pilar]
     df <- df[df$nivel == "Indicador" & startsWith(df$codigo, pilar), ]
     titulo <- paste0("Diferencia del puntaje general, ", .nombre_pilar(pilar))
   }
+
+  # ---- Color y orden de las barras ----
   df$favor <- factor(ifelse(df$aporte >= 0, nombres[1], nombres[2]), nombres)
   # La leyenda y el eje central solo hacen falta si los aportes favorecen a las dos.
   ambas <- length(unique(df$favor)) == 2
   if (!ambas) df$aporte <- abs(df$aporte)
   df$nombre <- stringr::str_wrap(df$nombre, 34)
   df$nombre <- factor(df$nombre, df$nombre[order(df$aporte)])
-  mayor <- if (total >= 0) nombres else rev(nombres)
+
+  # ---- Resumen para el subtítulo ----
+  mayor  <- if (total >= 0) nombres else rev(nombres)
   puntos <- sprintf("%.2f", abs(total))
   resumen <- if (abs(total) < 0.005) {
     paste(nombres[1], "y", nombres[2], "tienen el mismo puntaje",
@@ -120,6 +139,7 @@ general_diferencia <- function(edicion = NULL, region, otra, pilar = NULL,
           "frente a", mayor[2])
   }
 
+  # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$aporte, .data$nombre)) +
     ggplot2::geom_col(ggplot2::aes(fill = .data$favor), width = 0.62) +
     ggplot2::geom_vline(xintercept = 0, linewidth = 0.4,

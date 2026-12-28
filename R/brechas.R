@@ -75,18 +75,26 @@
 #' general_brechas(2016:2025, region = "Puno")
 #' }
 #' @export
-brecha_regiones <- function(ediciones = NULL, pilar = NULL, n = 5,
-                            usar_codigos = TRUE, region = NULL) {
+brecha_regiones <- function(ediciones = NULL,
+                            pilar = NULL,
+                            n = 5,
+                            usar_codigos = TRUE,
+                            region = NULL) {
+
+  # ---- Validaciones ----
   ediciones <- .varias_ediciones(ediciones, minimo = 2L)
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1 || n > 12 ||
       n != round(n)) {
     stop("`n` debe ser un número entero de 1 a 12.", call. = FALSE)
   }
   if (!is.null(region)) region <- .una_region(region, usar_codigos)
-  df <- .puntajes_comparables(ediciones)
+  # "GEN" equivale a no indicar un pilar, como en las demás funciones.
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
 
+  # ---- Puntaje de cada pilar o de cada indicador ----
+  df <- .puntajes_comparables(ediciones) |>
+    dplyr::filter(!is.na(.data$puntaje))
   if (is.null(pilar)) {
-    df <- df[!is.na(df$puntaje), ]
     pilares <- dplyr::summarise(
       df, puntaje = mean(.data$puntaje),
       indicadores = dplyr::n_distinct(.data$ind_cod),
@@ -103,7 +111,7 @@ brecha_regiones <- function(ediciones = NULL, pilar = NULL, n = 5,
     nombres <- c("Puntaje general", .nombre_pilar(.pilares))
   } else {
     pilar <- .un_pilar(pilar, usar_codigos)
-    df <- df[df$pilar_cod == pilar & !is.na(df$puntaje), ]
+    df    <- dplyr::filter(df, .data$pilar_cod == pilar)
     if (!nrow(df)) {
       stop("Ningún indicador de ", .nombre_pilar(pilar),
            " tiene dato en todas las ediciones elegidas.", call. = FALSE)
@@ -114,6 +122,7 @@ brecha_regiones <- function(ediciones = NULL, pilar = NULL, n = 5,
     nombres <- .nombre_indicador(orden)
   }
 
+  # ---- Brecha entre los dos grupos ----
   salida <- dplyr::summarise(
     df, superior = .nivel_brecha(.data$puntaje, n)[1],
     inferior = .nivel_brecha(.data$puntaje, n)[2],
@@ -124,6 +133,8 @@ brecha_regiones <- function(ediciones = NULL, pilar = NULL, n = 5,
   salida <- salida[order(match(salida$codigo, orden), salida$edicion), ]
   columnas <- c("codigo", "nombre", "edicion", "superior", "inferior", "brecha",
                 "indicadores")
+
+  # ---- Distancia de la región elegida ----
   if (!is.null(region)) {
     propia <- df[df$region == region, ]
     salida$puntaje <- propia$puntaje[match(paste(salida$codigo, salida$edicion),
@@ -136,13 +147,19 @@ brecha_regiones <- function(ediciones = NULL, pilar = NULL, n = 5,
 
 #' @rdname brecha_regiones
 #' @export
-general_brechas <- function(ediciones = NULL, pilar = NULL, n = 5,
-                            usar_codigos = TRUE, region = NULL) {
+general_brechas <- function(ediciones = NULL,
+                            pilar = NULL,
+                            n = 5,
+                            usar_codigos = TRUE,
+                            region = NULL) {
   .g_brechas(ediciones, pilar, n, usar_codigos, region)
 }
 
 .g_brechas <- function(ediciones, pilar = NULL, n = 5, usar_codigos = TRUE,
                        region = NULL, columnas = 3) {
+
+  # ---- Datos ----
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
   df <- brecha_regiones(ediciones, pilar, n, usar_codigos, region)
   if (!is.null(region)) region <- .una_region(region, usar_codigos)
   ediciones <- sort(unique(df$edicion))
@@ -156,6 +173,8 @@ general_brechas <- function(ediciones = NULL, pilar = NULL, n = 5,
                      ", brecha entre regiones")
   }
   df <- df[!is.na(df$brecha), ]
+
+  # ---- Lugar de los números de la primera y la última edición ----
   extremo <- df[df$edicion %in% range(ediciones), ]
   extremo$lado <- ifelse(extremo$edicion == min(ediciones), 0, 1)
   # Cada número se escribe por fuera de la franja, también si la línea sube o baja
@@ -176,6 +195,8 @@ general_brechas <- function(ediciones = NULL, pilar = NULL, n = 5,
       extremo$y_inferior[bajo] <- propio[bajo]
     }
   }
+
+  # ---- Rótulos de los paneles ----
   cambio <- vapply(split(extremo, extremo$codigo), function(x) {
     x <- x[order(x$edicion), ]
     paste0("Brecha: ", paste(sprintf("%.2f", x$brecha), "en", x$edicion,
@@ -189,6 +210,8 @@ general_brechas <- function(ediciones = NULL, pilar = NULL, n = 5,
     stringr::str_wrap(df$nombre[match(levels(df$panel), df$codigo)], 34),
     levels(df$panel)
   )
+
+  # ---- Eje y leyenda ----
   marcas <- if (length(ediciones) > 5) {
     unique(c(min(ediciones), ediciones[ceiling(length(ediciones) / 2)],
              max(ediciones)))
@@ -214,6 +237,7 @@ general_brechas <- function(ediciones = NULL, pilar = NULL, n = 5,
     )
   }
 
+  # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$edicion)) +
     ggplot2::geom_ribbon(
       ggplot2::aes(ymin = .data$inferior, ymax = .data$superior),

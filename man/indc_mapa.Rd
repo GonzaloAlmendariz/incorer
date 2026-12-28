@@ -57,7 +57,9 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 \item{mapa_sf}{Mapa propio, en formato \code{sf} y con la columna \code{region}. Por
 defecto se usa \link{peru_mapa}.}
 
-\item{paleta}{Paleta de colores continua.}
+\item{paleta}{Paleta de colores. Con \code{"incorer"}, la paleta por defecto, el
+color solo distingue lo que se destaca. Las demás asignan un color a cada
+región o categoría.}
 
 \item{simplificar}{Tolerancia para simplificar los límites, en grados. Con 0
 no se simplifican.}
@@ -69,6 +71,9 @@ no se simplifican.}
 \item{etiquetas}{Rótulos: \code{"region"} muestra el nombre y el dato, \code{"repel"}
 solo el dato sin superposiciones, \code{"texto"} el dato dentro de cada región y
 \code{"ninguna"} los omite.}
+
+\item{label_indicador}{Con \code{"nombre"}, el rótulo es el nombre del indicador, y
+con \code{"codigo"}, su código.}
 
 \item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
 demás quedan en gris.}

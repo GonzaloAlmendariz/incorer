@@ -131,6 +131,17 @@
        sugerencia, call. = FALSE)
 }
 
+# Con `usar_codigos = FALSE`, un código correcto no se reconoce.
+.codigo_desactivado <- function(x, codigos, usar_codigos) {
+  if (isTRUE(usar_codigos)) return(invisible())
+  propios <- x[toupper(trimws(x)) %in% codigos]
+  if (length(propios)) {
+    stop("Con `usar_codigos = FALSE` solo se aceptan nombres, y ",
+         .enumerar(propios), if (length(propios) == 1) " es un código." else
+           " son códigos.", call. = FALSE)
+  }
+}
+
 # El IPE identifica los pilares con dos letras en sus publicaciones: "EE1" es
 # el indicador ECO1.
 .siglas_ipe <- c(EE = "ECO", LA = "LAB", IF = "INF", SA = "SAL", ED = "EDU",
@@ -161,6 +172,7 @@
   dic <- catalogo_pilar()
   salida <- .hallar_pilar(x, usar_codigos)
   if (anyNA(salida)) {
+    .codigo_desactivado(x[is.na(salida)], dic$codigo, usar_codigos)
     stop("No se reconoce el pilar: ", paste(x[is.na(salida)], collapse = ", "),
          ". Opciones: ",
          paste0(dic$nombre[-1], " (", dic$codigo[-1], ")", collapse = ", "),
@@ -184,6 +196,7 @@
     salida <- dplyr::coalesce(por_codigo, salida)
   }
   if (anyNA(salida)) {
+    .codigo_desactivado(x[is.na(salida)], dic$codigo, usar_codigos)
     .no_encontrado(x[is.na(salida)], "el indicador", dic$etiqueta,
                    "catalogo_indicadores()",
                    paste0(dic$etiqueta, " (", dic$codigo, ")"))
@@ -192,8 +205,10 @@
   if (!is.null(pilar)) {
     ajenos <- salida[substr(salida, 1, 3) != pilar]
     if (length(ajenos)) {
-      stop("El indicador ", paste(ajenos, collapse = ", "),
-           " no pertenece al pilar ", .nombre_pilar(pilar), ".", call. = FALSE)
+      stop(if (length(ajenos) == 1) "El indicador " else "Los indicadores ",
+           .enumerar(ajenos),
+           if (length(ajenos) == 1) " no pertenece" else " no pertenecen",
+           " al pilar ", .nombre_pilar(pilar), ".", call. = FALSE)
     }
   }
   salida

@@ -98,7 +98,7 @@ Los nombres de las funciones tienen dos partes. La primera indica el dato y la s
 | --- | --- | --- | --- |
 | Tabla | `general_tabla()`, `ind_tabla()` | `indc_tabla()` | `valor_tabla()` |
 | Barras | `general_barras()` | `indc_barras()` | `valor_barras()` |
-| Diferencia con el promedio | `general_media()` | `indc_media()` | |
+| Diferencia con el promedio | `general_media()` | `indc_media()` | `valor_media()` |
 | Mapa | `general_mapa()` | `indc_mapa()` | `valor_mapa()` |
 | Series | `general_largo()` | `indc_largo()` | `valor_largo()` |
 | Mapa de calor | `general_heatmap()` | `indc_heatmap()` | |
@@ -117,6 +117,18 @@ general_barras()
 general_barras(pilar = "SAL")
 general_largo(resaltar = "Cusco")
 ```
+
+Los argumentos se llaman igual en todas las familias:
+
+| Argumento | Uso |
+| --- | --- |
+| `regiones` | Regiones del gráfico o la tabla, por código, nombre o grupo |
+| `resaltar` | Regiones que se destacan, sin retirar las demás |
+| `promedio_nacional` | Promedio de las 25 regiones, aunque se elijan menos |
+| `label_indicador` | Rótulo con el nombre o el código del indicador |
+| `gt` | Tabla con formato para un informe |
+
+: Argumentos comunes
 
 ## IncoreR Web
 
@@ -353,6 +365,13 @@ general_barras(2025, pilar = "SAL", regiones = "gr_sierra")
 #| fig-cap: "Regiones del sur frente al promedio de las 25 regiones, INCORE 2025"
 #| fig-height: 4.2
 general_media(2025, regiones = "gr_sur", promedio_nacional = TRUE)
+```
+
+`valor_media()` hace la misma comparación en la unidad original. Los colores siguen el sentido del indicador: en la anemia, las regiones por encima del promedio llevan el color de un puntaje bajo.
+
+```{r}
+#| fig-cap: "Anemia infantil y promedio de las regiones, INCORE 2025"
+valor_media(2025, "SAL2", resaltar = "Puno")
 ```
 
 ### Mapa
@@ -603,7 +622,7 @@ bivalor_dispersion(2025, "INF7", "LAB2")
 
 ```{r}
 #| fig-cap: "Regiones de la selva en la relación entre uso de internet y formalidad laboral"
-bivalor_dispersion(2025, "INF7", "LAB2", highlight_regiones = "gr_selva")
+bivalor_dispersion(2025, "INF7", "LAB2", resaltar = "gr_selva", mostrar_recta = TRUE)
 ```
 
 ### Correlaciones
@@ -835,7 +854,7 @@ general_metodos(2025, resaltar = "Madre de Dios")
 
 ## Consistencia de los pilares
 
-Un pilar resume varios indicadores en un número. Lo hace mejor cuando estos se mueven juntos, es decir, cuando una región con puntaje alto en uno suele tenerlo también en los demás. `consistencia_pilares()` lo mide con el alfa de Cronbach. Un alfa cercano a 1 indica que los indicadores se mueven juntos, y uno cercano a 0, que miden aspectos distintos.
+Un pilar resume varios indicadores en un número. Lo hace mejor cuando estos se correlacionan entre sí, es decir, cuando una región con puntaje alto en uno suele tenerlo también en los demás. `consistencia_pilares()` lo mide con el alfa de Cronbach. Un alfa cercano a 1 indica que los indicadores están muy correlacionados, y uno cercano a 0, que miden aspectos distintos.
 
 ```{r}
 consistencia <- consistencia_pilares(2025)

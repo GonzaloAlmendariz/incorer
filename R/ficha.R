@@ -40,7 +40,10 @@
 #' ggplot2::ggsave("cusco.png", ficha, width = 10, height = 8.6)
 #' }
 #' @export
-ficha_region <- function(region, edicion = NULL, n = 5, usar_codigos = TRUE) {
+ficha_region <- function(region,
+                         edicion = NULL,
+                         n = 5,
+                         usar_codigos = TRUE) {
   .requiere("patchwork", "componer la ficha")
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)

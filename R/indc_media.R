@@ -10,6 +10,7 @@
 #' es un peor resultado, como en la anemia, las regiones por encima del promedio
 #' llevan `color_abajo`.
 #'
+#' @inheritParams parametros
 #' @inheritParams general_media
 #' @param indicador Indicador, por código, número o nombre.
 #' @param subtitulo_nombre Nombre anterior de `label_indicador`. Con `FALSE` equivale

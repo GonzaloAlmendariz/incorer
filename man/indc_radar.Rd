@@ -27,10 +27,14 @@ nombra los indicadores.}
 
 \item{indicadores}{\code{"ALL"} o un vector con al menos tres indicadores.}
 
-\item{regiones}{Vector de códigos, nombres o grupos. Con \code{"AUTO3"} se eligen
-la región de mayor promedio, la central y la de menor promedio.}
+\item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
+nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
+\code{\link[=resolver_regiones_grupos]{resolver_regiones_grupos()}}.}
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
+
+\item{label_indicador}{Con \code{"nombre"}, el rótulo es el nombre del indicador, y
+con \code{"codigo"}, su código.}
 
 \item{max_regiones}{Número de regiones a partir del cual se advierte que las
 líneas se superponen.}

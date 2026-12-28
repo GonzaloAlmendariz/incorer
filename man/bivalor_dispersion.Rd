@@ -17,7 +17,8 @@ bivalor_dispersion(
   highlight_regiones = character(0),
   highlight_color = "#A0134F",
   mostrar_leyenda = TRUE,
-  resaltar = NULL
+  resaltar = NULL,
+  mostrar_recta = FALSE
 )
 }
 \arguments{
@@ -51,6 +52,10 @@ distinguen categorías.}
 
 \item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
 demás quedan en gris.}
+
+\item{mostrar_recta}{Si es \code{TRUE}, dibuja la recta de regresión y agrega al
+subtítulo la correlación de Pearson. Se calculan con las regiones del gráfico,
+sin la fila Perú. Son un cálculo propio, no del IPE.}
 }
 \value{
 Un gráfico de ggplot2.
@@ -63,6 +68,6 @@ cada indicador.
 \dontrun{
 bivalor_dispersion(2025, "INF1", "SAL1")
 bivalor_dispersion(2025, "INF1", "SAL1",
-                   resaltar = c("Loreto", "Puno"))
+                   resaltar = c("Loreto", "Puno"), mostrar_recta = TRUE)
 }
 }

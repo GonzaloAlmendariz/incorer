@@ -4,9 +4,11 @@
 #' muestra un indicador por fila. `valor_dispersion()` usa la unidad original y
 #' muestra un indicador por panel, con su propia escala.
 #'
+#' @inheritParams parametros
 #' @inheritParams general_dispersion_pilares
 #' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
 #'   nombra los indicadores.
+#' @param indicadores `"ALL"` o un vector de códigos, números o nombres.
 #' @param jitter_height Desplazamiento sobre el eje de los datos. Con 0, cada
 #'   punto queda en su dato exacto.
 #' @param mostrar_leyenda Si es `TRUE`, muestra la leyenda cuando los colores

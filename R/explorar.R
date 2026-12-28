@@ -38,8 +38,11 @@
 #' explorar_incore("incorer-web.html")
 #' }
 #' @export
-explorar_incore <- function(archivo = NULL, abrir = interactive(),
-                            region = NULL, indicador = NULL, edicion = NULL,
+explorar_incore <- function(archivo = NULL,
+                            abrir = interactive(),
+                            region = NULL,
+                            indicador = NULL,
+                            edicion = NULL,
                             pantalla = NULL) {
   if (is.null(archivo)) {
     archivo <- file.path(tempdir(), "incorer-web.html")

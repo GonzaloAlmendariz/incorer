@@ -51,6 +51,9 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 distinguen por el tipo de línea. \code{valor_largo()} solo lo permite si los
 indicadores tienen la misma unidad.}
 
+\item{label_indicador}{Con \code{"nombre"}, el rótulo es el nombre del indicador, y
+con \code{"codigo"}, su código.}
+
 \item{paleta}{Paleta de colores. Con \code{"incorer"}, la paleta por defecto, el
 color solo distingue lo que se destaca. Las demás asignan un color a cada
 región o categoría.}
