@@ -258,13 +258,20 @@ function unidadBreve(unidad) {
   if (/^centavos/i.test(unidad)) return " cts.";
   if (/^horas/i.test(unidad)) return " h";
   if (/^soles/i.test(unidad)) return " soles";
-  if (/^porcentaje|como porcentaje/i.test(unidad)) return " %";
+  if (/^porcentaje|como porcentaje|resueltos del total/i.test(unidad)) return " %";
   return "";
 }
+// Unidad de las cifras que no llevan símbolo, como "por 1,000 habitantes"
+function unidadPorHabitante(unidad) {
+  const [, base] = /por (?:cada )?([\d,]* ?(?:habitante adulto|habitantes|personas))/i.exec(unidad) ?? [];
+  return base && !unidadBreve(unidad) ? `por ${base.trim()}` : "";
+}
+// El PBI está en logaritmos de base 10. Su equivalente en millones de soles se lee mejor.
+const equivalente = (unidad, v) => (/logaritmos/i.test(unidad) && v !== null && v !== undefined ? `${numero(10 ** v, 0)} millones de soles del 2007` : "");
 const decimales = (valores) => {
   const tope = Math.max(...valores.filter((v) => v !== null).map(Math.abs), 0);
   return tope >= 1000 ? 0 : tope >= 10 ? 1 : 2;
 };
 const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-if (typeof module !== "undefined") module.exports = { crearIndice, numero, conSigno, unidadBreve, decimales };
+if (typeof module !== "undefined") module.exports = { crearIndice, numero, conSigno, unidadBreve, unidadPorHabitante, equivalente, decimales };

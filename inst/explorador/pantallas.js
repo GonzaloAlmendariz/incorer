@@ -284,7 +284,7 @@ function panorama() {
       ${pilar === "GEN" ? "" : `${selector("Indicador", "d", `<option value="${pilar}">Puntaje del pilar</option>${opciones(I.indicadoresDe(pilar).map((i) => [i.c, i.n]), d)}`, "es-ancho")}`}
       ${ind ? segmentado("Medida", "m", m, [["puntaje", "Puntaje"], ["valor", "Valor"]]) : ""}
     </div>
-    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(ind.u)}. ${sentidoDe(d, e)}.</p>` : ""}
+    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(ind.u)}. ${sentidoDe(d, e)}.${/logaritmos/i.test(ind.u) ? " El logaritmo acerca las regiones grandes y las pequeñas: cada unidad equivale a multiplicar el PBI por diez." : ""}</p>` : ""}
     ${avisoEscala(d)}
     ${hay ? `<dl class="tarjeta cifras" data-ayuda="cifras">
       ${cifra(g ? `Promedio de ${conValor.length} regiones` : `Promedio de regiones`, formato(promedioAhora), conDato(promedioAntes) ? `${diferencia(d, m, promedioAhora - promedioAntes, true)} desde ${previa}` : "Sin edición anterior")}
@@ -335,7 +335,8 @@ function panelRegion(r, j, { d, m, formato, valores, puestos }) {
   // Con un indicador elegido, el panel muestra su valor y los demás indicadores del pilar
   const otra = m === "valor" ? "puntaje" : "valor", previa = edicionPrevia(), previo = previa ? I.fila(d, "valor", previa)[j] : null, valor = ind ? I.fila(d, "valor", e) : [];
   const nota = conDato(previo) && conDato(valor[j]) ? `${diferencia(d, "valor", valor[j] - previo, true)} desde ${previa}` : "";
-  const detalle = ind ? `<dl class="par">${cifra(otra === "valor" ? "Valor" : "Puntaje", formatoDe(d, otra)(I.fila(d, otra, e)[j]), otra === "valor" ? nota : "")}${cifra("Promedio", formatoDe(d, otra)(I.promedio(I.fila(d, otra, e))))}</dl>` : "";
+  const lectura = ind && conDato(valor[j]) ? equivalente(ind.u, valor[j]) || unidadPorHabitante(ind.u) : "";
+  const detalle = ind ? `<dl class="par">${cifra(otra === "valor" ? "Valor" : "Puntaje", formatoDe(d, otra)(I.fila(d, otra, e)[j]), otra === "valor" ? nota : "")}${cifra("Promedio", formatoDe(d, otra)(I.promedio(I.fila(d, otra, e))))}</dl>${lectura ? `<p class="nota">${numero(valor[j], decimales(D.valor[d].flat()))} ${/^por/.test(lectura) ? lectura : `equivale a ${lectura}`}</p>` : ""}` : "";
   return `<aside class="tarjeta panel-region" data-ayuda="panel"><div class="resumen"><h2>${esc(D.regiones[j].n)}</h2>
     <dl class="par">${cifra(d === "GEN" ? "Puntaje general" : m === "valor" ? "Valor" : "Puntaje", formato(valores[j]), "", "es-principal")}${cifra("Puesto", conDato(puestos[j]) ? `${puestos[j]}<small> de ${TOTAL}</small>` : "s. d.", "", "es-principal")}</dl>${detalle}</div>
     <div><h3>Puntaje por pilar</h3>
@@ -624,7 +625,7 @@ function simulador() {
           return `<li data-k="${i.c}"${x ? ' class="es-cambiado"' : ""}><label class="nombre" for="n-${i.c}">${esc(i.n)}</label>
             <div class="deslizador" style="--actual:${pos.toFixed(4)}"><input type="range" data-s="${i.c}" min="${k.min}" max="${k.max}" step="${k.paso}" value="${Number(v.toFixed(k.d))}" aria-label="${esc(i.n)}"></div>
             <span class="entrada"><input type="number" id="n-${i.c}" data-s="${i.c}" step="${k.paso}" value="${Number(v.toFixed(k.d))}"><span>${unidadBreve(i.u).trim()}</span></span>
-            <span class="efecto"><span>Actual ${formatoDe(i.c, "valor")(k.actual)}</span><span>Puntaje ${x ? `${numero(x.antes, 1)} a <b>${numero(q, 1)}</b>` : numero(q, 1)}</span></span>
+            <span class="efecto"><span>Actual ${formatoDe(i.c, "valor")(k.actual)}${unidadPorHabitante(i.u) ? ` ${unidadPorHabitante(i.u)}` : ""}${equivalente(i.u, v) ? `. ${numero(v, k.d)} equivale a ${equivalente(i.u, v)}` : ""}</span><span>Puntaje ${x ? `${numero(x.antes, 1)} a <b>${numero(q, 1)}</b>` : numero(q, 1)}</span></span>
             <button type="button" class="boton es-icono es-plano" data-quitar="${i.c}" ${x ? "" : 'disabled title="El valor no ha cambiado"'} aria-label="Restablecer ${esc(i.n)}">${icono("volver", 16)}</button></li>`;
         }).join("")}</ul></section>
       <aside class="tarjeta resultado" data-ayuda="resultado"><header><h2>Resultado</h2><button type="button" class="boton es-plano" data-h="${esc(aqui({ s: "" }))}" ${n ? "" : 'disabled title="No hay cambios"'}>Restablecer todo</button></header>

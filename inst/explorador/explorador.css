@@ -522,7 +522,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .controles > li:first-child { border-top: 0; padding-top: 0; }
 .controles .nombre { grid-column: 1 / -1; font-weight: 500; }
 .controles .nota { grid-column: 1 / -1; }
-.controles .efecto { grid-column: 1; white-space: nowrap; display: flex; justify-content: space-between; gap: var(--e-4); font-size: var(--t-apoyo); color: var(--tinta-3); }
+.controles .efecto { grid-column: 1; display: flex; justify-content: space-between; gap: var(--e-4); font-size: var(--t-apoyo); color: var(--tinta-3); }
+.controles .efecto > :last-child { white-space: nowrap; }
 .controles .efecto b { color: var(--marca); font-weight: 600; }
 .controles .boton { grid-column: 3; grid-row: 2; }
 .entrada { display: flex; align-items: center; gap: 6px; font-size: var(--t-apoyo); color: var(--tinta-3); }
