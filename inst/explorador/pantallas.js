@@ -640,7 +640,7 @@ function simulador() {
           return `<li data-k="${i.c}"${x ? ' class="es-cambiado"' : ""}><label class="nombre" for="n-${i.c}">${esc(i.n)}</label>
             <div class="deslizador" style="--actual:${pos.toFixed(4)}"><input type="range" data-s="${i.c}" min="${k.min}" max="${k.max}" step="${k.paso}" value="${Number(v.toFixed(k.d))}" aria-label="${esc(i.n)}"></div>
             <span class="entrada"><input type="number" id="n-${i.c}" data-s="${i.c}" step="${k.paso}" value="${Number(v.toFixed(k.d))}"><span>${unidadBreve(i.u).trim()}</span></span>
-            <span class="efecto"><span>Actual ${formatoDe(i.c, "valor")(k.actual)}${unidadPorHabitante(i.u) ? ` ${unidadPorHabitante(i.u)}` : ""}${equivalente(i.u, v) ? `. ${numero(v, k.d)} equivale a ${equivalente(i.u, v)}` : ""}</span><span>Puntaje ${x ? `${numero(x.antes, 1)} a <b>${numero(q, 1)}</b>` : numero(q, 1)}</span></span>
+            <span class="efecto"><span>Actual ${formatoDe(i.c, "valor")(k.actual)}${unidadPorHabitante(i.u) ? ` ${unidadPorHabitante(i.u)}` : ""}${equivalente(i.u, v) ? `${x ? `. ${numero(v, k.d)} equivale` : ", equivale"} a ${equivalente(i.u, v)}` : ""}</span><span>Puntaje ${x ? `${numero(x.antes, 1)} a <b>${numero(q, 1)}</b>` : numero(q, 1)}</span></span>
             <button type="button" class="boton es-icono es-plano" data-quitar="${i.c}" ${x ? "" : 'disabled title="El valor no ha cambiado"'} aria-label="Restablecer ${esc(i.n)}">${icono("volver", 16)}</button></li>`;
         }).join("")}</ul></section>
       <aside class="tarjeta resultado" data-ayuda="resultado"><header><h2>Resultado</h2><button type="button" class="boton es-plano" data-h="${esc(aqui({ s: "" }))}" ${n ? "" : 'disabled title="No hay cambios"'}>Restablecer todo</button></header>
