@@ -145,7 +145,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Pantalla | Contenido |
 | --- | --- |
 | Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
-| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, con la definición del indicador |
+| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, definición del indicador e indicadores que explican el cambio del promedio |
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
@@ -680,7 +680,7 @@ informe_region("Cusco", 2025, "cusco.html")
 informe_region("Cusco", 2025, "cusco.docx")
 ```
 
-`informe_edicion()` hace un documento similar con las 25 regiones: mapa, puestos, puntaje por pilar, cambio desde la edición anterior, brecha entre regiones y puestos con otras ponderaciones.
+`informe_edicion()` hace un documento similar con las 25 regiones: mapa, puestos, puntaje por pilar, cambio desde la edición anterior con los indicadores que lo explican, brecha entre regiones y puestos con otras ponderaciones.
 
 ``` r
 informe_edicion(2025, "incore-2025.html")
@@ -943,6 +943,8 @@ Se necesitan los paquetes ragg y systemfonts. En RStudio hay que elegir AGG en l
 ## Exportación
 
 ``` r
+library(ggplot2)
+
 letras_incore()
 grafico <- general_barras(2025)
 ggsave("ranking.png", grafico, width = 8, height = 6, dpi = 300)
@@ -950,6 +952,12 @@ ggsave("cusco.png", ficha_region("Cusco", 2025), width = 10, height = 8.6)
 
 tabla <- general_tabla(2023:2025, gt = TRUE)
 gt::gtsave(tabla, "ranking.docx")
+```
+
+Una tabla sin formato se guarda en Excel con el paquete writexl:
+
+``` r
+writexl::write_xlsx(valor_tabla(2025, "SAL"), "salud.xlsx")
 ```
 
 Los textos de cada gráfico se ajustan al tamaño del archivo o del panel de RStudio. El título y la fuente se reparten en renglones, y los nombres de las regiones se reducen si no hay espacio. Con las 25 regiones conviene un alto de 6 pulgadas o más. La ficha está diseñada para 10 × 8.6 pulgadas y en un espacio menor se reduce completa.
