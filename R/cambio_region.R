@@ -32,8 +32,8 @@
 #'   fila. Los aportes de los pilares suman el cambio total y los de sus
 #'   indicadores, el aporte del pilar. `general_aportes()` devuelve un gráfico de
 #'   ggplot2.
-#' @seealso [diferencia_regiones()] para comparar dos regiones y
-#'   [general_cambio()] para ver el cambio de todas.
+#' @seealso [diferencia_regiones()] para comparar dos regiones, [general_cambio()] para
+#'   ver el cambio de todas y [cambio_indicadores()] para el conjunto de las regiones.
 #' @examples
 #' \dontrun{
 #' x <- cambio_region(2024, 2025, "Puno")
@@ -118,12 +118,17 @@ cambio_region <- function(desde,
 
 .situacion_cambio <- function(x, bases) {
   igual <- function(a, b) abs(a - b) < 1e-9
-  repetido <- vapply(x$codigo, function(i) {
-    v <- lapply(bases, function(b) b[b$ind_cod == i, ])
-    pares <- igual(v[[1]]$valor, v[[2]]$valor[match(v[[1]]$region, v[[2]]$region)])
-    isTRUE(all(pares, na.rm = TRUE)) && any(!is.na(pares))
-  }, logical(1), USE.NAMES = FALSE)
+  repetido <- .repetido(x$codigo, bases)
   limite <- igual(x$a, x$b) & (igual(x$a, 0) | igual(x$a, 10)) & !igual(x$va, x$vb)
   dplyr::case_when(repetido ~ "Dato repetido", limite ~ "Límite de la escala",
                    TRUE ~ NA_character_)
+}
+
+# Indicadores en los que todas las regiones tienen el mismo valor en las dos ediciones.
+.repetido <- function(codigos, bases) {
+  vapply(codigos, function(i) {
+    v <- lapply(bases, function(b) b[b$ind_cod == i, ])
+    pares <- abs(v[[1]]$valor - v[[2]]$valor[match(v[[1]]$region, v[[2]]$region)]) < 1e-9
+    isTRUE(all(pares, na.rm = TRUE)) && any(!is.na(pares))
+  }, logical(1), USE.NAMES = FALSE)
 }

@@ -79,6 +79,7 @@ test_that("cambios, diferencias y brechas coinciden con IncoreR Web", {
   js <- calcular_en_js(c(
     regiones   = "I.datos.regiones.map((r) => r.c)",
     cambio     = "I.cambio(2022, 2025, 'PUN')",
+    promedio   = "I.cambioPromedio(2022, 2025)",
     diferencia = "I.diferencia(2025, 'PUN', 'CUS')",
     brechas    = "I.brechas(2022, 2025)",
     simulado   = "I.simular(2025, 'PUN', { SAL2: 900, INF1: 100 })",
@@ -95,6 +96,13 @@ test_that("cambios, diferencias y brechas coinciden con IncoreR Web", {
   # EDU3 no tiene dato en la primera edición: su efecto va en una fila aparte.
   lista <- r$aporte[r$nombre == "Cambio en la lista de indicadores"]
   expect_equal(js$cambio$pilares$lista[js$cambio$pilares$p == "EDU"], lista, tolerance = 1e-5)
+
+  r <- cambio_indicadores(2022, 2025)
+  i <- match(js$promedio$indicadores$c, r$codigo)
+  expect_equal(js$promedio$indicadores$aporte, r$aporte[i], tolerance = 1e-5)
+  expect_equal(js$promedio$indicadores$suben, r$suben[i])
+  expect_equal(js$promedio$indicadores$bajan, r$bajan[i])
+  expect_equal(js$promedio$total, sum(r$aporte), tolerance = 1e-5)
 
   r <- diferencia_regiones(2025, "Puno", "Cusco")
   expect_equal(js$diferencia$total, r$aporte[1], tolerance = 1e-5)

@@ -150,6 +150,40 @@ informe_edicion <- function(edicion = NULL,
   )
 }
 
+.texto_indicadores_edicion <- function(edicion) {
+  previa <- .edicion_previa(edicion)
+  df     <- .puestos_edicion(edicion)
+  x      <- cambio_indicadores(previa, edicion)
+  nuevos <- x$aporte[x$nombre == .lista_distinta]
+  total  <- sum(x$aporte)
+  x      <- x[x$nombre != .lista_distinta, ]
+  mayor  <- if (total >= 0) x[1, ] else x[nrow(x), ]
+  paste0(
+    "El puntaje general promedio de las regiones pasó de ",
+    sprintf("%.2f en %d a %.2f en %d", mean(df$valor_previo), previa, mean(df$valor),
+            edicion), ". El indicador que más explica ese cambio es ",
+    mayor$nombre, " (", .con_signo(mayor$aporte, 3), "). El aporte se mide en puntos ",
+    "del puntaje general.",
+    if (length(nuevos) && abs(nuevos) >= 0.0005) {
+      paste0(" Los indicadores que entraron o salieron del índice explican ",
+             .con_signo(nuevos, 3), " puntos.")
+    },
+    " Es un cálculo propio, no del IPE, y no indica la causa del cambio."
+  )
+}
+
+# Los cinco indicadores que más suman y los cinco que más restan al promedio.
+.tabla_indicadores_edicion <- function(edicion) {
+  x    <- cambio_indicadores(.edicion_previa(edicion), edicion)
+  x    <- x[x$nombre != .lista_distinta, ]
+  suma <- utils::head(x[x$aporte >= 0.0005, ], 5)
+  resta <- utils::tail(x[x$aporte <= -0.0005, ], 5)
+  x    <- rbind(suma, resta)
+  data.frame(Indicador = x$nombre, Aporte = .con_signo(x$aporte, 3),
+             `Regiones con aumento` = x$suben, `Regiones con reducción` = x$bajan,
+             check.names = FALSE)
+}
+
 .texto_brecha_edicion <- function(ediciones) {
   x <- brecha_regiones(ediciones)
   general <- x[x$codigo == "GEN", ]

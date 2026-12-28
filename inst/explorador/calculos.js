@@ -195,6 +195,21 @@ function crearIndice(datos) {
     });
     return { pilares: partes, indicadores: partes.flatMap((x) => x.indicadores), total: partes.reduce((s, x) => s + x.aporte, 0) };
   };
+  // El mismo reparto para el promedio de varias regiones, como cambio_indicadores() de R
+  const cambioPromedio = (desde, hasta, lista = datos.regiones.map((r) => r.c)) => {
+    const todas = lista.map((r) => cambio(desde, hasta, r)), n = todas.length, media = (v) => v.reduce((s, x) => s + x, 0) / n;
+    const partes = pilares.map((p, k) => ({
+      p, aporte: media(todas.map((x) => x.pilares[k].aporte)),
+      lista: todas.some((x) => x.pilares[k].lista !== null) ? media(todas.map((x) => x.pilares[k].lista ?? 0)) : null,
+    }));
+    const porCodigo = new Map();
+    for (const i of todas.flatMap((x) => x.indicadores)) {
+      const x = porCodigo.get(i.c) ?? { c: i.c, aporte: 0, repite: i.repite, suben: 0, bajan: 0 };
+      x.aporte += i.aporte / n; x.suben += i.aporte > MARGEN; x.bajan += i.aporte < -MARGEN;
+      porCodigo.set(i.c, x);
+    }
+    return { pilares: partes, indicadores: [...porCodigo.values()], total: media(todas.map((x) => x.total)) };
+  };
   // Todas las regiones tienen el mismo valor en las dos ediciones: no hubo una medición nueva
   const repite = (codigo, antes, luego) => {
     const previos = fila(codigo, "valor", antes), pares = fila(codigo, "valor", luego).map((v, i) => [v, previos[i]]).filter(([v, w]) => conDato(v) && conDato(w));
@@ -267,7 +282,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, repite, metodosDe, consistenciaDe, spearman,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, cambioPromedio, repite, metodosDe, consistenciaDe, spearman,
     indicador: (c) => porCodigo.get(c),
   };
 }
