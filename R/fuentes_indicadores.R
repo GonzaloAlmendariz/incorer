@@ -1,5 +1,3 @@
-# Fuentes, notas y cita de los datos -----------------------------------------------
-
 #' Unidad, fuente y nota de cada indicador
 #'
 #' Reúne lo que el IPE informa sobre cada indicador en la base: la unidad, la
@@ -76,53 +74,4 @@ fuentes_indicadores <- function(indicador = NULL, ediciones = NULL) {
 # hasta 2050) por un relleno automático. No es un dato y se omite.
 .limpiar_nota <- function(x) {
   trimws(sub("\\s*Actualización \\d{2}/\\d{2}/\\d{4}\\.?$", "", x))
-}
-
-#' Cita de los datos del INCORE
-#'
-#' Devuelve la referencia de la edición usada, para la bibliografía o la nota de
-#' una tabla o un gráfico. La cita del paquete se obtiene con
-#' `citation("incorer")`.
-#'
-#' Según los términos de su sitio web, el IPE admite el uso con fines informativos
-#' y educativos, y prohíbe la reproducción, modificación o distribución con fines
-#' comerciales sin su autorización.
-#'
-#' @param edicion Edición del índice. Con `NULL` se usa la más reciente de la
-#'   base.
-#' @param formato `"texto"` devuelve la referencia en estilo APA, `"nota"`, una
-#'   línea para el pie de un gráfico y `"bibtex"`, una entrada para un archivo
-#'   `.bib`.
-#' @return Un texto.
-#' @references Términos y política de privacidad de INCORE Perú:
-#'   <https://incoreperu.pe/terminos-y-politica-de-privacidad>
-#' @examples
-#' citar_incore(2025)
-#' citar_incore(2025, formato = "nota")
-#' cat(citar_incore(2025, formato = "bibtex"))
-#' @export
-citar_incore <- function(edicion = NULL,
-                         formato = c("texto", "nota", "bibtex")) {
-  formato <- match.arg(formato)
-  if (is.null(edicion)) edicion <- max(.ediciones_base())
-  edicion <- suppressWarnings(as.integer(as.character(edicion)))
-  if (length(edicion) != 1L || is.na(edicion)) {
-    stop("`edicion` debe ser un año, por ejemplo 2025.", call. = FALSE)
-  }
-  switch(
-    formato,
-    texto = paste0("Instituto Peruano de Economía. (", edicion, "). Índice de ",
-                   "Competitividad Regional (INCORE) ", edicion,
-                   " [Base de datos]. https://incoreperu.pe"),
-    nota = paste0("Fuente: INCORE ", edicion,
-                  ", Instituto Peruano de Economía (IPE)."),
-    bibtex = paste0(
-      "@misc{incore", edicion, ",\n",
-      "  author = {{Instituto Peruano de Economía}},\n",
-      "  title = {Índice de Competitividad Regional (INCORE) ", edicion, "},\n",
-      "  year = {", edicion, "},\n",
-      "  note = {Base de datos},\n",
-      "  url = {https://incoreperu.pe}\n}\n"
-    )
-  )
 }

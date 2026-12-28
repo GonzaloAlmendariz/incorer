@@ -100,3 +100,11 @@
   texto <- sprintf(paste0("%+.", decimales, "f"), x)
   sub("-", "\u2212", sub("^[+-](0(\\.0+)?)$", "\\1", texto), fixed = TRUE)
 }
+
+.enumerar <- function(x) {
+  if (length(x) < 2) return(paste(x, collapse = ""))
+  # "e" ante el sonido "i", salvo en un diptongo ("y hielo").
+  ultimo <- x[length(x)]
+  nexo <- if (grepl("^h?[i\u00ed](?!e)", ultimo, ignore.case = TRUE, perl = TRUE)) "e" else "y"
+  paste(paste(x[-length(x)], collapse = ", "), nexo, ultimo)
+}
