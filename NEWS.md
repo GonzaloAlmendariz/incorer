@@ -68,6 +68,12 @@ Lectura de los valores en IncoreR Web:
 * Los valores por habitante llevan su base, por ejemplo "8.6 por 10,000 personas". La
   resolución de expedientes judiciales se muestra como porcentaje, también en R.
 
+Accesibilidad:
+
+* Los gráficos llevan un texto alternativo con su tipo, su título y las regiones con el
+  dato más alto y más bajo. Quarto y R Markdown lo incluyen en las páginas web, para los
+  lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
+
 Correcciones:
 
 * Con `options(incorer.base = "archivo.xlsx")` un archivo del equipo es la base de todas las

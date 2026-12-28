@@ -13,6 +13,7 @@ ggplot_add.incore_tema <- function(object, plot, ...) {
   class(object) <- setdiff(class(object), "incore_tema")
   plot <- plot + object
   if (!inherits(plot, "incore_grafico")) {
+    if (is.null(plot$labels$alt)) plot <- plot + ggplot2::labs(alt = .texto_alternativo)
     class(plot) <- c("incore_grafico", class(plot))
   }
   plot
