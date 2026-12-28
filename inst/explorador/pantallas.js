@@ -226,20 +226,19 @@ function muestra() {
 function acerca() {
   globoDeRegion = null;
   const enBase = I.puestosDe("GEN", 2021)[I.region("PUN")]; // puesto de Puno, para comparar con el informe de ese año
-  const externo = (url, texto) => `<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
   return `<div class="lectura">
     <section class="tarjeta es-franja"><div><h2>Índice de Competitividad Regional</h2>
-      <p>El ${externo("https://incoreperu.pe", "Instituto Peruano de Economía")} (IPE) elabora el INCORE cada año. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${VIGENTES.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
+      <p>El Instituto Peruano de Economía (IPE) elabora el INCORE cada año. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${VIGENTES.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
       <p>Las regiones son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de regiones es simple, sin ponderar por población.</p></div>
-      <div><h3>Pilares</h3><ul class="lista-pilares-texto">${D.pilares.map((p) => `<li>${icono(p.c)}<a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}</a><span>${VIGENTES.filter((i) => i.p === p.c).length} indicadores</span></li>`).join("")}</ul></div></section>
-    <section class="tarjeta es-media"><h2>Fuente, cita y condiciones de uso</h2><p><b>${esc(D.fuente)}</b></p><p>Los ${externo("https://incoreperu.pe/terminos-y-politica-de-privacidad", "términos del IPE")} admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
+      <div><h3>Pilares</h3><ul class="lista-pilares-texto">${D.pilares.map((p) => `<li><a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}<span>${VIGENTES.filter((i) => i.p === p.c).length} indicadores</span></a></li>`).join("")}</ul></div></section>
+    <section class="tarjeta es-media"><h2>Fuente, cita y condiciones de uso</h2><p><b>${esc(D.fuente)}</b></p><p>Los términos del IPE admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
       <blockquote class="cita">${esc(D.cita)}</blockquote>
-      <div class="acciones"><button type="button" class="boton" data-accion="cita">${icono("copiar", 18)}Copiar cita</button></div></section>
+      <div class="acciones"><button type="button" class="boton" data-accion="cita">${icono("copiar", 18)}Copiar cita</button>${enlaceIPE("", "Sitio del INCORE")}${enlaceIPE("terminos-y-politica-de-privacidad", "Términos del IPE")}</div></section>
     <section class="tarjeta es-media"><h2>Usos del índice</h2><p>El IPE presenta el puntaje como una medida para tres comparaciones:</p>
       <ul class="usos">
-        <li><a href="${esc(direccion("panorama", { d: "GEN" }))}">Regiones en una misma edición</a><span>Mapa, puestos y diferencia entre regiones</span></li>
-        <li><a href="${esc(direccion("region"))}">Una región en el tiempo</a><span>Evolución y aporte de cada pilar al cambio</span></li>
-        <li><a href="${esc(direccion("comparacion"))}">Varias regiones en el tiempo</a><span>Hasta ${COLORES.length} regiones por pilar y por edición</span></li></ul>
+        <li><a href="${esc(direccion("panorama", { d: "GEN" }))}">Regiones en una misma edición<span>Mapa, puestos y diferencia entre regiones</span></a></li>
+        <li><a href="${esc(direccion("region"))}">Una región en el tiempo<span>Evolución y aporte de cada pilar al cambio</span></a></li>
+        <li><a href="${esc(direccion("comparacion"))}">Varias regiones en el tiempo<span>Hasta ${COLORES.length} regiones por pilar y por edición</span></a></li></ul>
       <p>Algunos indicadores repiten el dato de un año anterior o cambian de cobertura. Las notas del IPE aparecen en Panorama, al elegir un indicador.</p></section>
     <section class="tarjeta es-media"><h2>Cálculo del puntaje</h2><ol class="pasos">
       <li><b>Indicador.</b> Su valor se convierte en un puntaje de 0 a 10 con una escala lineal. Los límites de cada escala aparecen en Panorama, al elegir un indicador.</li>
@@ -254,12 +253,13 @@ function acerca() {
       <pre tabindex="0"><code>remotes::install_github("GonzaloAlmendariz/incorer")
 incorer::explorar_incore()</code></pre>
       <div class="acciones"><a class="boton" href="https://github.com/GonzaloAlmendariz/incorer" target="_blank" rel="noopener">Repositorio en GitHub</a><a class="boton" href="${SITIO}manual-incorer.html" target="_blank" rel="noopener">Manual del paquete</a></div></section>
-    <section class="tarjeta es-media"><h2>IncoreR</h2><p>IncoreR es un paquete para usar la base del INCORE en R. IncoreR Web permite consultarla sin programar. Los desarrolló ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del IPE.</p>
+    <section class="tarjeta es-media"><h2>IncoreR</h2><p>IncoreR es un paquete para usar la base del INCORE en R. IncoreR Web permite consultarla sin programar. Los desarrolló Gonzalo Almendariz, de forma independiente del IPE.</p>
       <p>Son cálculos propios, no del IPE: el aporte de los pilares e indicadores, la brecha entre regiones, el rango de puestos, los otros métodos de cálculo, la consistencia de los pilares, la simulación, la distancia entre perfiles y la correlación.</p>
       <dl class="ficha"><div class="es-ancha"><dt>Índice y datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>Natural Earth, de dominio público</dd></div></dl></section>
   </div>`;
 }
 const SITIO = "https://gonzaloalmendariz.github.io/ladatafora/";
+const enlaceIPE = (ruta, texto) => `<a class="boton" href="https://incoreperu.pe/${ruta}" target="_blank" rel="noopener">${texto}</a>`;
 
 // Panorama ----------------------------------------------------------------------
 

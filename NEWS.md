@@ -6,6 +6,7 @@
   puntaje y la posición frente a las demás regiones.
 * "Inicio" reúne el mapa, los puestos y la región elegida. "Región" muestra la posición de la
   región entre las 25.
+* Los botones, las pestañas y los accesos tienen forma de botón en todas las pantallas.
 * Los cinco colores de "Comparación" se distinguen también con daltonismo.
 * Logo nuevo: el mapa del Perú con un cuadro por región.
 * Los gráficos, los informes, las tablas y el manual usan los mismos colores que IncoreR Web. El
