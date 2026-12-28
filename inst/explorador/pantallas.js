@@ -805,7 +805,7 @@ function codigoR() {
   const { p, e, d, r, x, y } = Q, m = medidaDe(d), pilar = I.pilarDe(d), n = (c) => `"${regionDe(c).n}"`;
   const regiones = Q.g && p !== "datos" ? `, regiones = "${Q.g}"` : "";
   // Inicio muestra siempre el puntaje general de todas las regiones
-  if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`];
+  if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`, `informe_edicion(${e})`];
   if (p === "panorama") {
     if (d === "GEN") return [`general_mapa(${e}${regiones})`, `general_barras(${e}${regiones})`, `general_puestos(${periodo}, resaltar = ${n(r)})`];
     if (!I.esIndicador(d)) return [`general_mapa(${e}, "${d}"${regiones})`, `general_barras(${e}, "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];

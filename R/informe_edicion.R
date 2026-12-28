@@ -102,11 +102,15 @@ informe_edicion <- function(edicion = NULL,
   sentido <- if (!baja || !sube) {
     paste("el puntaje", if (sube) "subió en" else "bajó en", regiones(max(sube, baja)))
   } else {
-    paste("el puntaje subió en", regiones(sube), "y bajó en", regiones(baja))
+    paste("el puntaje subió en", regiones(sube), "y bajó en", baja)
   }
   paste0(
-    texto, " Desde la edición ", previa, ", ", sentido, ", y ", regiones(mueve),
-    if (mueve < 2) " cambió" else " cambiaron", " de puesto."
+    texto, " Desde la edición ", previa, ", ", sentido, ". ",
+    if (mueve) {
+      paste0(if (mueve == 1) "Cambió" else "Cambiaron", " de puesto ", regiones(mueve), ".")
+    } else {
+      "Ninguna región cambió de puesto."
+    }
   )
 }
 
@@ -135,12 +139,13 @@ informe_edicion <- function(edicion = NULL,
   fuentes   <- fuentes_indicadores(ediciones = edicion)
   repetidos <- fuentes$indicador[fuentes$repite_anterior %in% TRUE]
   paste0(
-    "El mayor aumento es el de ", mayor$region, " (", .con_signo(mayor$cambio), ") y ",
+    if (mayor$cambio > 0) "El mayor aumento es el de " else "La menor reducción es la de ",
+    mayor$region, " (", .con_signo(mayor$cambio), ") y ",
     if (menor$cambio < 0) "la mayor reducción, la de " else "el menor, el de ",
     menor$region, " (", .con_signo(menor$cambio), ").",
     if (length(repetidos)) {
-      paste0(" Sin una medición nueva en ", edicion, ", porque todas las regiones ",
-             "repiten el valor anterior: ", .enumerar(repetidos), ".")
+      paste0(" Todas las regiones repiten el valor anterior, sin una medición nueva en ",
+             edicion, ", en ", .enumerar(repetidos), ".")
     }
   )
 }
