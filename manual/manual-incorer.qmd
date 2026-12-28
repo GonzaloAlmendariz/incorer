@@ -968,6 +968,13 @@ Una tabla sin formato se guarda en Excel con el paquete writexl:
 writexl::write_xlsx(valor_tabla(2025, "SAL"), "salud.xlsx")
 ```
 
+Para insertar un gráfico en una tesis o un artículo conviene el formato PDF, que no pierde nitidez al ampliarse. Este formato usa la letra del sistema, por lo que antes se desactivan las del paquete:
+
+``` r
+letras_incore(FALSE)
+ggsave("ranking.pdf", general_barras(2025), width = 8, height = 6)
+```
+
 Los textos de cada gráfico se ajustan al tamaño del archivo o del panel de RStudio. El título y la fuente se reparten en renglones, y los nombres de las regiones se reducen si no hay espacio. Con las 25 regiones conviene un alto de 6 pulgadas o más. La ficha está diseñada para 10 × 8.6 pulgadas y en un espacio menor se reduce completa.
 
 # Referencia
