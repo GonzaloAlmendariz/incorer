@@ -212,7 +212,7 @@ function carrera() {
 function muestra() {
   const { e, r } = Q, puntajes = I.fila("GEN", "puntaje", e), puestos = I.puestosDe("GEN", e), limites = limitesDe("GEN", "puntaje"), j = I.region(r);
   globoDeRegion = globoDelCuadro;
-  return `<div class="muestra-mapa">${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa, codigos: c.w > 300 }), `Mapa del puntaje general, edición ${e}`)}<b class="anio es-grande" aria-hidden="true">${e}</b></div>
+  return `<div class="muestra-mapa">${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa, codigos: c.w > 300 && c.h > 380 }), `Mapa del puntaje general, edición ${e}`)}<b class="anio es-grande" aria-hidden="true">${e}</b></div>
     <div class="portada-carrera">${carrera()}</div>
     <div class="muestra-datos"><p class="nota">Puntaje general, edición <span class="anio">${e}</span></p><h2>${esc(D.regiones[j].n)}</h2>
       <dl class="par">${cifra("Puntaje", `<span class="vivo-puntaje">${numero(puntajes[j], 2)}</span>`, "", "es-principal")}${cifra("Puesto", `<span class="vivo-puesto">${puestos[j]}</span><small> de ${TOTAL}</small>`, "", "es-principal")}</dl>
@@ -380,7 +380,7 @@ function region() {
       <dl class="cifras">${cifra("Puntaje general", numero(general, 2), conDato(antes) ? `${conSigno(general - antes, 2)} desde ${previa}` : "Sin edición anterior", "es-principal")}
         ${cifra("Puesto", `${puesto}<small> de ${TOTAL}</small>`, conDato(puestoAntes) ? (puestoAntes === puesto ? `Mismo puesto que en ${previa}` : `${puestoAntes} en ${previa}`) : "Sin edición anterior", "es-principal")}
         ${cifra("Promedio de regiones", numero(I.promedio(puntajes), 2), `${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos ${general >= I.promedio(puntajes) ? "menos" : "más"} que ${esc(regionDe(r).n)}`, "es-principal")}</dl>
-      ${figura("posicion", (c) => dibujarPosicion(c, { puntajes, regiones: D.regiones, elegida: r, promedio: I.promedio(puntajes) }), `Puntaje general de las ${TOTAL} regiones. ${regionDe(r).n} ocupa el puesto ${puesto}`)}
+      <div class="portada-posicion" data-ayuda="posicion">${figura("posicion", (c) => dibujarPosicion(c, { puntajes, regiones: D.regiones, elegida: r, promedio: I.promedio(puntajes) }), `Puntaje general de las ${TOTAL} regiones. ${regionDe(r).n} ocupa el puesto ${puesto}`)}</div>
     </section>
     <div class="rejilla-region" data-ayuda="pilares">
       <section class="tarjeta"><header><h2>Pilares</h2><p class="nota">Cada trazo es una región. El triángulo es el promedio</p></header>

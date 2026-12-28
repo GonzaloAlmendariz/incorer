@@ -99,10 +99,8 @@ function dibujarPosicion({ w, h }, { puntajes, regiones, elegida, promedio }) {
   return svg(w, h, s, "posicion");
 }
 
-// Marca de IncoreR: el mapa del Perú con un cuadro del mismo tamaño por región. El cuadro de
-// color es la región elegida.
-const CUADROS = { TUM: [0, 0], AMZ: [2, 0], LOR: [3, 0], PIU: [0, 1], CJM: [1, 1], SNM: [2, 1], UCY: [3, 1], LAM: [0, 2], LAL: [1, 2], HCO: [2, 2], ANC: [1, 3], PAS: [2, 3], JUN: [3, 3], "LIM*": [1, 4], LIMPR: [2, 4], HVC: [3, 4], CUS: [4, 4], MDD: [5, 4], ICA: [2, 5], AYA: [3, 5], APC: [4, 5], PUN: [5, 5], AQP: [3, 6], MOQ: [4, 6], TAC: [5, 6] };
-const marcaDe = (elegida, alto = 30) => svg(Math.round((alto * 61) / 71), alto, Object.entries(CUADROS).map(([r, [x, y]]) => `<rect${r === elegida ? ' class="es-elegida"' : ""} x="${x * 10.4}" y="${y * 10.4}" width="9" height="9"/>`).join(""), "cuadros").replace(/viewBox="[^"]*"/, 'viewBox="0 0 61 71.4"');
+// Marca de IncoreR: el mapa del Perú con un cuadro del mismo tamaño por región.
+const LOGO = `<svg class="cuadros" width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><path fill="#13201f" d="M6.65 2.35h7.7v7.7h-7.7zM23.85 2.35h7.7v7.7h-7.7zM32.45 2.35h7.7v7.7h-7.7zM6.65 10.95h7.7v7.7h-7.7zM15.25 10.95h7.7v7.7h-7.7zM23.85 10.95h7.7v7.7h-7.7zM32.45 10.95h7.7v7.7h-7.7zM6.65 19.55h7.7v7.7h-7.7zM15.25 19.55h7.7v7.7h-7.7zM23.85 19.55h7.7v7.7h-7.7zM15.25 28.15h7.7v7.7h-7.7zM23.85 28.15h7.7v7.7h-7.7zM32.45 28.15h7.7v7.7h-7.7zM15.25 36.75h7.7v7.7h-7.7zM23.85 36.75h7.7v7.7h-7.7zM32.45 36.75h7.7v7.7h-7.7zM49.65 36.75h7.7v7.7h-7.7zM23.85 45.35h7.7v7.7h-7.7zM32.45 45.35h7.7v7.7h-7.7zM41.05 45.35h7.7v7.7h-7.7zM49.65 45.35h7.7v7.7h-7.7zM32.45 53.95h7.7v7.7h-7.7zM41.05 53.95h7.7v7.7h-7.7zM49.65 53.95h7.7v7.7h-7.7z"/><path fill="#c22f12" d="M41.05 36.75h7.7v7.7h-7.7z"/></svg>`;
 
 function chispa(valores, { w = 84, h = 24, limites } = {}) {
   const [min, max] = limites ?? extremos(valores);

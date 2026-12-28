@@ -41,8 +41,7 @@ small { font-size: var(--t-cuerpo); font-weight: 500; color: var(--tinta-3); }
 #app { min-height: 100vh; }
 .cabecera { display: flex; align-items: stretch; gap: var(--e-6); height: 52px; padding: 0 var(--e-6); border-bottom: 1px solid var(--linea-fuerte); }
 .cabecera a { display: flex; align-items: center; text-decoration: none; white-space: nowrap; }
-.cuadros { flex: none; fill: var(--tinta); }
-.cuadros .es-elegida { fill: var(--marca); }
+.cuadros { flex: none; }
 .cabecera .marca { gap: 10px; font-size: 21px; font-weight: 700; font-stretch: 88%; letter-spacing: -.015em; }
 .menu { display: flex; flex: 1; gap: clamp(12px, 1.35vw, 26px); }
 .menu a { position: relative; color: var(--tinta-2); font-size: 14px; font-stretch: 94%; }
@@ -249,7 +248,7 @@ svg text { font: 500 12px var(--letra); }
 .regla path { fill: none; stroke: var(--dato); stroke-width: 1.25; opacity: .62; vector-effect: non-scaling-stroke; }
 .regla i { position: absolute; bottom: 0; width: 4px; height: 18px; margin-left: -2px; background: var(--tinta); transition: left var(--m-panel) var(--curva-entra); }
 .regla b { position: absolute; bottom: -7px; margin-left: -4px; border: 4px solid transparent; border-top: 0; border-bottom: 6px solid var(--tinta-2); }
-.es-elegida .regla i, .elegida .regla i, [aria-pressed=true] .regla i, .rejilla-region .regla i { background: var(--marca); }
+.es-elegida .regla i, .elegida .regla i, .muestra-datos .regla i, [aria-pressed=true] .regla i, .rejilla-region .regla i { background: var(--marca); }
 
 /* Inicio: una lámina con el mapa, los puestos y la región elegida */
 .lamina { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .92fr); gap: var(--e-8); }
@@ -317,9 +316,10 @@ svg text { font: 500 12px var(--letra); }
 .muestra-mapa { position: relative; display: flex; min-height: 0; }
 .muestra-mapa .g-portada { min-height: 0; }
 .muestra-mapa .anio.es-grande { bottom: 0; font-size: 48px; }
-.muestra .carrera { min-height: 0; --alto-fila: 10%; }
+.muestra .carrera { min-height: 0; overflow: hidden; }
+@media (max-height: 599px) and (min-width: 761px) { .muestra .carrera { --alto-fila: 10%; } .muestra .reglas-pilares { grid-template-columns: 1fr 1fr; gap: var(--e-2) var(--e-4); } }
 .muestra-datos { display: flex; flex-direction: column; justify-content: center; gap: var(--e-3); }
-.muestra-datos h2 { font: 600 var(--t-cifra)/1.15 var(--letra-titulo); }
+.muestra-datos h2 { font-size: 40px; font-weight: 800; font-stretch: 75%; line-height: 1; }
 .muestra-datos .boton { align-self: flex-start; margin-top: var(--e-2); }
 .muestra .linea-tiempo { grid-column: 1 / -1; }
 
@@ -361,7 +361,8 @@ svg text { font: 500 12px var(--letra); }
 .portada-nombre p { margin-bottom: var(--e-2); color: var(--tinta-2); }
 .portada .cifras { justify-self: end; grid-template-columns: repeat(3, auto); }
 .portada .cifra-caja:last-child { padding-right: 0; }
-.g-posicion { grid-column: 1 / -1; height: 108px; }
+.portada-posicion { grid-column: 1 / -1; min-width: 0; }
+.g-posicion { height: 108px; }
 .posicion .base { stroke: var(--linea-control); }
 .posicion .trazo-region { cursor: pointer; }
 .posicion .trazo-region > path:not(.guia) { stroke: var(--dato); stroke-width: 1.5; }
@@ -910,7 +911,10 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .contexto-impreso { display: block; font-size: var(--t-apoyo); font-weight: 600; }
   .portada-carrera { break-inside: avoid; }
   .carrera { min-height: 0 !important; height: 500px !important; }
-  .g-brecha { flex: 1 0 290px; }
+  .g-brecha { flex: 1 0 230px; }
+  .g-brechas { height: calc(var(--filas) * 32px + 26px); }
+  .pantalla > .tarjeta { padding-bottom: var(--e-2); }
+  .pie { margin-top: var(--e-2); }
   .rejilla-panorama { grid-template: auto / minmax(0, 1.15fr) minmax(0, 1.05fr) 300px; }
   .rejilla-panorama > .tarjeta.tarjeta { position: static; grid-column: auto; grid-row: auto; align-self: stretch; order: 0; }
   .rejilla-panorama .g-mapa { flex: 1; height: auto; min-height: 500px; }

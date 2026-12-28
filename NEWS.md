@@ -1,3 +1,14 @@
+# incorer 0.10.0
+
+* IncoreR Web tiene un aspecto nuevo. El menú pasa a la parte superior y el contenido usa todo
+  el ancho. El rojo queda reservado para la región elegida.
+* Una regla de 0 a 10 con un trazo por región reemplaza las barras de puntaje: muestra el
+  puntaje y la posición frente a las demás regiones.
+* "Inicio" reúne el mapa, los puestos y la región elegida. "Región" muestra la posición de la
+  región entre las 25.
+* Los cinco colores de "Comparación" se distinguen también con daltonismo.
+* Logo nuevo: el mapa del Perú con un cuadro por región.
+
 # incorer 0.9.0
 
 Cambio de una región entre dos ediciones:
