@@ -323,8 +323,10 @@ const indicadoresPorPuesto = (e, j) =>
     .filter((i) => conDato(i.q)).sort((a, b) => a.k - b.k || b.q - a.q);
 // En el teléfono, una lista larga muestra los primeros y un botón para ver el resto
 const VISIBLES = 5;
+// Nombre de un indicador, con la base de su cifra cuando la unidad no lleva símbolo
+const nombreConBase = (i) => { const base = unidadPorHabitante(i.u ?? I.indicador(i.c).u); return `${esc(i.n)}${base ? ` <small class="base">${base}</small>` : ""}`; };
 const listaBreve = (lista, enlace, elegido = "") =>
-  `<ol class="lista-breve${lista.length > VISIBLES + 3 ? " es-larga" : ""}">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"${elegido ? ` aria-pressed="${i.c === elegido}"` : ""}><span class="nombre">${esc(i.n)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>${lista.length > VISIBLES + 3 ? `<button type="button" class="boton ver-resto" data-accion="resto">Ver ${lista.length - VISIBLES} más</button>` : ""}`;
+  `<ol class="lista-breve${lista.length > VISIBLES + 3 ? " es-larga" : ""}">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"${elegido ? ` aria-pressed="${i.c === elegido}"` : ""}><span class="nombre">${nombreConBase(i)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>${lista.length > VISIBLES + 3 ? `<button type="button" class="boton ver-resto" data-accion="resto">Ver ${lista.length - VISIBLES} más</button>` : ""}`;
 const sentidoDe = (codigo, e) => (I.sentido(codigo, e) < 0 ? "Un valor menor da más puntaje" : "Un valor mayor da más puntaje");
 
 function panelRegion(r, j, { d, m, formato, valores, puestos }) {
@@ -383,7 +385,7 @@ function region() {
       <section class="tarjeta"><header><h2>${I.nombre(pilar)}</h2><p class="nota">Indicadores del pilar</p></header>
         <div class="tabla-marco" tabindex="0" role="region" aria-label="Indicadores de ${I.nombre(pilar)}"><table class="tabla-indicadores"><thead><tr><th scope="col">Indicador</th><th scope="col" class="num">Valor</th><th scope="col">Puntaje</th><th scope="col" class="num">Puesto</th><th scope="col" class="col-chispa">Desde ${D.ediciones[0]}</th></tr></thead><tbody>${I.indicadoresDe(pilar).map((i) => {
           const q = I.fila(i.c, "puntaje", e)[j];
-          return `<tr data-k="${i.c}"><th scope="row"><a href="${esc(direccion("panorama", { d: i.c }))}">${esc(i.n)}</a></th><td class="num">${formatoDe(i.c, "valor")(I.fila(i.c, "valor", e)[j])}</td><td><span class="puntaje">${regla10(I.fila(i.c, "puntaje", e), q)}<span class="valor">${numero(q, 1)}</span></span></td><td class="num">${I.puestosDe(i.c, e)[j] ?? "s. d."}</td><td class="col-chispa">${chispa(I.serie(i.c, "puntaje", r), { limites: [0, 10] })}</td></tr>`;
+          return `<tr data-k="${i.c}"><th scope="row"><a href="${esc(direccion("panorama", { d: i.c }))}"><span>${nombreConBase(i)}</span></a></th><td class="num">${formatoDe(i.c, "valor")(I.fila(i.c, "valor", e)[j])}</td><td><span class="puntaje">${regla10(I.fila(i.c, "puntaje", e), q)}<span class="valor">${numero(q, 1)}</span></span></td><td class="num">${I.puestosDe(i.c, e)[j] ?? "s. d."}</td><td class="col-chispa">${chispa(I.serie(i.c, "puntaje", r), { limites: [0, 10] })}</td></tr>`;
         }).join("")}</tbody></table></div>${avisoEscala(pilar)}</section>
     </div>
     <div class="rejilla-dos">
@@ -553,7 +555,7 @@ function tarjetaDiferencia(elegidas) {
     <div class="diferencia-partes"><div><p class="cambio-total"><b>${numero(Math.abs(x.total), 2)}</b><span class="nota">puntos ${esc(sentido)}</span></p>
       <ul class="aportes${unLado ? " es-un-lado" : ""}">${pilares.map((f) => `<li data-k="${f.p}"><button type="button" data-h="${esc(aqui({ d: f.p }))}" data-reemplazar><span class="nombre">${I.nombre(f.p)}</span><span class="eje-aporte">${barra(f.aporte, tope, f.aporte < 0 ? b.color : a.color)}</span><span class="valor">${numero(Math.abs(f.aporte), 2)}</span></button></li>`).join("")}</ul></div>
       ${lista(a, aFavor)}${lista(b, enContra)}</div>
-    <p class="nota">Puntos del puntaje general. Cada pilar aporta la sexta parte de su diferencia y la reparte entre sus indicadores. Es un cálculo propio, no del IPE.${ajustado.length ? ` En ${ajustado.join(" y ")} se usa la escala del puntaje general, distinta de la publicada en ${e}.` : ""}</p>${figura("diferencia", (c) => dibujarDiferencia(c, { a, b, pilares: conNombre(pilares), aFavor: conNombre(aFavor), enContra: conNombre(enContra) }), "Diferencia entre dos regiones")}</section>`;
+    <p class="nota">Puntos del puntaje general. La diferencia se calcula con todos los decimales, por lo que puede no coincidir con la resta de los puntajes redondeados. Cada pilar aporta la sexta parte de su diferencia y la reparte entre sus indicadores. Es un cálculo propio, no del IPE.${ajustado.length ? ` En ${ajustado.join(" y ")} se usa la escala del puntaje general, distinta de la publicada en ${e}.` : ""}</p>${figura("diferencia", (c) => dibujarDiferencia(c, { a, b, pilares: conNombre(pilares), aFavor: conNombre(aFavor), enContra: conNombre(enContra) }), "Diferencia entre dos regiones")}</section>`;
 }
 
 // Relación --------------------------------------------------------------------------

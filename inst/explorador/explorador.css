@@ -71,6 +71,7 @@ summary::-webkit-details-marker { display: none; }
 .mas-detalle[open] > .mas-contenido { padding-top: var(--e-5); }
 aside .mas-detalle { margin-top: var(--e-4); }
 aside .mas-contenido { gap: var(--e-3); }
+.base { color: var(--tinta-2); font-size: var(--t-nota); font-weight: 400; }
 .pilares-elegida { display: grid; align-content: start; gap: var(--e-1); }
 .pilares-elegida .reglas-pilares { margin-top: var(--e-2); }
 .grupo-menu { display: contents; }
