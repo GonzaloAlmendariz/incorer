@@ -88,7 +88,7 @@ function marco() {
   const paso = (n, nombre, i) => { const otra = D.ediciones[k + i]; return `<button type="button" class="boton es-icono es-plano" ${otra ? `data-h="${esc(aqui({ e: otra }))}" data-reemplazar aria-label="Edición ${otra}"` : `disabled aria-label="${nombre}" title="${i < 0 ? "Es la primera edición" : "Es la edición más reciente"}"`}>${icono(n, 18)}</button>`; };
   const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"]];
   const vista = VISTAS[p](), presentes = (RECORRIDOS[p] ?? []).filter((x) => vista.includes(`data-ayuda="${x.en}"`)), pasos = presentes.length > 1 && presentes;
-  return `<header class="cabecera"><a class="marca" href="#/inicio" aria-label="IncoreR Web, ir al inicio">${LOGO}<span>IncoreR</span></a><nav class="menu" aria-label="Pantallas">${GRUPOS_MENU.map(([nombre, ids]) => nombre === "Análisis" ? `<details class="grupo-analisis" data-k="g-${ids[0]}"><summary${ids.includes(p) ? ' class="es-actual"' : ""}>${nombre}${icono("baja", 14)}</summary><div class="lista-analisis">${ids.map((id) => PANTALLAS.find((x) => x.id === id)).map((x) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}><b>${x.n}</b><span>${x.t}</span></a>`).join("")}</div></details>` : `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}">` : ">"}${ids.map((id) => enlace(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}</nav><a class="externo boton" href="${SITIO}" target="_blank" rel="noopener">Web del autor</a></header>
+  return `<header class="cabecera"><a class="marca" href="#/inicio" aria-label="IncoreR Web, ir al inicio">${LOGO}<span>IncoreR</span></a><nav class="menu" aria-label="Pantallas">${GRUPOS_MENU.map(([nombre, ids]) => nombre === "Análisis" ? `<details class="grupo-analisis" data-k="g-${ids[0]}"><summary${ids.includes(p) ? ' class="es-actual"' : ""}>${nombre}${icono("baja", 14)}</summary><div class="lista-analisis">${ids.map((id) => PANTALLAS.find((x) => x.id === id)).map((x) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}>${miniatura(x.id)}<b>${x.n}</b><span>${x.t}</span></a>`).join("")}</div></details>` : `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}">` : ">"}${ids.map((id) => enlace(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}</nav><a class="externo boton" href="${SITIO}" target="_blank" rel="noopener">Web del autor</a></header>
     <div class="cuerpo"><div class="encabezado"><div class="titulo-pantalla"><h1>${p === "inicio" ? `<span class="es-completa">Índice de Competitividad Regional del Perú</span><span class="es-breve">INCORE</span>` : pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve"><span class="es-prescindible">Fuente: </span>${esc(D.fuente.match(/INCORE \d+/)?.[0] ?? "INCORE")}, IPE</span><i>Citar</i></button></div><p class="contexto-impreso">${p === "acerca" ? "" : `${p === "panorama" ? `${esc(I.nombre(Q.d))}. ` : ""}Edición ${e}`}</p>
       <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar, ${ATAJO}" aria-keyshortcuts="Control+K Meta+K">${icono("buscar", 18)}<span>Buscar</span><kbd aria-hidden="true">${ATAJO}</kbd></button>
         <div class="edicion">${paso("atras", "Edición anterior", -1)}<label><span>Edición</span><select data-q="e" data-reemplazar>${opciones(D.ediciones.map((x) => [String(x), String(x)]).reverse(), e)}</select></label>${paso("adelante", "Edición siguiente", 1)}</div>
@@ -112,6 +112,7 @@ function pintar() {
   if (Q.p === "muestra") mirilla.observe(app);
   if (enPelicula()) { if (Q.p === "muestra" && !pelicula.vista) dibujarCuadro(pelicula.t = I.edicion(Q.e)); else rodar(cambia ? 0 : pelicula.t, I.edicion(Q.e)); }
   if (cambia) animarEntrada();
+  iniciarLamina();
   const pantalla = PANTALLAS.find((x) => x.id === Q.p)?.n ?? "";
   document.title = ["inicio", "muestra"].includes(Q.p) ? "IncoreR Web" : `${Q.p === "region" ? regionDe(Q.r).n : pantalla}, IncoreR Web`;
   // Al cambiar de pantalla, el teclado y el lector de pantalla siguen desde el contenido
@@ -213,6 +214,9 @@ function descargar(archivo, nombre) {
 }
 
 const ACCIONES = {
+  repetir: () => mostrarPaso(0, true),
+  explicacion: alternarExplicacion,
+  controles() { controlesCompletos = !controlesCompletos; pintar(); },
   buscar: abrirBuscador,
   resto(boton) {
     const lista = boton.previousElementSibling, primero = lista.children[VISIBLES];
@@ -220,7 +224,7 @@ const ACCIONES = {
     primero?.querySelector("button").focus();
   },
   mas() {
-    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"].map((id) => `<a href="${esc(direccion(id))}">${icono(id)}<span>${PANTALLAS.find((x) => x.id === id).n}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
+    dialogo("es-hoja", `<header><h2>Más</h2><button type="button" class="boton es-icono es-plano" data-cerrar aria-label="Cerrar">${icono("cerrar", 18)}</button></header><div class="opciones">${["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"].map((id) => PANTALLAS.find((x) => x.id === id)).map((x) => `<a href="${esc(direccion(x.id))}">${x.t ? miniatura(x.id) : icono(x.id)}<span>${x.n}${x.t ? `<small>${x.t}</small>` : ""}</span></a>`).join("")}<button type="button" data-ver-codigo>${icono("codigo")}<span>Código de R</span></button></div>`, "Más")
       .querySelector("[data-ver-codigo]").addEventListener("click", (ev) => { ev.target.closest("dialog").close(); ACCIONES.codigo(); });
   },
   codigo() {
@@ -309,6 +313,8 @@ document.addEventListener("click", (ev) => {
   const destino = t.closest("[data-h]");
   if (destino && !destino.disabled) return ir(destino.dataset.h, { reemplazar: "reemplazar" in destino.dataset });
   const accion = t.closest("[data-accion]");
+  const paso = t.closest("[data-paso]");
+  if (paso) return mostrarPaso(Number(paso.dataset.paso));
   if (accion) return ACCIONES[accion.dataset.accion](accion);
   const recorrido = t.closest("[data-recorrido]");
   if (recorrido) return iniciarRecorrido(RECORRIDOS[recorrido.dataset.recorrido]);
@@ -374,8 +380,8 @@ document.addEventListener("focusin", (ev) => { if (!ev.target.closest(".grupo-an
 const mostrarDetalle = (todo) => document.querySelectorAll("[data-mas]").forEach((n) => { n.open = todo || abiertos.has(n.dataset.mas); });
 // La hoja mide siempre lo mismo: los gráficos se redibujan con ese ancho y no con el de la ventana
 addEventListener("afterprint", () => { mostrarDetalle(false); graficos(); });
-matchMedia("print").addEventListener("change", (ev) => { if (ev.matches) { mostrarDetalle(true); graficos(); } });
-addEventListener("beforeprint", () => { mostrarDetalle(true); entrada.disconnect(); terminarPelicula(); graficos(); document.getAnimations().forEach((a) => a.finish()); });
+matchMedia("print").addEventListener("change", (ev) => { if (ev.matches) { mostrarDetalle(true); terminarLamina(); graficos(); } });
+addEventListener("beforeprint", () => { mostrarDetalle(true); entrada.disconnect(); terminarPelicula(); terminarLamina(); graficos(); document.getAnimations().forEach((a) => a.finish()); });
 
 // Pantalla elegida con explorar_incore(). Una dirección con estado tiene prioridad.
 if (!location.hash && D.inicio) history.replaceState(null, "", D.inicio);

@@ -1,3 +1,15 @@
+# incorer 0.14.0
+
+* Las cinco pantallas de "Análisis" empiezan con una explicación: la definición y una figura
+  animada de tres a cinco pasos, con los datos de la región elegida. Se puede repetir, ver un paso
+  a la vez u ocultar.
+* "Análisis" muestra menos datos al abrir. "Matriz" empieza con los seis pilares y agrega su
+  lectura en palabras, "Simulador" empieza con los tres indicadores de menor puntaje, y el resto
+  pasa a "Más detalle".
+* "Ponderación" incluye un gráfico que une el puesto publicado de cada región con el que resulta
+  de los pesos elegidos. El rango de puestos pasa a "Más detalle".
+* El menú "Análisis" e "Inicio" incluyen una figura y una descripción de cada pantalla.
+
 # incorer 0.13.0
 
 * "Comparación" empieza con dos regiones: puntaje y puesto de cada una, el pilar en el que más se

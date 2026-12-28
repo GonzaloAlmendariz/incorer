@@ -283,6 +283,16 @@ function dibujarRangos({ w, h }, { filas, elegida, cambiado }) {
   }).join(""), "rangos");
 }
 
+// Puesto publicado a la izquierda y puesto con otros pesos a la derecha
+function dibujarPendiente({ w, h }, { filas, elegida }) {
+  const n = filas.length, arriba = 26, paso = (h - arriba) / n, y = (p) => arriba + paso * (p - 0.5), lado = Math.min(170, w * 0.34), [xa, xb] = [lado, w - lado];
+  const lineas = [...filas].sort((a, b) => (a.r === elegida) - (b.r === elegida) || Math.abs(a.puesto - a.nuevo) - Math.abs(b.puesto - b.nuevo)).map((f) => {
+    const d = f.puesto - f.nuevo, clase = `${d > 0 ? " es-alza" : d < 0 ? " es-baja" : ""}${f.r === elegida ? " es-elegida" : ""}`;
+    return `<g data-k="${f.r}" data-r="${f.r}" class="pendiente${clase}"><path class="zona" d="M0 ${y(f.puesto)}H${xa}L${xb} ${y(f.nuevo)}H${w}" stroke-width="${paso}"/><path class="trazo" d="M${xa} ${y(f.puesto)}L${xb} ${y(f.nuevo)}"/><circle cx="${xa}" cy="${y(f.puesto)}" r="3.5"/><circle cx="${xb}" cy="${y(f.nuevo)}" r="3.5"/><text class="rotulo" x="${xa - 12}" y="${y(f.puesto) + 4}" text-anchor="end">${esc(f.n)}<tspan class="cifra" dx="8">${f.puesto}</tspan></text><text class="rotulo" x="${xb + 12}" y="${y(f.nuevo) + 4}"><tspan class="cifra">${f.nuevo}</tspan><tspan dx="8">${esc(f.n)}</tspan></text></g>`;
+  }).join("");
+  return svg(w, h, `<text class="eje" x="${xa - 12}" y="12" text-anchor="end">Puesto publicado</text><text class="eje" x="${xb + 12}" y="12">${w < 520 ? "Puesto nuevo" : "Con los pesos elegidos"}</text>${lineas}`, "pendiente");
+}
+
 // Brecha inicial y final de cada dato, desde cero
 function dibujarBrechas({ w, h }, { filas, elegida }) {
   const breve = w < 560, izquierda = breve ? 0 : Math.min(300, w * 0.36), derecha = 58, pie = 26, paso = (h - pie) / filas.length;

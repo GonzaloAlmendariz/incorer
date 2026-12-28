@@ -150,11 +150,11 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, definición del indicador e indicadores que explican el cambio del promedio |
 | Región | Pilares, indicadores, resumen en una página, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Diferencias entre dos regiones, por pilar y por indicador, y evolución de hasta cinco |
-| Matriz | Puntaje de todas las regiones en cada pilar e indicador |
+| Matriz | Puntaje de todas las regiones en cada pilar e indicador, y su lectura en palabras |
 | Relación | Dispersión de dos indicadores, correlación, región con más influencia en ella e indicadores más asociados |
 | Simulador | Puntaje y puesto de una región si cambian sus indicadores, y valor necesario para subir un puesto |
 | Brechas | Distancia entre las regiones con mayor y menor puntaje, por pilar e indicador |
-| Ponderación | Puntaje y puesto con otros pesos para los pilares, y rango de puestos de cada región |
+| Ponderación | Puesto de las regiones con otros pesos para los pilares, y rango de puestos de cada una |
 | Datos | Tabla ordenable y descarga en CSV |
 | Acerca del índice | Usos, cálculo, regiones, condiciones del IPE y cita de los datos |
 
@@ -170,7 +170,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 
 ![Pantalla Ponderación de IncoreR Web](explorador-ponderacion.png){fig-alt="Pantalla Ponderación de IncoreR Web"}
 
-Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. En Región, Panorama, Comparación, Relación y Ponderación, el botón "Más detalle" abre las tablas y los cálculos adicionales. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
+Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. Las pantallas del menú "Análisis" (Matriz, Relación, Brechas, Simulador y Ponderación) empiezan con una explicación animada por pasos, con los datos de la región elegida. El botón "Ocultar la explicación" la cierra. El botón "Más detalle" abre las tablas y los cálculos adicionales. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
 
 En "Región", el botón "Resumen en una página" reúne en una hoja A4 el puntaje, el puesto, los pilares, la evolución y los indicadores con mejor y peor puesto, cada uno con su definición y el valor nacional. La hoja incluye la fuente y se puede imprimir, guardar en PDF, descargar como imagen o compartir desde el teléfono.
 
