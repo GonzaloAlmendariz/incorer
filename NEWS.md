@@ -97,6 +97,8 @@ Correcciones:
   puestos pueden diferir de los del informe de cada año. Se explica en `incore_base()`,
   en el manual, en los informes y en "Acerca del índice".
 * Si un indicador no tiene dato en la edición pedida, el error indica en cuáles lo tiene.
+* Con una ruta relativa, como `incore_base("INCORE_2026.xlsx")`, los informes no encontraban
+  la base.
 * `incore_actualizar()` borraba la copia guardada antes de descargar la nueva. Ahora la
   reemplaza solo si la descarga termina, y sin conexión la conserva.
 * Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las

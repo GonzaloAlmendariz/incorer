@@ -52,6 +52,8 @@
   rmarkdown::render(
     file.path(taller, plantilla), output_format = formato, output_file = salida,
     params = c(params, dispositivo = if (con_letras) "ragg_png" else "png"),
+    # Las rutas relativas se leen desde la carpeta de trabajo y no desde la temporal.
+    knit_root_dir = getwd(),
     envir = new.env(parent = asNamespace("incorer")), quiet = TRUE
   )
   if (isTRUE(abrir)) utils::browseURL(salida)

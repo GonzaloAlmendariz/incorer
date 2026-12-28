@@ -72,7 +72,8 @@ incore_base <- function(base = NULL) {
     if (!.es_url(base) && !file.exists(base)) {
       stop("No existe el archivo '", base, "'.", call. = FALSE)
     }
-    nueva <- base
+    # Con la ruta completa, la base se encuentra aunque cambie la carpeta de trabajo.
+    nueva <- if (.es_url(base)) base else normalizePath(base, winslash = "/")
   }
   anterior <- .incorer$base
   .incorer$base <- nueva
