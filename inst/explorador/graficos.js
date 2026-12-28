@@ -3,7 +3,7 @@
 
 const TONOS = ["#e2ebe8", "#a9c9c4", "#5d9c97", "#1f6564", "#0a3437"]; // de menor a mayor
 const SIN_DATO = "#eceeed";
-const COLORES = ["#c22f12", "#2f8a86", "#d39a12", "#3c4390", "#8b9896"]; // regiones comparadas
+const COLORES = ["#c22f12", "#2f8a86", "#d39a12", "#3c4390", "#6d2147"]; // regiones comparadas
 const COLOR_BAJO = "#a86400"; // regiones con menor puntaje, en las brechas
 const COLOR_ALTO = "#10474a"; // regiones con mayor puntaje, en las brechas
 
