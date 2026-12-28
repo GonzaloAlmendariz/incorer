@@ -10,11 +10,16 @@ permissions: read-all
 
 jobs:
   R-CMD-check:
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.config.os }}
+    name: ${{ matrix.config.os }}, ggplot2 ${{ matrix.config.ggplot2 }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        config:
+          - {os: ubuntu-latest, ggplot2: actual}
+          - {os: windows-latest, ggplot2: actual}
+          # La versión 4.0 cambió los gráficos por dentro y muchos equipos tienen la 3.5.
+          - {os: ubuntu-latest, ggplot2: 3.5.2, extra: "ggplot2@3.5.2"}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -26,7 +31,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck, ${{ matrix.config.extra }}
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:

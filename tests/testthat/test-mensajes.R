@@ -32,6 +32,7 @@ test_that("una región en el lugar de la edición indica cómo escribirla", {
 })
 
 test_that("un argumento que falta se nombra en español", {
+  skip_if_not_installed("patchwork")
   usar_base_sintetica()
   expect_error(ficha_region(), "`region` debe ser una sola región")
   expect_error(diferencia_regiones(2025, "Puno"), "`otra` debe ser una sola región")
@@ -61,4 +62,12 @@ test_that("los mensajes explican usar_codigos y concuerdan en número", {
 test_that("GEN equivale a omitir el pilar en las brechas", {
   usar_base_sintetica()
   expect_equal(brecha_regiones(2020:2025, "GEN"), brecha_regiones(2020:2025))
+})
+
+test_that("un indicador sin dato en la edición indica en cuáles lo tiene", {
+  base <- base_sintetica()
+  base$Valor[base$Edición < 2023 & grepl("^4\\.2", base$Indicador)] <- NA
+  incore_base(base)
+  withr::defer(incore_base("inicial"))
+  expect_error(indc_barras(2020, "SAL2"), "Tiene dato en 2023 a 2025\\.$")
 })

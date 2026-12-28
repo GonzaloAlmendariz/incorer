@@ -4,6 +4,16 @@
 # lo que lee un lector de pantalla. Se calcula al pedirlo, así que incluye los cambios de
 # título que se hagan después.
 
+# Desde ggplot2 4.0 el texto puede ser una función del gráfico. En las versiones anteriores
+# se registra al cargar el paquete un método de get_alt_text().
+
+.ggplot2_4 <- function() utils::packageVersion("ggplot2") >= "4.0.0"
+
+.get_alt_text_incore <- function(p, ...) {
+  propio <- p$labels[["alt"]]
+  if (is.null(propio)) .texto_alternativo(p) else propio
+}
+
 .tipos_grafico <- c(
   GeomSf = "Mapa", GeomDensityRidges = "Distribuciones", GeomBoxplot = "Cajas",
   GeomViolin = "Densidades", GeomTile = "Mapa de calor", GeomRaster = "Mapa de calor",

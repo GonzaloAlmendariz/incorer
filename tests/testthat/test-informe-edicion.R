@@ -1,4 +1,5 @@
 test_that("informe_edicion() genera la página con todas las secciones", {
+  skip_if_not_installed("patchwork")
   skip_if_not_installed("rmarkdown")
   skip_if_not(rmarkdown::pandoc_available("2.0"))
   usar_base_sintetica()
