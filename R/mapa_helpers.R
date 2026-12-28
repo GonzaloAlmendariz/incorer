@@ -70,8 +70,8 @@
 
   # ---- Regiones ----
   p <- ggplot2::ggplot(mapa) +
-    ggplot2::geom_sf(ggplot2::aes(fill = .data$valor), colour = "white",
-                     linewidth = 0.4) +
+    ggplot2::geom_sf(ggplot2::aes(fill = .data$valor),
+                     colour = .color[["limite"]], linewidth = 0.35) +
     .escala_continua(paleta, limites, titulo_escala)
   # El contorno de las regiones resaltadas va encima de los límites.
   resaltadas <- .resaltadas(resaltar, con_dato$region, usar_codigos)

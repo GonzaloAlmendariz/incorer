@@ -11,6 +11,7 @@
   tenue       = "#C5CFCD",  # líneas de contexto
   suave       = "#E3E9E7",  # cuadrícula
   fondo       = "#EDF1F0",
+  limite      = "#0A2B2E",  # límites entre regiones en los mapas
   tinta       = "#13201F",  # textos y líneas de referencia
   tinta2      = "#41514F",  # ejes y subtítulos
   tinta3      = "#586866"   # notas
@@ -53,7 +54,7 @@
 .colores_continuos <- function(paleta) {
   switch(
     paleta,
-    incorer = c("#E2EBE8", "#A9C9C4", "#5D9C97", "#1F6564", "#0A3437"),
+    incorer = c("#CFE0DC", "#9FC4BF", "#5D9C97", "#3E807D", "#1F6564"),
     blues = c("#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#3182BD",
               "#08519C"),
     greens = c("#F7FCF5", "#E5F5E0", "#C7E9C0", "#A1D99B", "#74C476", "#31A354",

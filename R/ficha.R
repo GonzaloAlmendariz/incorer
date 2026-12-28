@@ -195,7 +195,7 @@ grid.draw.incore_ficha <- function(x, recording = TRUE) {
   area <- as.numeric(sum(sf::st_area(sf::st_geometry(mapa)[mapa$propia])))
   mapita <- ggplot2::ggplot(mapa) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$propia),
-                     colour = "white", linewidth = 0.25) +
+                     colour = .color[["limite"]], linewidth = 0.2) +
     # Las regiones de menos de 17 000 km2 se ubican por el anillo.
     if (area < 1.7e10) {
       ggplot2::geom_point(data = punto, ggplot2::aes(.data$x, .data$y),
