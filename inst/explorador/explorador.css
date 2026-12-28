@@ -195,12 +195,14 @@ h3 { margin: var(--e-5) 0 var(--e-2); font-size: var(--t-apoyo); font-weight: 60
 
 /* Mapa y gráficos */
 svg text { font: 500 12px var(--letra); }
-.area { stroke: var(--superficie); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill var(--m-panel); }
+.area { stroke: #0a2b2e; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill var(--m-panel); }
 .g-portada .area { transition: none; }
 .area.es-atenuada, .codigo.es-atenuada { opacity: .28; }
-.area.es-sobre { stroke: var(--tinta); stroke-width: 1.5; }
+.area.es-sobre { stroke: var(--tinta); stroke-width: 2.25; }
 .area.es-elegida { stroke: var(--marca); stroke-width: 2.5; }
 .codigos { pointer-events: none; text-anchor: middle; }
+.codigos text { font-stretch: 80%; letter-spacing: 0; }
+.codigos .guia { stroke: var(--tinta); stroke-width: .8; }
 .guia { stroke: var(--linea-control); stroke-width: 1; fill: none; }
 .cuadricula { stroke: var(--linea); stroke-width: 1; }
 .eje { fill: var(--tinta-3); }
@@ -355,7 +357,7 @@ svg text { font: 500 12px var(--letra); }
 /* Región */
 .portada { display: grid; grid-template-columns: 108px auto minmax(0, 1fr) auto; align-items: end; gap: var(--e-5) var(--e-7); padding: 0; border: 0; }
 .g-ubicacion { height: 150px; }
-.g-ubicacion .area { fill: var(--dato-suave); stroke: var(--superficie); stroke-width: .5; }
+.g-ubicacion .area { fill: var(--dato-suave); stroke-width: .6; }
 .g-ubicacion .area.es-elegida { fill: var(--marca); stroke: var(--marca); }
 .portada-nombre h2 { white-space: nowrap; font-size: clamp(52px, 6vw, 108px); font-weight: 700; font-stretch: 70%; line-height: .86; letter-spacing: -.025em; }
 .portada-nombre p { margin-bottom: var(--e-2); color: var(--tinta-2); }

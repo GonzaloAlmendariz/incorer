@@ -1,7 +1,7 @@
 // Gráficos en SVG. Cada función devuelve el dibujo para el ancho y el alto reales
 // de su marco, de modo que la letra mantiene su tamaño.
 
-const TONOS = ["#e2ebe8", "#a9c9c4", "#5d9c97", "#1f6564", "#0a3437"]; // de menor a mayor
+const TONOS = ["#cfe0dc", "#9fc4bf", "#5d9c97", "#3e807d", "#1f6564"]; // de menor a mayor
 const SIN_DATO = "#eceeed";
 const COLORES = ["#c22f12", "#2f8a86", "#d39a12", "#3c4390", "#6d2147"]; // regiones comparadas
 const COLOR_BAJO = "#a86400"; // regiones con menor puntaje, en las brechas
@@ -122,7 +122,7 @@ function trazo(puntos) {
 }
 
 // Regiones costeras o angostas: el código va en el mar, unido con una línea
-const EN_EL_MAR = { TUM: [-44, -14], LAM: [-52, 6], LAL: [-50, 12], LIMPR: [-66, -12], "LIM*": [-56, 14], MOQ: [-64, 26], TAC: [-36, 40] };
+const EN_EL_MAR = { TUM: [-44, -14], LAM: [-52, 6], LAL: [-50, 12], LIMPR: [-70, 16], "LIM*": [-50, -8], MOQ: [-64, 26], TAC: [-36, 40] };
 const EN_EL_MAR_CHICO = { ICA: [-38, 8], ANC: [-40, 6] }; // no caben en un mapa pequeño
 
 function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codigos = true, regiones, mapa }) {
