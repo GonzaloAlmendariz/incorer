@@ -78,8 +78,8 @@ h1 { font: 650 var(--t-titulo)/1.2 var(--letra-titulo); font-stretch: 88%; lette
 .boton.es-principal { background: var(--marca); border-color: var(--marca); color: #fff; }
 .boton.es-principal:hover { background: var(--marca-fuerte); }
 .boton.es-icono { width: var(--alto-control); padding: 0; }
-.boton.es-plano { background: none; border-color: transparent; }
-.boton.es-plano:hover { background: var(--superficie-2); }
+.boton.es-icono.es-plano { background: none; border-color: transparent; }
+.boton.es-icono.es-plano:hover { background: var(--superficie-2); }
 .boton:disabled { color: var(--tinta-3); cursor: default; opacity: .55; }
 .boton:disabled:hover { background: none; }
 :is(.resultado > header, .controles) .boton:disabled { visibility: hidden; }
