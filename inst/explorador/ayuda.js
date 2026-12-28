@@ -28,6 +28,7 @@ const RECORRIDOS = {
     { en: "rangos", titulo: "Rango de puestos", texto: "La franja va del mejor puesto al más bajo que alcanza cada región cuando cambian los pesos. Una franja ancha indica un puesto que depende de los pesos." },
     { en: "pesos", titulo: "Peso de los pilares", texto: "Cada control va de 0, que deja fuera el pilar, a 3. El porcentaje es su parte en el puntaje general." },
     { en: "elegida", titulo: "Región elegida", texto: "Puntaje y puesto con los pesos de arriba, junto a los publicados. También se elige una región al pulsar su fila en el gráfico." },
+    { en: "metodos", titulo: "Otros métodos de cálculo", texto: "Cada fila cambia una sola decisión del índice y muestra el puesto que tendría la región elegida." },
   ],
   simulador: [
     { en: "controles", titulo: "Valores de los indicadores", texto: "Cada control va del valor que recibe 0 puntos al que recibe 10. La marca indica el valor publicado." },

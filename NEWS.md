@@ -12,6 +12,15 @@ Cambio de una región entre dos ediciones:
 * IncoreR Web muestra ese reparto en "Región", con los cinco indicadores que más
   sumaron y los cinco que más restaron. La pantalla tiene un recorrido de ayuda.
 
+Dependencia del método de cálculo:
+
+* `comparar_metodos()` calcula el puesto de cada región con otras decisiones: media
+  geométrica, puntuación z, mínimo y máximo, orden, y sin cada uno de los
+  indicadores. `general_metodos()` dibuja el rango de puestos. En IncoreR Web está al
+  final de "Ponderación".
+* `consistencia_pilares()` indica si los indicadores de un pilar se mueven juntos, con
+  el alfa de Cronbach y la correlación de cada indicador con su pilar.
+
 Correcciones:
 
 * La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural

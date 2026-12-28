@@ -542,6 +542,10 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rejilla-ponderacion { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: var(--e-4); }
 .rejilla-ponderacion > .tarjeta { display: flex; flex-direction: column; }
 .rejilla-ponderacion > * { min-width: 0; }
+.tabla-metodos .es-distinto { color: var(--marca); font-weight: 600; }
+.tabla-metodos :is(th, td):first-child { padding-left: var(--e-3); }
+.tabla-metodos :is(th, td):last-child { padding-right: var(--e-3); }
+.tabla-metodos small.es-telefono { display: none; }
 .columna { display: grid; grid-template-rows: auto 1fr; gap: var(--e-4); }
 .pesos { margin-top: var(--e-3); }
 .pesos > li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 0 var(--e-3); padding: var(--e-2) 0; }
@@ -831,6 +835,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tabla-comparacion { min-width: 0; table-layout: auto; }
   .tabla-comparacion :is(th, td) { padding-left: 6px; padding-right: 6px; }
   .tabla-comparacion :is(th, td):last-child { display: none; }
+  .tabla-metodos .col-detalle { display: none; }
+  .tabla-metodos small.es-telefono { display: block; margin-top: 2px; font-weight: 400; color: var(--tinta-3); font-size: var(--t-nota); }
   .diferencia-partes { grid-template-columns: minmax(0, 1fr); }
   .par-regiones { width: 100%; }
   .diferencia { position: relative; }

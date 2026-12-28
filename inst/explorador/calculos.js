@@ -193,6 +193,29 @@ function crearIndice(datos) {
     const previos = fila(codigo, "valor", antes), pares = fila(codigo, "valor", luego).map((v, i) => [v, previos[i]]).filter(([v, w]) => conDato(v) && conDato(w));
     return pares.length > 0 && pares.every(([v, w]) => Math.abs(v - w) < 1e-6);
   };
+  // Puesto de cada región con otras formas de calcular el índice, como en comparar_metodos()
+  const metodos = new Map();
+  const metodosDe = (e) => {
+    if (metodos.has(e)) return metodos.get(e);
+    const usa = pilaresCoherentes(e, datos.regiones[0].c).some((x) => x.ajustado) ? conEscalaHabitual : (c) => fila(c, "puntaje", e);
+    const grupos = pilares.map((p) => indicadoresDe(p).map((i) => usa(i.c, e)).filter((f) => f.some(conDato))).filter((g) => g.length);
+    const porPilar = (gs) => gs.map((g) => datos.regiones.map((_, i) => promedio(g.map((f) => f[i]))));
+    const junta = (gs, resumen = promedio) => { const p = porPilar(gs); return puestos(datos.regiones.map((_, i) => resumen(p.map((f) => f[i])))); };
+    const cada = (f) => grupos.map((g) => g.map(f));
+    const z = (f) => { const v = f.filter(conDato), m = promedio(v), s = Math.sqrt(v.reduce((t, x) => t + (x - m) ** 2, 0) / (v.length - 1)); return f.map((x) => (conDato(x) ? (s < MARGEN ? 0 : (x - m) / s) : null)); };
+    const extremos = (f) => { const v = f.filter(conDato), a = Math.min(...v), b = Math.max(...v); return f.map((x) => (conDato(x) ? (b - a < MARGEN ? 0 : (x - a) / (b - a)) : null)); };
+    // Posición de menor a mayor puntaje. Los empates reciben la posición promedio.
+    const orden = (f) => f.map((x) => (conDato(x) ? f.filter((o) => conDato(o) && o < x).length + (f.filter((o) => o === x).length + 1) / 2 : null));
+    const sinUno = grupos.flatMap((g, k) => g.map((_, n) => junta(grupos.map((h, l) => (l === k ? h.filter((_, m) => m !== n) : h)).filter((h) => h.length))));
+    const salida = {
+      publicado: junta(grupos), geometrica: junta(grupos, (v) => Math.exp(promedio(v.map((x) => Math.log(Math.max(x, 1e-6)))))),
+      z: junta(cada(z)), extremos: junta(cada(extremos)), orden: junta(cada(orden)),
+      sinUno: datos.regiones.map((_, i) => ({ mejor: Math.min(...sinUno.map((p) => p[i])), menor: Math.max(...sinUno.map((p) => p[i])) })),
+    };
+    salida.rango = datos.regiones.map((_, i) => { const v = [salida.publicado[i], salida.geometrica[i], salida.z[i], salida.extremos[i], salida.orden[i], salida.sinUno[i].mejor, salida.sinUno[i].menor]; return { mejor: Math.min(...v), menor: Math.max(...v) }; });
+    metodos.set(e, salida);
+    return salida;
+  };
   // Promedio de las n regiones con mayor y con menor puntaje en cada edición, como en brecha_regiones().
   // Usa los indicadores con dato en todas las ediciones y una misma escala.
   const brechas = (desde, hasta, n = 5) => {
@@ -218,7 +241,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, repite,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, repite, metodosDe,
     indicador: (c) => porCodigo.get(c),
   };
 }

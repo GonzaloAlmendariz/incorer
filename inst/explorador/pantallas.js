@@ -46,7 +46,7 @@ const PANTALLAS = [
   { id: "relacion", n: "Relación", alias: "dispersión correlación" },
   { id: "brechas", n: "Brechas", alias: "desigualdad entre regiones diferencia convergencia distancia" },
   { id: "simulador", n: "Simulador", alias: "escenario simular puntaje" },
-  { id: "ponderacion", n: "Ponderación", alias: "pesos de los pilares sensibilidad robustez rango de puestos ponderar" },
+  { id: "ponderacion", n: "Ponderación", alias: "pesos de los pilares métodos de cálculo media geométrica sensibilidad robustez rango de puestos ponderar" },
   { id: "datos", n: "Datos", alias: "tabla descargar csv" },
   { id: "acerca", n: "Acerca del índice", breve: "Acerca de", alias: "metodología cálculo fuentes autor licencia citar cita condiciones usos" },
 ];
@@ -673,6 +673,25 @@ function rangosDe(e, k = "50") {
 }
 const textoRango = (x) => (x.mejor === x.menor ? `${x.mejor}` : `${x.mejor} a ${x.menor}`);
 
+// Puesto de la región elegida con otras formas de calcular el índice
+function tarjetaMetodos(e, r) {
+  const m = I.metodosDe(e), j = I.region(r), n = regionDe(r).n, distintos = (l) => l.filter((p, i) => p !== m.publicado[i]).length;
+  const fijas = m.rango.filter((x) => x.mejor === x.menor).length, amplitud = Math.max(...m.rango.map((x) => x.menor - x.mejor)), mayores = I.orden("GEN", e).filter((i) => m.rango[i].menor - m.rango[i].mejor === amplitud);
+  const filas = [
+    ["Publicado", "Límites fijos para cada indicador y promedio simple de los seis pilares", m.publicado[j], null],
+    ["Media geométrica", "Un pilar alto compensa solo en parte a uno bajo", m.geometrica[j], distintos(m.geometrica)],
+    ["Puntuación z", "Cada indicador se mide por su distancia al promedio, en desviaciones estándar (la distancia típica entre las regiones y su promedio)", m.z[j], distintos(m.z)],
+    ["Mínimo y máximo", "En cada indicador, la región más baja recibe 0 y la más alta, 10", m.extremos[j], distintos(m.extremos)],
+    ["Orden", "Cada indicador se reemplaza por el puesto que la región ocupa en él", m.orden[j], distintos(m.orden)],
+    ["Sin un indicador", `Se retira un indicador y se repite el cálculo con cada uno de los ${VIGENTES_EN(e)}`, textoRango(m.sinUno[j]), m.sinUno.filter((x, i) => x.mejor !== m.publicado[i] || x.menor !== m.publicado[i]).length],
+  ];
+  return `<section class="tarjeta" data-ayuda="metodos"><header><h2>Puesto con otros métodos de cálculo</h2></header>
+    <div class="tabla-marco" tabindex="0" role="region" aria-label="Puesto de ${esc(n)} con otros métodos"><table class="tabla-metodos"><thead><tr><th scope="col">Método</th><th scope="col" class="col-detalle">Diferencia con el INCORE</th><th scope="col" class="num">Puesto de ${esc(n)}</th><th scope="col" class="num">Regiones que cambian de puesto</th></tr></thead><tbody>
+      ${filas.map(([a, b, c, d]) => `<tr${d === null ? ' class="es-total"' : ""}><th scope="row">${a}<small class="es-telefono">${b}</small></th><td class="col-detalle">${b}</td><td class="num${d !== null && String(c) !== String(m.publicado[j]) ? " es-distinto" : ""}">${c}</td><td class="num">${d === null ? "" : `${d} de ${TOTAL}`}</td></tr>`).join("")}</tbody></table></div>
+    <p class="nota">${fijas ? `${plural(fijas, "región conserva", "regiones conservan")} su puesto con todos los métodos.` : "Ninguna región conserva su puesto con todos los métodos."} El mayor rango es de ${mayores.map((i) => `${esc(D.regiones[i].n)} (${textoRango(m.rango[i])})`).join(", ").replace(/, (?=[^,]*$)/, " y ")}. Es un cálculo propio, no del IPE.</p></section>`;
+}
+const VIGENTES_EN = (e) => D.indicadores.filter((i) => I.fila(i.c, "puntaje", e).some(conDato)).length;
+
 function ponderacion() {
   const { e, r, k } = Q, j = I.region(r), pesos = leerPesos(Q.w), total = pesos.reduce((s, v) => s + v, 0), cambiado = pesos.some((v) => v !== pesos[0]);
   const publicado = I.fila("GEN", "puntaje", e), puestos = I.puestosDe("GEN", e), puntajes = cambiado ? I.ponderar(e, pesos) : publicado, nuevos = cambiado ? I.puestos(puntajes) : puestos;
@@ -692,8 +711,8 @@ function ponderacion() {
       </div>
       <section class="tarjeta" data-ayuda="rangos"><header><div><h2>Rango de puestos por región</h2><p class="nota">Punto: puesto publicado. ${detalle.replace(/^.*?\. /, "")}${cambiado ? ". Rombo: puesto con los pesos elegidos, si es distinto" : ""}</p></div><div class="al-lado">${botonImagen("rangos", "Rango de puestos según el peso de los pilares", `${detalle}. Punto: puesto publicado. El rango es un cálculo propio${cambiado ? `. Rombo: pesos de ${I.pilares.map((p, i) => `${I.nombre(p)} ${numero((pesos[i] / total) * 100, 0)} %`).join(", ")}` : ""}`)}</div></header>
         ${figura("rangos", (c) => dibujarRangos(c, { filas, elegida: r, cambiado }), `Rango de puestos de cada región, edición ${e}. Al elegir una región, sus datos aparecen en texto.`)}
-        <p class="nota">${fijas ? `${plural(fijas, "región conserva", "regiones conservan")} el mismo puesto` : "Ninguna región conserva el mismo puesto"} en las ${3 ** I.pilares.length} combinaciones de pesos. El rango no incluye el error de muestreo de las encuestas ni la elección de los indicadores. Es un cálculo propio, no del IPE.</p></section>
-    </div>${PIE}`;
+        <p class="nota">${fijas ? `${plural(fijas, "región conserva", "regiones conservan")} el mismo puesto` : "Ninguna región conserva el mismo puesto"} en las ${3 ** I.pilares.length} combinaciones de pesos. El rango no incluye el error de muestreo de las encuestas. Es un cálculo propio, no del IPE.</p></section>
+    </div>${tarjetaMetodos(e, r)}${PIE}`;
 }
 
 // Brechas -------------------------------------------------------------------------------
@@ -800,7 +819,7 @@ function codigoR() {
   }
   if (p === "ponderacion") {
     const w = escribirPesos(leerPesos(Q.w)), v = Q.k === INICIAL.k ? "" : `, variacion = ${Number(Q.k) / 100}`;
-    return [...(w ? [`ponderar_pilares(${e}, c(${w.replace(/:/g, " = ").replace(/,/g, ", ")}))`] : []), `rango_puestos(${e}${v})`, `general_ponderacion(${e}${v}, resaltar = ${n(r)})`];
+    return [...(w ? [`ponderar_pilares(${e}, c(${w.replace(/:/g, " = ").replace(/,/g, ", ")}))`] : []), `rango_puestos(${e}${v})`, `general_ponderacion(${e}${v}, resaltar = ${n(r)})`, `comparar_metodos(${e})`];
   }
   return [pilar === "GEN" ? `general_tabla(${e})` : `${Q.m === "valor" ? "valor" : "indc"}_tabla(${e}, "${pilar}")`];
 }
