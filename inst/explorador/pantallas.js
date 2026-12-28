@@ -446,10 +446,12 @@ function tarjetaCambio(e, r, grupo = null) {
   const pilares = [...x.pilares].sort((p, q) => q.aporte - p.aporte), limite = tope(pilares), limiteInd = tope([...suman, ...restan]);
   const lista = (titulo, filas, clase, signo) => `<div><h3>${titulo}</h3>${filas.length ? `<ul class="aportes es-lista es-cambio">${filas.map((i) => `<li data-k="${i.c}"><button type="button" data-h="${esc(direccion("panorama", { d: i.c }))}"><span class="nombre">${esc(I.nombre(i.c))}${varias ? `<small>${signo > 0 ? `Mejora en ${i.suben}` : `Retroceso en ${i.bajan}`} de ${lugares.length}</small>` : ""}</span><span class="barra-dato"><i class="${clase}" style="width:${(i.aporte / limiteInd) * 100}%"></i></span><span class="valor">${conSigno(signo * i.aporte, 3)}</span></button></li>`).join("")}</ul>` : '<p class="nota">Ningún indicador.</p>'}</div>`;
   const nombres = (l) => l.map((c) => `"${esc(I.nombre(c))}"`).join(", ").replace(/, (?=[^,]*$)/, " y ");
+  // El puntaje puede cambiar aunque el valor se repita, como en lectura de 2017 a 2018
+  const movidos = x.indicadores.filter((i) => i.repite && (Math.abs(i.aporte) > MARGEN || i.suben || i.bajan)).map((i) => i.c);
   const repiten = x.indicadores.filter((i) => i.repite).map((i) => i.c), nuevas = x.pilares.filter((f) => f.lista !== null);
   const ajustado = [antes, luego].flatMap((k) => I.aportes(k, k, alguna).filter((f) => f.ajustado).map((f) => `En ${I.nombre(f.p)} se usa la escala del puntaje general, distinta de la publicada en ${k}.`));
   const avisos = [
-    repiten.length ? `Sin medición nueva entre ${antes} y ${luego}: ${nombres(repiten)}. Las regiones repiten su valor y el aporte es cero.` : "",
+    repiten.length ? `Sin medición nueva entre ${antes} y ${luego}: ${nombres(repiten)}. Las regiones repiten su valor${movidos.length ? `. El puntaje de ${nombres(movidos)} cambió entre las dos ediciones, y ese cambio está incluido en su aporte.${movidos.length < repiten.length ? " En los demás, el aporte es cero." : ""}` : " y el aporte es cero."}` : "",
     nuevas.length ? `La lista de indicadores con dato es distinta en las dos ediciones. Ese efecto está incluido en los pilares y no en los indicadores: ${nuevas.map((f) => `${I.nombre(f.p)} ${conSigno(f.lista, 2)}`).join(", ")}.` : "",
     ...ajustado].filter(Boolean);
   return `<section class="tarjeta" data-ayuda="cambio"><header class="es-centrado"><h2>Cambio del ${varias ? "promedio" : "puntaje general"}</h2><label class="campo"><span>${desde < Number(e) ? "Desde" : "Hasta"}</span><select data-q="a" data-reemplazar aria-label="Edición de comparación">${opciones(otras.map((k) => [String(k), String(k)]), String(desde))}</select></label></header>

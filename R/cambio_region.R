@@ -12,10 +12,10 @@
 #' cambiado. Ese efecto se separa en la fila "Cambio en la lista de indicadores" de
 #' cada pilar, que solo aparece cuando la lista de indicadores con dato es distinta.
 #'
-#' La columna `situacion` ayuda a leer los aportes iguales a cero:
+#' La columna `situacion` ayuda a leer los aportes, sobre todo los iguales a cero:
 #'
 #' * "Dato repetido": todas las regiones tienen el mismo valor en las dos ediciones,
-#'   porque no hubo una medición nueva.
+#'   porque no hubo una medición nueva. El aporte es cero si el puntaje tampoco cambió.
 #' * "Límite de la escala": el valor cambió, pero el puntaje ya estaba en 0 o en 10.
 #'
 #' Un aporte describe cómo se forma el índice. No indica la causa del cambio.

@@ -43,10 +43,10 @@ se suma, modifica el promedio de su pilar aunque la región no haya
 cambiado. Ese efecto se separa en la fila "Cambio en la lista de indicadores" de
 cada pilar, que solo aparece cuando la lista de indicadores con dato es distinta.
 
-La columna \code{situacion} ayuda a leer los aportes iguales a cero:
+La columna \code{situacion} ayuda a leer los aportes, sobre todo los iguales a cero:
 \itemize{
 \item "Dato repetido": todas las regiones tienen el mismo valor en las dos ediciones,
-porque no hubo una medición nueva.
+porque no hubo una medición nueva. El aporte es cero si el puntaje tampoco cambió.
 \item "Límite de la escala": el valor cambió, pero el puntaje ya estaba en 0 o en 10.
 }
 

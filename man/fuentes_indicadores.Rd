@@ -24,8 +24,8 @@ dato de un año anterior o cambian de cobertura.
 }
 \details{
 La columna \code{repite_anterior} se calcula con la base. Es \code{TRUE} cuando todas
-las regiones tienen el mismo valor que en la edición anterior, de modo que el
-cambio entre las dos ediciones es cero.
+las regiones tienen el mismo valor que en la edición anterior. El puntaje
+puede cambiar aunque el valor se repita, como ocurre en lectura de 2017 a 2018.
 
 Las notas se muestran como figuran en la base, sin la fecha de actualización.
 }
