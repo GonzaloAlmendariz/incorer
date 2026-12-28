@@ -89,6 +89,7 @@ Accesibilidad:
   lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
 * El color de la cuarta región en "Comparación" se distingue del de la primera también con
   daltonismo. IncoreR Web se revisó con axe-core en sus once pantallas.
+* Las tablas de los informes se recorren con el teclado cuando no caben en la pantalla.
 
 Correcciones:
 
