@@ -51,8 +51,10 @@
                                usar_codigos, incluir_peru, largo, gt, verbose) {
 
   # ---- Validaciones ----
-  pilar   <- .pilar_de(pilar, indicadores, usar_codigos)
-  codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
+  pilar   <- .pilar_de(pilar, indicadores, usar_codigos, varios = TRUE)
+  # Sin `pilar`, una tabla puede reunir indicadores de varios.
+  codigos <- if (length(pilar) > 1) .codigo_indicador(indicadores, usar_codigos) else
+    .indicadores_pilar(indicadores, pilar, usar_codigos)
 
   # ---- Datos ----
   df <- .datos(
@@ -95,7 +97,7 @@
     "Valor por indicador"
   salida <- .formato_gt(
     tabla,
-    titulo    = .nombre_pilar(pilar),
+    titulo    = if (length(pilar) > 1) "Indicadores del INCORE" else .nombre_pilar(pilar),
     subtitulo = paste0(medida, ", ", .con_edicion(ediciones)),
     nota      = .nota_fuente(df, tipo)
   )

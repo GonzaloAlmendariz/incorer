@@ -31,6 +31,8 @@ Funciones de tablas y gráficos:
   entre ediciones y `bivalor_dispersion()`.
 * `regiones` y `resaltar` aceptan también una tabla con la columna `region`, por ejemplo la de
   `general_tabla()` después de filtrarla.
+* `indc_tabla()` y `valor_tabla()` reúnen indicadores de varios pilares si se omite `pilar`.
+  `general_tabla()` acepta `largo = TRUE`, como las demás tablas.
 * `valor_media()` compara cada región con el promedio en la unidad original.
 * `label_indicador` elige entre el nombre y el código del indicador en todas las
   funciones. Los argumentos `subtitulo_nombre`, `facet_label_nombre`,

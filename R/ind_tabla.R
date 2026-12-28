@@ -6,8 +6,8 @@
 #' @inheritParams parametros
 #' @param modo `"general"` o `"pilares"`. El modo `"pilares"` admite una sola
 #'   edición.
-#' @param largo Con `modo = "pilares"`, si es `TRUE` devuelve una fila por
-#'   región y pilar.
+#' @param largo Si es `TRUE`, devuelve una fila por región y edición o, con
+#'   `modo = "pilares"`, una por región y pilar.
 #' @return Un tibble o una tabla gt.
 #' @family indicador
 #' @examples
@@ -32,7 +32,8 @@ ind_tabla <- function(ediciones = NULL,
       regiones     = regiones,
       usar_codigos = usar_codigos,
       incluir_peru = incluir_peru,
-      gt           = gt
+      gt           = gt,
+      largo        = largo
     ))
   }
 

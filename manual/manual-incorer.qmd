@@ -493,7 +493,7 @@ indc_tabla(2025, "EDU", indicadores = c("EDU1", "EDU2", "EDU3"),
            regiones = "gr_norte")
 ```
 
-Con `largo = TRUE` la tabla tiene una fila por dato, el formato que usa ggplot2.
+Con `largo = TRUE` la tabla tiene una fila por dato, el formato que usa ggplot2. El argumento está en todas las tablas.
 
 ### Barras y promedio
 
@@ -567,6 +567,12 @@ Las funciones `valor_` usan la unidad original de cada indicador. La unidad apar
 
 ```{r}
 valor_tabla(2025, "SAL", indicadores = c("SAL1", "SAL2"), regiones = "gr_sierra")
+```
+
+Sin `pilar`, la tabla puede reunir indicadores de varios pilares, por ejemplo para analizar su relación:
+
+```{r}
+valor_tabla(2025, indicadores = c("SAL2", "ECO3", "EDU1"), regiones = "gr_sur")
 ```
 
 ### Barras

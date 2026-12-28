@@ -241,17 +241,17 @@
 }
 
 # Pilar indicado o, si falta, el de los indicadores pedidos.
-.pilar_de <- function(pilar, indicadores, usar_codigos = TRUE) {
+.pilar_de <- function(pilar, indicadores, usar_codigos = TRUE, varios = FALSE) {
   if (!is.null(pilar) || is.null(indicadores) || identical(indicadores, "ALL")) {
     return(.un_pilar(pilar, usar_codigos))
   }
   dic <- catalogo_indicadores()
   codigos <- .codigo_indicador(indicadores, usar_codigos)
   pilares <- unique(dic$pilar_cod[match(codigos, dic$codigo)])
-  if (length(pilares) > 1) {
+  if (length(pilares) > 1 && !varios) {
     stop("Los indicadores pertenecen a pilares distintos: ",
          paste(.nombre_pilar(pilares), collapse = ", "),
-         ". Este gráfico admite indicadores de un solo pilar.", call. = FALSE)
+         ". Esta función admite indicadores de un solo pilar.", call. = FALSE)
   }
   pilares
 }
