@@ -31,6 +31,13 @@
     stop("Falta `", nombre, "`, por ejemplo ", nombre, " = ", ejemplo, ".",
          call. = FALSE)
   }
+  # Los pesos y los valores llevan nombres, como en ponderar_pilares(c(SAL = 2)).
+  con_nombres <- intersect(c("pesos", "cambios"), .argumentos_propios())
+  if (!is.null(names(x)) && length(con_nombres)) {
+    stop("`", nombre, "` debe ser un año, por ejemplo ", ejemplo,
+         ". Se puede omitir si los demás argumentos llevan su nombre, como ",
+         con_nombres[1], " = c(\"", names(x)[1], "\" = ", x[[1]], ").", call. = FALSE)
+  }
   numero <- suppressWarnings(as.integer(as.character(x)))
   if (!length(numero) || anyNA(numero)) {
     omitir <- if (is.character(x) && length(x)) {

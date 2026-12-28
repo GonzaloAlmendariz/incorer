@@ -156,3 +156,11 @@ test_that("las filas repetidas al unir dos archivos se usan una vez", {
   expect_warning(incore_base(rbind(base, otra)), "con otro valor")
   expect_equal(general_tabla(2025), tabla)
 })
+
+test_that("los números escritos como texto se leen con sus separadores", {
+  expect_equal(.a_numero(c("12,5", "1,234.5", "1.234,5", "12.5 %", "-3,2", " 7 ", "1 234")),
+               c(12.5, 1234.5, 1234.5, 12.5, -3.2, 7, 1234))
+  expect_silent(vacios <- .a_numero(c("n. d.", "-", "", "s/d", NA)))
+  expect_true(all(is.na(vacios)))
+  expect_warning(.a_numero(c("5", "en revisión")), "no son números: en revisión")
+})
