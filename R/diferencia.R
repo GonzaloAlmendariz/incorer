@@ -106,15 +106,13 @@ general_diferencia <- function(edicion = NULL,
 
   # ---- Datos: los seis pilares o los indicadores de uno ----
   df <- diferencia_regiones(edicion, region, otra, usar_codigos)
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
   if (is.null(pilar)) {
     total <- df$aporte[1]
     df <- df[df$nivel == "Pilar", ]
     titulo <- "Diferencia del puntaje general"
   } else {
     pilar <- .un_pilar(pilar, usar_codigos)
-    if (pilar == "GEN") {
-      stop("Para ver los seis pilares se usa `pilar = NULL`.", call. = FALSE)
-    }
     total <- df$aporte[df$codigo == pilar]
     df <- df[df$nivel == "Indicador" & startsWith(df$codigo, pilar), ]
     titulo <- paste0("Diferencia del puntaje general, ", .nombre_pilar(pilar))

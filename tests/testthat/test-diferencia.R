@@ -42,5 +42,8 @@ test_that("general_diferencia() dibuja pilares e indicadores", {
   g <- general_diferencia(2025, "Puno", "Cusco", pilar = "SAL")
   expect_equal(nrow(g$data), 7)
   expect_dibuja(g)
-  expect_error(general_diferencia(2025, "Puno", "Cusco", pilar = "GEN"), "NULL")
+  expect_equal(
+    general_diferencia(2025, "Puno", "Cusco", pilar = "GEN")$labels$title,
+    "Diferencia del puntaje general"
+  )
 })

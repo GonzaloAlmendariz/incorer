@@ -82,7 +82,8 @@ test_that("general_aportes() dibuja pilares e indicadores", {
   g <- general_aportes(2020, region = "Puno", pilar = "SAL")
   expect_equal(nrow(g$data), 7)
   expect_dibuja(g)
-  expect_error(general_aportes(2024, 2025, "Puno", pilar = "GEN"), "NULL")
+  expect_equal(general_aportes(2024, 2025, "Puno", pilar = "GEN")$labels$title,
+               "Cambio del puntaje general, Puno")
   expect_error(cambio_region(2025, 2024, "Puno"), "anterior")
 })
 

@@ -7,8 +7,11 @@
   df <- .un_valor(df)
   n  <- length(unique(df$region))
   if (n < 5) {
-    warning("La selección tiene ", n, " regiones. Con tan pocos casos la ",
-            "distribución no es informativa.", call. = FALSE)
+    warning("La selección tiene ", n, if (n == 1) " región" else " regiones",
+            ". Con tan pocos casos la distribución no es informativa.",
+            call. = FALSE)
+    # La curva de un violín no se puede calcular con uno o dos datos.
+    if (n < 3) tipo <- "boxplot"
   }
 
   # ---- Orden de las categorías por su mediana ----

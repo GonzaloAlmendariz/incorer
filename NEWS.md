@@ -65,6 +65,11 @@ Lectura de los valores en IncoreR Web:
 
 Correcciones:
 
+* Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las
+  25. Ahora es un error.
+* Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
+* `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
+  diferencias.
 * Un gráfico con la leyenda oculta podía mostrarla si sus rótulos eran largos.
 * Los ejes de `general_diferencia()` redondeaban marcas como 0.025 a 0.03.
 * La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural

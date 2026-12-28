@@ -57,6 +57,11 @@ resolver_regiones_grupos <- function(regiones = "ALL", usar_codigos = TRUE) {
 
 .resolver_regiones <- function(regiones, usar_codigos = TRUE) {
   regiones <- unique(as.character(regiones))
+  # Un filtro sin resultados no equivale a pedir todas las regiones.
+  if (!length(regiones)) {
+    stop("La selección de regiones está vacía. Para incluir todas se usa \"ALL\".",
+         call. = FALSE)
+  }
   excluir <- startsWith(regiones, "-")
   todas <- setdiff(catalogo_region()$nombre, "Perú")
 
@@ -106,6 +111,7 @@ resolver_regiones_grupos <- function(regiones = "ALL", usar_codigos = TRUE) {
            ". Los grupos de regiones se escriben con \"gr_\": ",
            paste0("\"", grupo, "\"", collapse = ", "), ".", call. = FALSE)
     }
+    .codigo_desactivado(faltan, c(dic$codigo, names(otros)), usar_codigos)
     .no_encontrado(faltan, "la región", dic$nombre, "catalogo_region()")
   }
   unique(salida)

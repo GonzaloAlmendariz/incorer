@@ -88,6 +88,8 @@ brecha_regiones <- function(ediciones = NULL,
     stop("`n` debe ser un número entero de 1 a 12.", call. = FALSE)
   }
   if (!is.null(region)) region <- .una_region(region, usar_codigos)
+  # "GEN" equivale a no indicar un pilar, como en las demás funciones.
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
 
   # ---- Puntaje de cada pilar o de cada indicador ----
   df <- .puntajes_comparables(ediciones) |>
@@ -157,6 +159,7 @@ general_brechas <- function(ediciones = NULL,
                        region = NULL, columnas = 3) {
 
   # ---- Datos ----
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
   df <- brecha_regiones(ediciones, pilar, n, usar_codigos, region)
   if (!is.null(region)) region <- .una_region(region, usar_codigos)
   ediciones <- sort(unique(df$edicion))

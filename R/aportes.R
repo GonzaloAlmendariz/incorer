@@ -152,15 +152,13 @@ general_aportes <- function(desde,
 
   # ---- Datos: los seis pilares o los indicadores de uno ----
   df <- cambio_region(ediciones[1], ediciones[2], region, usar_codigos)
+  if (.pilar_o_general(pilar, usar_codigos) == "GEN") pilar <- NULL
   if (is.null(pilar)) {
     total <- df[1, ]
     df <- df[df$nivel == "Pilar", ]
     titulo <- paste0("Cambio del puntaje general, ", region)
   } else {
     pilar <- .un_pilar(pilar, usar_codigos)
-    if (pilar == "GEN") {
-      stop("Para ver los seis pilares se usa `pilar = NULL`.", call. = FALSE)
-    }
     total <- df[df$nivel == "Pilar" & df$codigo == pilar, ]
     df <- df[df$nivel == "Indicador" & startsWith(df$codigo, pilar), ]
     titulo <- paste0("Cambio del puntaje general, ", region, ", ",
