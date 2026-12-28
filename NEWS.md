@@ -31,6 +31,8 @@ Funciones de tablas y gráficos:
   entre ediciones y `bivalor_dispersion()`.
 * `regiones` y `resaltar` aceptan también una tabla con la columna `region`, por ejemplo la de
   `general_tabla()` después de filtrarla.
+* `indc_tabla()` y `valor_tabla()` reúnen indicadores de varios pilares si se omite `pilar`.
+  `general_tabla()` acepta `largo = TRUE`, como las demás tablas.
 * `valor_media()` compara cada región con el promedio en la unidad original.
 * `label_indicador` elige entre el nombre y el código del indicador en todas las
   funciones. Los argumentos `subtitulo_nombre`, `facet_label_nombre`,
@@ -114,6 +116,10 @@ Correcciones:
 * Si una región o un pilar se escribe en el lugar de la edición, el error indica cómo
   pasarlo, por ejemplo `region = "Puno"`. Los argumentos que faltan y los archivos que no
   son de Excel tienen también un mensaje en español.
+* Un indicador escrito en el lugar del pilar tiene la misma indicación, por ejemplo
+  `indicadores = "SAL2"`.
+* `traducir_codigo()` traduce códigos de regiones, pilares e indicadores sin indicar el
+  catálogo.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
 * `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
   diferencias.

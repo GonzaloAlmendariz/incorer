@@ -34,7 +34,7 @@ valor_tabla(
 se usan todas las de la base.}
 
 \item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
-nombra los indicadores.}
+nombra los indicadores, que pueden ser de varios pilares.}
 
 \item{indicadores}{\code{"ALL"} para todos los indicadores del pilar, o un vector
 de códigos, números o nombres.}
@@ -65,6 +65,7 @@ en su unidad original.
 \examples{
 \dontrun{
 indc_tabla(2025, "EDU")
+valor_tabla(2025, indicadores = c("SAL2", "EDU1"))
 valor_tabla(2024:2025, "EDU", indicadores = c("EDU2", "EDU3"), gt = TRUE)
 }
 }

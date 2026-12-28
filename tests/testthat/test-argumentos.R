@@ -99,3 +99,24 @@ test_that("mostrar_recta usa la regresión de las regiones, sin Perú", {
   expect_message(bivalor_dispersion(2025, "INF1", "SAL1", c("CUS", "PUN"),
                                     mostrar_recta = TRUE), "suficientes")
 })
+
+test_that("una tabla reúne indicadores de varios pilares", {
+  usar_base_sintetica()
+  tabla <- valor_tabla(2025, indicadores = c("SAL2", "EDU1"))
+  expect_named(tabla, c("region", "SAL2_2025", "EDU1_2025"))
+  expect_equal(tabla$EDU1_2025, valor_tabla(2025, "EDU")$EDU1_2025)
+  expect_equal(nrow(indc_tabla(2025, indicadores = c("SAL2", "EDU1"), largo = TRUE)), 50L)
+  expect_error(indc_tabla(2025, "SAL", c("SAL2", "EDU1")), "no pertenece")
+  expect_error(indc_largo(2020:2025, indicadores = c("SAL2", "EDU1")), "un solo pilar")
+  skip_if_not_installed("gt")
+  expect_s3_class(valor_tabla(2025, indicadores = c("SAL2", "EDU1"), gt = TRUE), "gt_tbl")
+})
+
+test_that("general_tabla() tiene un formato largo", {
+  usar_base_sintetica()
+  larga <- general_tabla(2024:2025, pilar = "SAL", largo = TRUE)
+  ancha <- general_tabla(2024:2025, pilar = "SAL")
+  expect_named(larga, c("region", "edicion", "valor"))
+  expect_equal(larga$valor[larga$edicion == 2025], ancha$puntaje_2025)
+  expect_equal(ind_tabla(2024:2025, largo = TRUE), general_tabla(2024:2025, largo = TRUE))
+})

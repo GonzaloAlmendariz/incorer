@@ -26,8 +26,8 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 \item{modo}{\code{"general"} o \code{"pilares"}. El modo \code{"pilares"} admite una sola
 edición.}
 
-\item{largo}{Con \code{modo = "pilares"}, si es \code{TRUE} devuelve una fila por
-región y pilar.}
+\item{largo}{Si es \code{TRUE}, devuelve una fila por región y edición o, con
+\code{modo = "pilares"}, una por región y pilar.}
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
 

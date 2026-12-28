@@ -10,7 +10,8 @@ general_tabla(
   usar_codigos = TRUE,
   incluir_peru = FALSE,
   gt = FALSE,
-  pilar = NULL
+  pilar = NULL,
+  largo = FALSE
 )
 }
 \arguments{
@@ -28,9 +29,13 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 \item{gt}{Si es \code{TRUE}, devuelve una tabla con formato del paquete gt.}
 
 \item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}
+
+\item{largo}{Si es \code{TRUE}, devuelve una fila por dato.}
 }
 \value{
-Un tibble con una columna \code{puntaje_AAAA} por edición, o una tabla gt.
+Un tibble con una columna \code{puntaje_AAAA} por edición. Con \code{largo = TRUE}, una
+fila por región y edición, que es la forma que usa ggplot2. Con \code{gt = TRUE}, una
+tabla gt.
 }
 \description{
 Tabla del puntaje general por edición
@@ -39,6 +44,7 @@ Tabla del puntaje general por edición
 \dontrun{
 general_tabla(2023:2025, regiones = "gr_norte")
 general_tabla(2020:2025, gt = TRUE)
+general_tabla(2020:2025, regiones = "gr_norte", largo = TRUE)
 }
 }
 \seealso{

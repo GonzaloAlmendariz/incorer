@@ -174,6 +174,11 @@
   salida <- .hallar_pilar(x, usar_codigos)
   if (anyNA(salida)) {
     .codigo_desactivado(x[is.na(salida)], dic$codigo, usar_codigos)
+    ejemplo <- .con_su_nombre(x[is.na(salida)][1])
+    if (!is.null(ejemplo)) {
+      stop(x[is.na(salida)][1], " no es un pilar. Los demás argumentos llevan su nombre, como ",
+           ejemplo, ".", call. = FALSE)
+    }
     stop("No se reconoce el pilar: ", paste(x[is.na(salida)], collapse = ", "),
          ". Opciones: ",
          paste0(dic$nombre[-1], " (", dic$codigo[-1], ")", collapse = ", "),
@@ -241,17 +246,17 @@
 }
 
 # Pilar indicado o, si falta, el de los indicadores pedidos.
-.pilar_de <- function(pilar, indicadores, usar_codigos = TRUE) {
+.pilar_de <- function(pilar, indicadores, usar_codigos = TRUE, varios = FALSE) {
   if (!is.null(pilar) || is.null(indicadores) || identical(indicadores, "ALL")) {
     return(.un_pilar(pilar, usar_codigos))
   }
   dic <- catalogo_indicadores()
   codigos <- .codigo_indicador(indicadores, usar_codigos)
   pilares <- unique(dic$pilar_cod[match(codigos, dic$codigo)])
-  if (length(pilares) > 1) {
+  if (length(pilares) > 1 && !varios) {
     stop("Los indicadores pertenecen a pilares distintos: ",
          paste(.nombre_pilar(pilares), collapse = ", "),
-         ". Este gráfico admite indicadores de un solo pilar.", call. = FALSE)
+         ". Esta función admite indicadores de un solo pilar.", call. = FALSE)
   }
   pilares
 }
