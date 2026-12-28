@@ -543,6 +543,11 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rejilla-ponderacion { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: var(--e-4); }
 .rejilla-ponderacion > .tarjeta { display: flex; flex-direction: column; }
 .rejilla-ponderacion > * { min-width: 0; }
+.rejilla-consistencia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-7); align-items: start; }
+.rejilla-consistencia p:first-child { margin-top: 0; }
+.lista-consistencia button { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 3rem; align-items: center; gap: var(--e-3); width: calc(100% + var(--e-4)); margin: 0 calc(var(--e-2) * -1); min-height: 34px; padding: 5px var(--e-2); border: 0; border-radius: 6px; background: none; font-size: var(--t-apoyo); text-align: left; }
+.lista-consistencia button:hover { background: var(--superficie-2); }
+.lista-consistencia .cifra-puesto { text-align: right; }
 .tabla-metodos .es-distinto { color: var(--marca); font-weight: 600; }
 .tabla-metodos :is(th, td):first-child { padding-left: var(--e-3); }
 .tabla-metodos :is(th, td):last-child { padding-right: var(--e-3); }
@@ -836,6 +841,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tabla-comparacion { min-width: 0; table-layout: auto; }
   .tabla-comparacion :is(th, td) { padding-left: 6px; padding-right: 6px; }
   .tabla-comparacion :is(th, td):last-child { display: none; }
+  .rejilla-consistencia { grid-template-columns: 1fr; gap: var(--e-4); }
   .tabla-metodos .col-detalle { display: none; }
   .tabla-metodos small.es-telefono { display: block; margin-top: 2px; font-weight: 400; color: var(--tinta-3); font-size: var(--t-nota); }
   .diferencia-partes { grid-template-columns: minmax(0, 1fr); }
@@ -866,7 +872,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .salto { min-height: 44px; }
   select, .edicion select, .campo select, .entrada input { font-size: 16px; }
   .tarjeta > header select, .edicion .boton, .edicion select, :is(.pestanas, .segmentado) button { min-height: 44px; }
-  .pilares-breves button, .panel-region .pilares-breves button, .fila-region, .panel-region .lista-breve button, .lista-breve button, .grupos-brecha button { min-height: 44px; }
+  .pilares-breves button, .panel-region .pilares-breves button, .fila-region, .panel-region .lista-breve button, .lista-breve button, .lista-consistencia button, .grupos-brecha button { min-height: 44px; }
   .tabla-datos tbody th a, tbody th a { display: flex; align-items: center; min-height: 44px; }
   .tabla-datos tbody td span { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; }
   .lista-pilares-texto { row-gap: 0; }

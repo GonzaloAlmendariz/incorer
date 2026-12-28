@@ -135,7 +135,7 @@ general_diferencia <- function(edicion = NULL, region, otra, pilar = NULL,
       guide = if (ambas) "legend" else "none"
     ) +
     ggplot2::scale_x_continuous(
-      labels = function(x) sprintf("%.2f", abs(x)),
+      labels = function(x) sprintf("%.*f", .decimales_eje(x), abs(x)),
       expand = ggplot2::expansion(mult = c(if (ambas) 0.12 else 0, 0.12))
     ) +
     ggplot2::labs(
