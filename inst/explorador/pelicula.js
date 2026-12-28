@@ -116,7 +116,7 @@ const entrada = new IntersectionObserver((lista) => {
 }, { threshold: 0.15 });
 function animarEntrada() {
   entrada.disconnect();
-  if (Q.p !== "muestra") app.querySelectorAll("main .grafico:not(.g-portada, .g-trayectoria), main .barra-dato:not(.carrera *)").forEach((n) => entrada.observe(n));
+  if (Q.p !== "muestra" && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll("main .grafico:not(.g-portada, .g-trayectoria), main .barra-dato:not(.carrera *)").forEach((n) => entrada.observe(n));
 }
 
 // Las filas que cambian de puesto se desplazan a su lugar nuevo

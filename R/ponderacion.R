@@ -157,7 +157,20 @@ general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL
                                 usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   df <- rango_puestos(edicion, variacion)
-  resaltadas <- .resaltadas(resaltar, df$region, usar_codigos)
+  peso <- function(x) format(round(x, 2), nsmall = 0, trim = TRUE)
+  .g_rangos(
+    df, .resaltadas(resaltar, df$region, usar_codigos),
+    titulo = "Puesto según el peso de los pilares",
+    subtitulo = paste0(
+      "Punto: puesto publicado, INCORE ", edicion,
+      ". Franja: puestos que alcanza si cada pilar pesa ", peso(1 - variacion),
+      ", 1 o ", peso(1 + variacion)
+    )
+  )
+}
+
+# Una franja por región, del mejor puesto al más bajo, con el puesto publicado.
+.g_rangos <- function(df, resaltadas, titulo, subtitulo) {
   df$frente <- df$region %in% resaltadas
   df$region <- factor(df$region, rev(df$region))
   df$texto <- ifelse(df$puesto_mejor == df$puesto_menor,
@@ -165,7 +178,6 @@ general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL
                      paste(df$puesto_mejor, "a", df$puesto_menor))
   letra <- ifelse(df$frente, "bold", "plain")
   total <- nrow(df)
-  peso <- function(x) format(round(x, 2), nsmall = 0, trim = TRUE)
   ggplot2::ggplot(df, ggplot2::aes(y = .data$region)) +
     .en_su_fila(ggplot2::geom_segment(
       ggplot2::aes(x = .data$puesto_mejor, xend = .data$puesto_menor,
@@ -192,12 +204,8 @@ general_ponderacion <- function(edicion = NULL, variacion = 0.5, resaltar = NULL
       expand = ggplot2::expansion(add = c(0.2, 0))
     ) +
     ggplot2::labs(
-      title = "Puesto según el peso de los pilares",
-      subtitle = .cortar(paste0(
-        "Punto: puesto publicado, INCORE ", edicion,
-        ". Franja: puestos que alcanza si cada pilar pesa ", peso(1 - variacion),
-        ", 1 o ", peso(1 + variacion)
-      )),
+      title = titulo,
+      subtitle = .cortar(subtitulo),
       x = "Puesto", y = NULL,
       caption = paste0(.fuente_ipe(), " El rango de puestos es un cálculo propio.")
     ) +

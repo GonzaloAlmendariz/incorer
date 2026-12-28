@@ -189,5 +189,5 @@ distribución con fines comerciales sin autorización. El paquete es independien
 del IPE y no incluye la base. `citar_incore()` devuelve la referencia de los datos
 y `fuentes_indicadores()`, las notas del IPE sobre cada indicador.
 
-El mapa proviene de [GADM](https://gadm.org/license.html), que permite el uso
-académico y no comercial. El código tiene licencia MIT.
+El mapa proviene de [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/),
+que es de dominio público. El código tiene licencia MIT.

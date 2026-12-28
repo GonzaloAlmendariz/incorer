@@ -29,8 +29,12 @@ Un objeto \code{sf} con las columnas \code{region} y \code{geometry}.
 }
 \description{
 Los gráficos usan \link{peru_mapa}, que ya viene en el paquete y no necesita
-descarga. Esta función construye el mismo mapa a partir de los límites
-originales de GADM, con más detalle o con otra versión.
+descarga. Esta función construye un mapa con las mismas regiones a partir de los
+límites de GADM, que tienen más detalle.
+}
+\details{
+GADM admite el uso académico y no comercial. Redistribuir sus límites o usarlos
+con fines comerciales necesita su permiso (\url{https://gadm.org/license.html}).
 }
 \examples{
 \dontrun{
