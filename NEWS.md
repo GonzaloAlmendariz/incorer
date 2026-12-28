@@ -18,8 +18,28 @@ Dependencia del método de cálculo:
   geométrica, puntuación z, mínimo y máximo, orden, y sin cada uno de los
   indicadores. `general_metodos()` dibuja el rango de puestos. En IncoreR Web está al
   final de "Ponderación".
-* `consistencia_pilares()` indica si los indicadores de un pilar se mueven juntos, con
-  el alfa de Cronbach y la correlación de cada indicador con su pilar.
+* `consistencia_pilares()` indica si los indicadores de un pilar se correlacionan entre
+  sí, con el alfa de Cronbach y la correlación de cada indicador con su pilar.
+
+Funciones de tablas y gráficos:
+
+* `resaltar` está en todos los gráficos que muestran regiones: también en los mapas,
+  los mapas de calor, las distribuciones, las diferencias con el promedio, los cambios
+  entre ediciones y `bivalor_dispersion()`.
+* `valor_media()` compara cada región con el promedio en la unidad original.
+* `label_indicador` elige entre el nombre y el código del indicador en todas las
+  funciones. Los argumentos `subtitulo_nombre`, `facet_label_nombre`,
+  `etiquetas_indicadores` y `highlight_regiones` siguen funcionando.
+* `general_heatmap()` acepta un pilar, o los seis en una edición con
+  `modo = "pilares"`. `general_tabla()` acepta `pilar`. `indc_heatmap()` acepta la
+  edición como primer argumento.
+* `valor_dispersion()` puede marcar el promedio de las regiones, como
+  `indc_dispersion()`.
+* `pilar` es ahora el segundo argumento de `general_mapa()`, e `indicadores`, el
+  tercero de `indc_dispersion()` y `valor_dispersion()`, igual que en el resto de su
+  familia. El código que los usaba por posición debe nombrarlos.
+* Cada función está en un archivo con su nombre. Las partes comunes están en los
+  archivos `g_*.R` y `*_helpers.R`.
 
 IncoreR Web, además:
 
@@ -43,6 +63,7 @@ Lectura de los valores en IncoreR Web:
 
 Correcciones:
 
+* Un gráfico con la leyenda oculta podía mostrarla si sus rótulos eran largos.
 * Los ejes de `general_diferencia()` redondeaban marcas como 0.025 a 0.03.
 * La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural
   Earth, de dominio público, y se pueden redistribuir. `data-raw/peru_mapa.R`

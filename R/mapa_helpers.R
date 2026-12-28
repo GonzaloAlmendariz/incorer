@@ -25,6 +25,8 @@
 .g_mapa <- function(df, titulo, subtitulo, nota, paleta, limites, titulo_escala,
                     unidad, mapa_sf, simplificar, zoom, expand_zoom,
                     etiquetas, resaltar = NULL, usar_codigos = TRUE) {
+
+  # ---- Mapa y datos ----
   mapa <- if (is.null(mapa_sf)) incorer::peru_mapa else mapa_sf
   if (inherits(mapa, "SpatVector")) mapa <- sf::st_as_sf(mapa)
   if (!inherits(mapa, "sf") || !"region" %in% names(mapa)) {
@@ -41,6 +43,7 @@
          call. = FALSE)
   }
 
+  # ---- Lugar de los rótulos y límites del recuadro ----
   centros <- .centros(con_dato)
   rotulos <- data.frame(region = con_dato$region, valor = con_dato$valor,
                         x = centros[, 1], y = centros[, 2])
@@ -65,6 +68,7 @@
     if (falta > 0) limites_x <- limites_x + c(-0.6, 0.4) * falta
   }
 
+  # ---- Regiones ----
   p <- ggplot2::ggplot(mapa) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$valor), colour = "white",
                      linewidth = 0.4) +
@@ -77,6 +81,8 @@
       colour = .color[["magenta"]], linewidth = 0.9
     )
   }
+
+  # ---- Rótulos ----
   if (etiquetas != "ninguna") {
     tono <- .texto_sobre(rotulos$valor, paleta, limites)
     capa <- if (etiquetas == "region") {
@@ -99,6 +105,7 @@
     p <- p + capa
   }
 
+  # ---- Gráfico ----
   # Con un acercamiento, las regiones vecinas no deben salir del recuadro.
   p +
     ggplot2::coord_sf(xlim = limites_x, ylim = limites_y, datum = NA,

@@ -15,7 +15,10 @@
 #' regiones_similares("Cusco", 2025)
 #' }
 #' @export
-regiones_similares <- function(region, edicion = NULL, n = 5, usar_codigos = TRUE) {
+regiones_similares <- function(region,
+                               edicion = NULL,
+                               n = 5,
+                               usar_codigos = TRUE) {
   edicion <- .una_edicion(edicion)
   region <- .una_region(region, usar_codigos)
   df <- .datos("puntaje", edicion, .pilares, "GEN")

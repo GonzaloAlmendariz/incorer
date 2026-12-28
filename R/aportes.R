@@ -55,10 +55,17 @@
 #' general_aportes(2024, 2025, "Puno", pilar = "INS")
 #' }
 #' @export
-cambio_region <- function(desde, hasta = NULL, region, usar_codigos = TRUE) {
+cambio_region <- function(desde,
+                          hasta = NULL,
+                          region,
+                          usar_codigos = TRUE) {
+
+  # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
   if (missing(region)) region <- NULL
   region <- .una_region(region, usar_codigos)
+
+  # ---- Puntaje y valor de cada indicador en las dos ediciones ----
   codigos <- setdiff(catalogo_indicadores()$codigo, "GEN")
   bases <- lapply(ediciones, .puntajes_coherentes)
   de <- function(k, columna) {
@@ -73,6 +80,7 @@ cambio_region <- function(desde, hasta = NULL, region, usar_codigos = TRUE) {
   ind <- ind[!is.na(ind$a) | !is.na(ind$b), ]
   comun <- !is.na(ind$a) & !is.na(ind$b)
 
+  # ---- Aporte de los indicadores y de su pilar ----
   pilares <- intersect(.pilares, ind$pilar)
   partes <- lapply(pilares, function(p) {
     x <- ind[ind$pilar == p, ]
@@ -101,6 +109,8 @@ cambio_region <- function(desde, hasta = NULL, region, usar_codigos = TRUE) {
       va = NA_real_, vb = NA_real_, aporte = total, situacion = NA_character_
     ), filas = filas)
   })
+
+  # ---- Resultado ----
   por_pilar <- do.call(rbind, lapply(partes, `[[`, "pilar"))
   general <- tibble::tibble(
     nivel = "General", codigo = "GEN", nombre = .nombre_pilar("GEN"),
@@ -129,11 +139,18 @@ cambio_region <- function(desde, hasta = NULL, region, usar_codigos = TRUE) {
 
 #' @rdname cambio_region
 #' @export
-general_aportes <- function(desde, hasta = NULL, region, pilar = NULL,
+general_aportes <- function(desde,
+                            hasta = NULL,
+                            region,
+                            pilar = NULL,
                             usar_codigos = TRUE) {
+
+  # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
   if (missing(region)) region <- NULL
   region <- .una_region(region, usar_codigos)
+
+  # ---- Datos: los seis pilares o los indicadores de uno ----
   df <- cambio_region(ediciones[1], ediciones[2], region, usar_codigos)
   if (is.null(pilar)) {
     total <- df[1, ]
@@ -149,6 +166,8 @@ general_aportes <- function(desde, hasta = NULL, region, pilar = NULL,
     titulo <- paste0("Cambio del puntaje general, ", region, ", ",
                      .nombre_pilar(pilar))
   }
+
+  # ---- Rótulos y orden de las barras ----
   # El aporte de un indicador suele ser de milésimas.
   cifra <- function(x, d = 2) {
     sub("^[+-](0\\.0+)$", "\\1", sprintf(paste0("%+.", d, "f"), x))
@@ -160,6 +179,8 @@ general_aportes <- function(desde, hasta = NULL, region, pilar = NULL,
                       paste0(df$nombre, " (", .minuscula(df$situacion), ")"))
   df$nombre <- stringr::str_wrap(df$nombre, 38)
   df$nombre <- factor(df$nombre, df$nombre[order(df$aporte)])
+
+  # ---- Subtítulo con el cambio total ----
   signo <- cifra(total$aporte)
   subtitulo <- if (is.null(pilar)) {
     sprintf("De %.2f en %d a %.2f en %d: %s puntos", total$puntaje_desde,
@@ -170,6 +191,7 @@ general_aportes <- function(desde, hasta = NULL, region, pilar = NULL,
   }
   lados <- c(any(df$aporte < 0), any(df$aporte > 0))
 
+  # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$aporte, .data$nombre)) +
     ggplot2::geom_col(ggplot2::aes(fill = .data$sentido), width = 0.62) +
     ggplot2::geom_vline(xintercept = 0, linewidth = 0.4,

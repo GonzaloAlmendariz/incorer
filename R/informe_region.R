@@ -16,8 +16,11 @@
 #' informe_region("Cusco", 2025, "cusco.docx")
 #' }
 #' @export
-informe_region <- function(region, edicion = NULL, archivo = NULL,
-                           usar_codigos = TRUE, abrir = interactive()) {
+informe_region <- function(region,
+                           edicion = NULL,
+                           archivo = NULL,
+                           usar_codigos = TRUE,
+                           abrir = interactive()) {
   .requiere("rmarkdown", "generar el informe")
   .requiere("patchwork", "componer la ficha")
   edicion <- .una_edicion(edicion)

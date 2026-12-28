@@ -64,6 +64,6 @@ y el análisis de sensibilidad de un índice.
 }
 \seealso{
 \code{\link[=rango_puestos]{rango_puestos()}} para cambiar el peso de los pilares y
-\code{\link[=consistencia_pilares]{consistencia_pilares()}} para saber si los indicadores de un pilar se mueven
-juntos.
+\code{\link[=consistencia_pilares]{consistencia_pilares()}} para saber si los indicadores de un pilar se correlacionan
+entre sí.
 }

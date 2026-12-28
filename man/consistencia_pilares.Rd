@@ -17,13 +17,13 @@ consistente al menos consistente.
 }
 \description{
 Un pilar resume varios indicadores en un número. El resumen representa mejor a
-sus indicadores cuando estos se mueven juntos, es decir, cuando una región con
+sus indicadores cuando estos se correlacionan, es decir, cuando una región con
 puntaje alto en uno suele tenerlo también en los demás. \code{consistencia_pilares()}
 lo mide con los puntajes de una edición. Es un cálculo propio, no del IPE.
 }
 \details{
-\code{alfa} es el alfa de Cronbach del pilar. Cerca de 1, sus indicadores se mueven
-juntos. Cerca de 0, miden aspectos distintos y conviene revisarlos por separado.
+\code{alfa} es el alfa de Cronbach del pilar. Cerca de 1, sus indicadores están muy
+correlacionados. Cerca de 0, miden aspectos distintos y conviene revisarlos por separado.
 Puede ser negativo si varios van en sentido contrario.
 
 \code{con_su_pilar} es la correlación de Pearson de cada indicador con el promedio de

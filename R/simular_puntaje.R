@@ -17,9 +17,14 @@
 #' simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70))
 #' }
 #' @export
-simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE) {
+simular_puntaje <- function(edicion = NULL,
+                            region,
+                            cambios,
+                            usar_codigos = TRUE) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
-  region <- .una_region(region, usar_codigos)
+  region  <- .una_region(region, usar_codigos)
   if (!is.numeric(cambios) || !length(cambios) || anyNA(cambios) ||
       is.null(names(cambios)) || any(!nzchar(names(cambios)))) {
     stop("`cambios` debe ser un vector numérico con nombres, por ejemplo ",
@@ -32,6 +37,7 @@ simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE
          call. = FALSE)
   }
 
+  # ---- Datos ----
   df <- .puntaje_y_valor(edicion)
   escala <- .calcular_escala(df)
   propios <- df[df$region == region & !is.na(df$puntaje), ]
@@ -42,6 +48,8 @@ simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE
     stop("La base no tiene datos suficientes de ",
          paste(faltan, collapse = ", "), " en ", edicion, ".", call. = FALSE)
   }
+
+  # ---- Puntaje simulado ----
   nuevo <- .a_puntaje(unname(cambios), escala$origen, escala$pendiente)
   # Cada pilar promedia los indicadores con dato y el índice, los pilares.
   aporte <- (nuevo - ind$puntaje) /
@@ -56,14 +64,14 @@ simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE
                             paste(gen$region, gen$pilar_cod))]
   simulado <- actual + c(por_pilar, sum(por_pilar) / length(.pilares))
 
+  # ---- Puesto entre las 25 regiones ----
   puesto <- function(valor, otros) sum(otros > valor + 1e-9, na.rm = TRUE) + 1L
   otros <- function(codigo, indicador) {
-    x <- if (indicador) {
+    if (indicador) {
       df$puntaje[df$ind_cod == codigo & df$region != region]
     } else {
       gen$valor[gen$pilar_cod == codigo & gen$region != region]
     }
-    x
   }
   todos <- c(codigos, codigo_general)
   es_ind <- rep(c(TRUE, FALSE), c(length(codigos), length(codigo_general)))
@@ -74,7 +82,9 @@ simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE
       puesto(x[i], otros(todos[i], es_ind[i]))
     }, integer(1))
   }
-  salida <- tibble::tibble(
+
+  # ---- Resultado ----
+  tibble::tibble(
     nivel = c(rep("Indicador", length(codigos)),
               rep("Pilar", length(afectados)), "General"),
     codigo = todos,
@@ -86,5 +96,4 @@ simular_puntaje <- function(edicion = NULL, region, cambios, usar_codigos = TRUE
     puesto_actual = puestos(antes),
     puesto_simulado = puestos(luego)
   )
-  salida
 }
