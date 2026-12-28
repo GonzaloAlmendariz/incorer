@@ -21,6 +21,13 @@ Dependencia del método de cálculo:
 * `consistencia_pilares()` indica si los indicadores de un pilar se mueven juntos, con
   el alfa de Cronbach y la correlación de cada indicador con su pilar.
 
+Lectura de los valores en IncoreR Web:
+
+* El PBI está en logaritmos en la base. "Panorama" y "Simulador" muestran también su
+  equivalente en millones de soles.
+* Los valores por habitante llevan su base, por ejemplo "8.6 por 10,000 personas". La
+  resolución de expedientes judiciales se muestra como porcentaje, también en R.
+
 Correcciones:
 
 * La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural
