@@ -1,7 +1,7 @@
 
 <!-- README.md se genera a partir de README.Rmd. Edita este archivo. -->
 
-# incorer
+# incorer <img src="man/figures/logo.svg" align="right" height="110" alt="Logo de IncoreR" />
 
 incorer lee en R la base abierta del Índice de Competitividad Regional (INCORE)
 del Instituto Peruano de Economía (IPE) y genera tablas, rankings, mapas, radares
