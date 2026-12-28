@@ -56,6 +56,8 @@ IncoreR Web, además:
 * "Relación" muestra la correlación de Spearman junto a la de Pearson.
 * "Relación" permite elegir la región y muestra la estimación de la recta para ella.
 * En "Comparación", las regiones con casi el mismo puntaje en un pilar ya no se tapan.
+* En Firefox, los valores del simulador se escribían con coma decimal. Ahora llevan punto,
+  como el resto de la página.
 * "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
   de los indicadores.
 

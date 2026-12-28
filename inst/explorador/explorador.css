@@ -516,8 +516,8 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .siguiente { grid-area: siguiente; align-self: start; }
   .controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-7); }
   .controles > li:nth-child(2) { border-top: 0; padding-top: 0; }
-  .metas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-7); }
 }
+@media (min-width: 761px) { .metas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-7); } }
 /* El panel queda fijo mientras se recorren los controles, si cabe en la ventana */
 @media (max-width: 1499px) { .rejilla-simulador > .siguiente { grid-column: 1; } .resultado { grid-row: 1 / 3; grid-column: 2; } }
 @media (max-height: 639px) { .resultado { position: static; } }
@@ -865,7 +865,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ficha { grid-template-columns: 1fr 1fr; }
   .es-tabla .tabla-marco { max-height: none; }
   .tabla-datos thead th { min-width: 82px; }
-  .tabla-datos thead button { padding-inline: 0 2px; letter-spacing: -.01em; }
+  .tabla-datos thead button { padding-inline: 8px 2px; letter-spacing: -.01em; }
   .tabla-datos td span { padding-inline: var(--e-2); }
   .tabla-datos :is(thead, tbody, tfoot) th:first-child { min-width: 0; width: 92px; line-height: 1.2; }
   .tabla-datos :is(tbody, tfoot) th { padding: 0 var(--e-1) 0 var(--e-3); }
