@@ -288,9 +288,11 @@ function crearIndice(datos) {
 }
 
 // Formatos: decimales con punto, como en los gráficos del paquete
+const FORMATOS = []; // uno por cantidad de decimales: crearlo en cada cifra es lento
+const conDecimales = (d) => (FORMATOS[d] ??= new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const numero = (v, d = 1) =>
   v === null || v === undefined ? "s. d."
-    : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0.]+$)/, "").replace("-", "−");
+    : conDecimales(d).format(v).replace(/^-(?=[0.]+$)/, "").replace("-", "−");
 const conSigno = (v, d = 1) => (Number(v.toFixed(d)) > 0 ? "+" : "") + numero(v, d);
 
 // Unidad breve para acompañar una cifra
@@ -308,7 +310,7 @@ function unidadPorHabitante(unidad) {
   return base && !unidadBreve(unidad) ? `por ${base.trim()}` : "";
 }
 // El PBI está en logaritmos de base 10. Su equivalente en millones de soles se lee mejor.
-const equivalente = (unidad, v) => (/logaritmos/i.test(unidad) && v !== null && v !== undefined ? `${numero(10 ** v, 0)} millones de soles del 2007` : "");
+const equivalente = (unidad, v) => (/logaritmos/i.test(unidad) && v !== null && v !== undefined ? `${numero(10 ** v, 0)} millones de soles de 2007` : "");
 const decimales = (valores) => {
   const tope = Math.max(...valores.filter((v) => v !== null).map(Math.abs), 0);
   return tope >= 1000 ? 0 : tope >= 10 ? 1 : 2;

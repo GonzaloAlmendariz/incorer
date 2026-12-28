@@ -1,3 +1,39 @@
+# incorer 0.13.0
+
+* "Comparación" empieza con dos regiones: puntaje y puesto de cada una, el pilar en el que más se
+  diferencian y los seis indicadores que más pesan en la diferencia. La evolución y las tablas
+  pasan a "Más detalle". Se pueden agregar hasta cinco regiones.
+* Cada región tiene su propia dirección, como `#/cusco` o `#/lima-provincias`. "Región" incluye un
+  botón para copiarla o compartirla.
+* Los indicadores destacados de "Región" se comparan con el valor nacional que publica el IPE, en
+  lugar del promedio simple de las regiones. En pantalla son tres por lista, y cinco en el resumen
+  en una página.
+* El resumen en una página indica los empates y los puestos de la base que no siguen el orden de
+  sus puntajes. "Acerca del índice" los enumera.
+
+# incorer 0.12.0
+
+* "Región" incluye el botón "Resumen en una página": puntaje, pilares, evolución e indicadores con
+  mejor y peor puesto en una hoja A4, con la fuente. Se imprime, se guarda en PDF, se descarga como
+  imagen o se comparte desde el teléfono. Reemplaza a "Copiar resumen" e "Imprimir".
+* "Inicio" incluye una lista para elegir la región y nombra los seis pilares.
+* Los indicadores con mejor y peor puesto de "Región" muestran su definición, el valor de la
+  región y el promedio de las regiones.
+* El recorrido de las ediciones en "Inicio" es más fluido en teléfonos de pocos recursos.
+
+# incorer 0.11.0
+
+* Cada pantalla muestra primero lo principal. El cambio por indicador, las tablas, los otros
+  métodos de cálculo y las medidas adicionales se abren con el botón "Más detalle". Al imprimir
+  se incluye todo.
+* El menú reúne en "Análisis" las pantallas de uso menos frecuente, cada una con su descripción.
+* "Relación" describe en una oración la correlación entre los dos indicadores.
+* La lista de puestos de "Inicio" usa una barra por región, con el puntaje general.
+* "Inicio" explica qué mide el INCORE y quién lo elabora.
+* Los indicadores por habitante muestran su base en "Región", como "por habitante adulto", y el PBI,
+  su equivalente en millones de soles.
+* "Comparación" indica que la diferencia se calcula con todos los decimales.
+
 # incorer 0.10.0
 
 * IncoreR Web tiene un aspecto nuevo. El menú pasa a la parte superior y el contenido usa todo

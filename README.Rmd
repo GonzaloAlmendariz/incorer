@@ -27,31 +27,26 @@ incorer::letras_incore()
 
 # incorer <img src="man/figures/logo.svg" align="right" height="110" alt="Logo de IncoreR" />
 
-El Instituto Peruano de Economía (IPE) elabora cada año el Índice de Competitividad
-Regional (INCORE) y publica su base de datos. El índice resume 42 indicadores en seis
-pilares: entorno económico, laboral, infraestructura, salud, educación e instituciones.
-Cada una de las 25 regiones del Perú recibe un puntaje de 0 a 10.
+incorer es un paquete de R para consultar y comparar las regiones del Perú con los datos
+del Índice de Competitividad Regional (INCORE). Genera tablas, rankings, mapas, series y un
+informe por región.
 
-incorer es un paquete para usar esa base en R. Genera tablas, rankings, mapas, series y
-un informe por región, tanto con los puntajes como con el valor de cada indicador en su
-unidad original. Sirve, por ejemplo, para el diagnóstico de una región, para compararla
-con otras o para los gráficos de una investigación.
+El INCORE es elaborado cada año por el Instituto Peruano de Economía (IPE). Resume 42
+indicadores en seis pilares: entorno económico, laboral, infraestructura, salud, educación e
+instituciones. Cada una de las 25 regiones recibe un puntaje de 0 a 10. El paquete trabaja
+con esos puntajes y también con el valor de cada indicador en su unidad original, como el
+porcentaje de niños con anemia.
 
-IncoreR Web permite consultar los mismos datos
-[en el navegador](https://gonzaloalmendariz.github.io/ladatafora/incorer-web.html),
-sin usar R. El [manual](https://gonzaloalmendariz.github.io/ladatafora/manual-incorer.html)
-contiene un ejemplo de cada función.
+Puede servir para el diagnóstico de una región en un gobierno regional o local, para
+compararla con otras o para los gráficos de una investigación.
 
-## Fuente de los datos
+## Formas de consulta
 
-Los datos y el índice son del Instituto Peruano de Economía. En todo trabajo que los
-use corresponde citar esta fuente:
-
-> Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
-> 2025 [Base de datos]. https://incoreperu.pe
-
-`citar_incore()` devuelve la cita, también en BibTeX. Los gráficos,
-las tablas con formato, la ficha y los informes incluyen la fuente.
+- **Sin usar R:** [IncoreR Web](https://gonzaloalmendariz.github.io/ladatafora/incorer-web.html)
+  muestra los mismos datos en el navegador.
+- **Con R:** se instala el paquete, como se indica a continuación. El
+  [manual](https://gonzaloalmendariz.github.io/ladatafora/manual-incorer.html) contiene un
+  ejemplo de cada función.
 
 ## Instalación
 
@@ -114,8 +109,8 @@ simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70)) |>
 ### Peso de los pilares
 
 En el INCORE los seis pilares pesan lo mismo. La franja muestra los puestos que
-alcanza cada región con otros pesos. Donde las franjas se superponen, el orden
-depende de esa decisión:
+alcanza cada región con otros pesos. Cuando las franjas de dos regiones se
+superponen, su orden puede depender de los pesos:
 
 ```{r ponderacion, fig.height = 6.8, fig.alt="Rango de puestos de cada región si cambia el peso de los pilares. Madre de Dios va del 9 al 19."}
 general_ponderacion(2025, resaltar = "Madre de Dios")
@@ -137,10 +132,11 @@ general_brechas(2016:2025, region = "Puno")
 explorar_incore()
 ```
 
-Abre en el navegador una página con el mapa, los puestos y la evolución de cada
-dato, el perfil de cada región, comparaciones, las brechas, el simulador, el peso de
-los pilares y la descarga de datos. Cada pantalla muestra el código de R que produce
-el mismo resultado.
+Abre en el navegador una página con el mapa, los puestos, el perfil de cada región y las
+comparaciones. De cada región se obtiene un resumen en una página, para imprimirlo o
+compartirlo. El menú "Análisis" reúne la matriz, la relación entre indicadores, las
+brechas, el simulador y el peso de los pilares. Cada pantalla muestra el código de R que
+produce el mismo resultado.
 
 ![Pantalla de inicio de IncoreR Web](man/figures/explorador.png)
 
@@ -192,12 +188,21 @@ incore_base("ruta/del/archivo.xlsx")
 
 ## Fuentes y condiciones de uso
 
-El INCORE es elaborado por el IPE. Sus
-[términos](https://incoreperu.pe/terminos-y-politica-de-privacidad) admiten el uso
+Los datos y el índice son del Instituto Peruano de Economía. En todo trabajo que los
+use corresponde citar esta fuente:
+
+> Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
+> 2025 [Base de datos]. https://incoreperu.pe
+
+`citar_incore()` devuelve la cita, también en BibTeX. Los gráficos, las tablas con formato,
+la ficha y los informes incluyen la fuente. `fuentes_indicadores()` devuelve las notas del
+IPE sobre cada indicador.
+
+Los
+[términos del IPE](https://incoreperu.pe/terminos-y-politica-de-privacidad) admiten el uso
 con fines informativos y educativos, y prohíben la reproducción, modificación o
 distribución con fines comerciales sin autorización. El paquete es independiente
-del IPE y no incluye la base. `citar_incore()` devuelve la referencia de los datos
-y `fuentes_indicadores()`, las notas del IPE sobre cada indicador.
+del IPE y no incluye la base.
 
 El mapa proviene de [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/),
 que es de dominio público. El código tiene licencia MIT.

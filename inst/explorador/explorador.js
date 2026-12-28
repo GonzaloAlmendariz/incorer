@@ -3,13 +3,19 @@
 const VISTAS = { inicio, acerca, muestra, panorama, region, comparacion, matriz, relacion, simulador, ponderacion, brechas, datos };
 const app = document.getElementById("app"), globo = document.getElementById("globo"), aviso = document.getElementById("aviso");
 const ATAJO = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
-const rsInicial = () => I.orden("GEN", Q.e).slice(0, 3).map((i) => D.regiones[i].c).join(",");
+// La región elegida y la de mayor puntaje entre las demás
+const rsInicial = () => [Q.r, I.orden("GEN", Q.e).map((i) => D.regiones[i].c).find((c) => c !== Q.r)].join(",");
+// Nombre de la región en su dirección propia: #/cusco, #/lima-provincias
+const enDireccion = (texto) => sinTildes(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const direccionRegion = (r) => `#/${enDireccion(regionDe(r).n)}${Q.e === INICIAL.e ? "" : `?e=${Q.e}`}`;
 
 // La dirección guarda todo el estado. Lo que no se reconoce vuelve al valor inicial.
 function leerDireccion() {
   const [ruta, consulta = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const q = { ...INICIAL, ...Object.fromEntries(new URLSearchParams(consulta)) };
-  q.p = VISTAS[ruta] ? ruta : "inicio";
+  const nombrada = D.regiones.find((x) => ruta && enDireccion(x.n) === enDireccion(decodeURIComponent(ruta)));
+  if (nombrada) q.r = nombrada.c;
+  q.p = nombrada ? "region" : VISTAS[ruta] ? ruta : "inicio";
   if (!D.ediciones.includes(Number(q.e))) q.e = INICIAL.e;
   const dato = (c, inicial) => (I.nombre(c) ? c : inicial);
   q.d = dato(q.d, "GEN");
@@ -82,12 +88,12 @@ function marco() {
   const paso = (n, nombre, i) => { const otra = D.ediciones[k + i]; return `<button type="button" class="boton es-icono es-plano" ${otra ? `data-h="${esc(aqui({ e: otra }))}" data-reemplazar aria-label="Edición ${otra}"` : `disabled aria-label="${nombre}" title="${i < 0 ? "Es la primera edición" : "Es la edición más reciente"}"`}>${icono(n, 18)}</button>`; };
   const [barraInferior, resto] = [["inicio", "panorama", "region", "simulador"], ["comparacion", "matriz", "relacion", "brechas", "ponderacion", "datos", "acerca"]];
   const vista = VISTAS[p](), presentes = (RECORRIDOS[p] ?? []).filter((x) => vista.includes(`data-ayuda="${x.en}"`)), pasos = presentes.length > 1 && presentes;
-  return `<header class="cabecera"><a class="marca" href="#/inicio" aria-label="IncoreR Web, ir al inicio">${LOGO}<span>IncoreR</span></a><nav class="menu" aria-label="Pantallas">${GRUPOS_MENU.map(([nombre, ids]) => `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}">` : ">"}${ids.map((id) => enlace(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}</nav><a class="externo boton" href="${SITIO}" target="_blank" rel="noopener">Web del autor</a></header>
-    <div class="cuerpo"><header class="encabezado"><div class="titulo-pantalla"><h1>${p === "inicio" ? `<span class="es-completa">Índice de Competitividad Regional del Perú</span><span class="es-breve">INCORE</span>` : pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve"><span class="es-prescindible">Fuente: </span>${esc(D.fuente.match(/INCORE \d+/)?.[0] ?? "INCORE")}, IPE</span><i>Citar</i></button></div><p class="contexto-impreso">${p === "acerca" ? "" : `${p === "panorama" ? `${esc(I.nombre(Q.d))}. ` : ""}Edición ${e}`}</p>
-      <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar" aria-keyshortcuts="Control+K Meta+K">${icono("buscar", 18)}<span>Buscar</span><kbd aria-hidden="true">${ATAJO}</kbd></button>
+  return `<header class="cabecera"><a class="marca" href="#/inicio" aria-label="IncoreR Web, ir al inicio">${LOGO}<span>IncoreR</span></a><nav class="menu" aria-label="Pantallas">${GRUPOS_MENU.map(([nombre, ids]) => nombre === "Análisis" ? `<details class="grupo-analisis" data-k="g-${ids[0]}"><summary${ids.includes(p) ? ' class="es-actual"' : ""}>${nombre}${icono("baja", 14)}</summary><div class="lista-analisis">${ids.map((id) => PANTALLAS.find((x) => x.id === id)).map((x) => `<a data-k="${x.id}" href="${esc(direccion(x.id, { o: "" }))}"${x.id === p ? ' aria-current="page"' : ""}><b>${x.n}</b><span>${x.t}</span></a>`).join("")}</div></details>` : `<div class="grupo-menu" data-k="g-${ids[0]}"${nombre ? ` role="group" aria-label="${nombre}">` : ">"}${ids.map((id) => enlace(PANTALLAS.find((x) => x.id === id))).join("")}</div>`).join("")}</nav><a class="externo boton" href="${SITIO}" target="_blank" rel="noopener">Web del autor</a></header>
+    <div class="cuerpo"><div class="encabezado"><div class="titulo-pantalla"><h1>${p === "inicio" ? `<span class="es-completa">Índice de Competitividad Regional del Perú</span><span class="es-breve">INCORE</span>` : pantalla.n}</h1><button type="button" class="fuente" data-accion="citar" title="Ver la cita de los datos"><span class="es-completa">${esc(D.fuente.replace(/\.$/, ""))}</span><span class="es-breve"><span class="es-prescindible">Fuente: </span>${esc(D.fuente.match(/INCORE \d+/)?.[0] ?? "INCORE")}, IPE</span><i>Citar</i></button></div><p class="contexto-impreso">${p === "acerca" ? "" : `${p === "panorama" ? `${esc(I.nombre(Q.d))}. ` : ""}Edición ${e}`}</p>
+      <div class="herramientas"><button type="button" class="boton buscador" data-accion="buscar" aria-label="Buscar, ${ATAJO}" aria-keyshortcuts="Control+K Meta+K">${icono("buscar", 18)}<span>Buscar</span><kbd aria-hidden="true">${ATAJO}</kbd></button>
         <div class="edicion">${paso("atras", "Edición anterior", -1)}<label><span>Edición</span><select data-q="e" data-reemplazar>${opciones(D.ediciones.map((x) => [String(x), String(x)]).reverse(), e)}</select></label>${paso("adelante", "Edición siguiente", 1)}</div>
         <button type="button" class="boton es-codigo" data-accion="codigo" data-ayuda="codigo" aria-label="Código de R">${icono("codigo", 18)}<span>Código de R</span></button>
-        ${pasos ? `<button type="button" class="boton es-ayuda" data-recorrido="${p}" data-pasos="${pasos.length}" aria-label="Ver cómo funciona">${icono("ayuda", 18)}<span>Ver cómo funciona</span></button>` : ""}</div></header>
+        ${pasos ? `<button type="button" class="boton es-ayuda" data-recorrido="${p}" data-pasos="${pasos.length}" aria-label="Ver cómo funciona">${icono("ayuda", 18)}<span>Ver cómo funciona</span></button>` : ""}</div></div>
       <main id="contenido" tabindex="-1" class="pantalla es-${p}" data-k="${p}">${vista}</main></div>
     <nav class="inferior" aria-label="Pantallas">${barraInferior.map((id) => destino(PANTALLAS.find((x) => x.id === id))).join("")}<button type="button" data-accion="mas"${resto.includes(p) ? ' aria-current="page"' : ""}>${icono("menu")}<span>Más</span></button></nav>`;
 }
@@ -229,10 +235,16 @@ const ACCIONES = {
     descargar(new Blob([csv()], { type: "text/csv" }), nombre);
     avisar(`Archivo descargado: ${nombre}`);
   },
-  imprimir: () => print(),
-  async resumen() {
-    await copiar(`${resumenRegion(Q.e, Q.r).join(" ")}\n\n${D.fuente} El aporte de los pilares y el rango de puestos son cálculos propios.`);
-    avisar("Resumen copiado");
+  resumen: abrirResumen,
+  // En un archivo guardado en el equipo, la dirección que sirve a otra persona es la de la web
+  async enlace(boton) {
+    const pagina = location.protocol === "file:" ? "https://gonzaloalmendariz.github.io/ladatafora/incorer-web.html" : location.href.split("#")[0];
+    const url = pagina + direccionRegion(Q.r), rotulo = boton.querySelector("span");
+    if (TACTIL && navigator.share) { try { await navigator.share({ title: `${regionDe(Q.r).n}, INCORE ${Q.e}`, url }); return; } catch (falla) { if (falla.name === "AbortError") return; } }
+    await copiar(url);
+    const antes = boton.dataset.rotulo ??= rotulo.textContent;
+    rotulo.textContent = "Enlace copiado";
+    setTimeout(() => { rotulo.textContent = antes; }, 2600);
   },
   async cita() {
     await copiar(D.cita);
@@ -249,7 +261,7 @@ const ACCIONES = {
   },
   async imagen(boton) {
     const { de, titulo, detalle } = boton.dataset, texto = sinTildes(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), nombre = `incore-${texto.startsWith(de) ? "" : `${de}-`}${texto}.png`;
-    try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen en este navegador"); }
+    try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen. Prueba con otro navegador."); }
   },
 };
 
@@ -344,10 +356,26 @@ document.addEventListener("pointerover", (ev) => { // arrastrar sobre la línea 
   const b = ev.buttons & 1 && ev.target.closest?.("[data-edicion]");
   if (b) ir(b.dataset.h, { reemplazar: true });
 });
+// El detalle abierto se recuerda y sus gráficos se dibujan al abrirlo
+document.addEventListener("toggle", (ev) => {
+  const id = ev.target.dataset?.mas;
+  if (!id || matchMedia("print").matches) return;
+  if (ev.target.open) { abiertos.add(id); graficos(); } else abiertos.delete(id);
+}, true);
+// La lista de Análisis se cierra al pulsar o pasar fuera de ella, con Esc o al elegir una pantalla
+const cerrarAnalisis = () => document.querySelector(".grupo-analisis[open]")?.removeAttribute("open");
+document.addEventListener("click", (ev) => { if (!ev.target.closest(".grupo-analisis > summary")) cerrarAnalisis(); });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape" || !document.querySelector(".grupo-analisis[open]")) return;
+  cerrarAnalisis();
+  document.querySelector(".grupo-analisis > summary").focus();
+});
+document.addEventListener("focusin", (ev) => { if (!ev.target.closest(".grupo-analisis")) cerrarAnalisis(); });
+const mostrarDetalle = (todo) => document.querySelectorAll("[data-mas]").forEach((n) => { n.open = todo || abiertos.has(n.dataset.mas); });
 // La hoja mide siempre lo mismo: los gráficos se redibujan con ese ancho y no con el de la ventana
-addEventListener("afterprint", () => graficos());
-matchMedia("print").addEventListener("change", (ev) => ev.matches && graficos());
-addEventListener("beforeprint", () => { entrada.disconnect(); terminarPelicula(); graficos(); document.getAnimations().forEach((a) => a.finish()); });
+addEventListener("afterprint", () => { mostrarDetalle(false); graficos(); });
+matchMedia("print").addEventListener("change", (ev) => { if (ev.matches) { mostrarDetalle(true); graficos(); } });
+addEventListener("beforeprint", () => { mostrarDetalle(true); entrada.disconnect(); terminarPelicula(); graficos(); document.getAnimations().forEach((a) => a.finish()); });
 
 // Pantalla elegida con explorar_incore(). Una dirección con estado tiene prioridad.
 if (!location.hash && D.inicio) history.replaceState(null, "", D.inicio);

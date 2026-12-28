@@ -78,6 +78,11 @@ async function imagenDe(marco, titulo, detalle) {
   const filas = lista ? listaDeImagen(lista, m + ancho + m, y + Math.max(0, (h - lista.length * RENGLON) / 2), estilo) : "";
   const pie = fuente.map((t, i) => `<text x="${m}" y="${y + h + 26 + i * 16}" ${estilo(12, 400, "#586866")}>${esc(t)}</text>`).join("");
   const texto = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>${letras()}</style><rect width="${W}" height="${H}" fill="#fff"/>${cabeza}${new XMLSerializer().serializeToString(dibujo)}${filas}${pie}</svg>`;
+  return aImagen(texto, W, H);
+}
+
+// Un SVG completo como PNG, al doble de su tamaño
+async function aImagen(texto, W, H) {
   const imagen = new Image();
   imagen.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(texto)}`;
   await imagen.decode();

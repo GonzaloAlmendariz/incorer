@@ -15,6 +15,9 @@ function valoresEn(codigo, t) {
   return a.map((v, i) => mezcla(v, b[i], f));
 }
 
+// Un texto igual no se vuelve a escribir: en un teléfono modesto, cada escritura cuesta un cálculo de la página
+const poner = (n, texto) => { if (n.textContent !== String(texto)) n.textContent = texto; };
+
 function dibujarCuadro(t) {
   const puntajes = valoresEn("GEN", t), limites = limitesDe("GEN", "puntaje"), j = I.region(Q.r);
   const k = Math.floor(t), f = t - k, g = Math.max(0, Math.min(1, (f - 0.25) / 0.5)), suave = g * g * (3 - 2 * g), ultima = D.ediciones.length - 1;
@@ -28,23 +31,22 @@ function dibujarCuadro(t) {
     uno(`.g-portada path[data-r="${x.c}"]`, (n) => n.setAttribute("fill", color));
     uno(`.g-portada text[data-k="t${x.c}"]`, (n) => n.setAttribute("fill", tintaSobre(color)));
     uno(`.carrera li[data-k="${x.c}"]`, (n) => {
-      n.style.setProperty("--lugar", lugar[i].toFixed(3));
-      n.querySelector(".regla i").style.left = `${puntajes[i] * 10}%`;
-      n.querySelector(".regla path").setAttribute("d", trazosDe(porPilar.map((f) => f[i])));
-      n.querySelector(".puesto").textContent = puestos[i];
-      n.querySelector(".valor").textContent = numero(puntajes[i], 2);
+      n.style.transform = `translateY(${(lugar[i] * 100).toFixed(1)}%)`;
+      n.querySelector(".barra-puesto i").style.transform = largoDeBarra(puntajes[i]);
+      poner(n.querySelector(".puesto"), puestos[i]);
+      poner(n.querySelector(".valor"), numero(puntajes[i], 2));
     });
   });
-  app.querySelectorAll(".anio").forEach((n) => { n.textContent = D.ediciones[Math.round(t)]; });
+  app.querySelectorAll(".anio").forEach((n) => poner(n, D.ediciones[Math.round(t)]));
   uno(".linea-tiempo", (n) => n.style.setProperty("--avance", (t / ultima).toFixed(4)));
   uno("[data-linea]", (n) => { if (n !== document.activeElement) n.value = Math.round(t); });
   app.querySelectorAll("[data-edicion]").forEach((n, i) => n.classList.toggle("es-actual", i === Math.round(t)));
-  uno(".vivo-puntaje", (n) => { n.textContent = numero(puntajes[j], 2); });
-  uno(".vivo-puesto", (n) => { n.textContent = puestos[j]; });
+  uno(".vivo-puntaje", (n) => poner(n, numero(puntajes[j], 2)));
+  uno(".vivo-puesto", (n) => poner(n, puestos[j]));
   app.querySelectorAll(".reglas-pilares li").forEach((n, i) => {
     n.querySelector(".regla i").style.left = `${porPilar[i][j] * 10}%`;
     n.querySelector(".regla path").setAttribute("d", trazosDe(porPilar[i]));
-    n.querySelector(".valor").textContent = numero(porPilar[i][j], 1);
+    poner(n.querySelector(".valor"), numero(porPilar[i][j], 1));
   });
   const corte = t >= ultima ? "" : `inset(-12px calc(${((1 - t / ultima) * 100).toFixed(2)}% - 5px) -12px -12px)`;
   app.querySelectorAll(".g-trayectoria .linea").forEach((n) => { n.style.clipPath = corte; });
@@ -62,7 +64,7 @@ function rotulosDelCuadro(t, final) {
     const n = marco.querySelector(`[data-k="r${q.id}"]`);
     if (!n) continue;
     n.setAttribute("transform", final ? "" : `translate(${(en(g.x) - g.x.at(-1)).toFixed(1)} ${(y - fijo).toFixed(1)})`);
-    n.querySelector(".cifra").textContent = g.formato(en(q.v));
+    poner(n.querySelector(".cifra"), g.formato(en(q.v)));
   }
 }
 

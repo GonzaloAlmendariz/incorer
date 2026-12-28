@@ -124,7 +124,7 @@ explorar_incore <- function(archivo = NULL,
     CODIGO = paste(leer("calculos.js"), leer("graficos.js"),
                    leer("ayuda.js"),
                    leer("pantallas.js"), leer("pelicula.js"),
-                   leer("imagen.js"),
+                   leer("imagen.js"), leer("resumen.js"),
                    leer("explorador.js"), sep = "\n")
   )
   pagina <- leer("explorador.html")
@@ -166,7 +166,7 @@ explorar_incore <- function(archivo = NULL,
   puntajes <- .datos("puntaje", ediciones, .pilares, NULL)
   puntajes <- puntajes[puntajes$ind_cod != "GEN", ]
   generales <- .datos("puntaje", ediciones, NULL, "GEN")
-  valores <- .datos("valor", ediciones, .pilares, NULL)
+  valores <- .datos("valor", ediciones, .pilares, NULL, incluir_peru = TRUE)
 
   escala <- .calcular_escala(.puntaje_y_valor(ediciones))
   fila <- function(df, i) match(paste(i, ediciones),
@@ -206,10 +206,31 @@ explorar_incore <- function(archivo = NULL,
     puntaje = c(por_codigo(generales, c("GEN", .pilares), "pilar_cod", 6),
                 por_codigo(puntajes, indicadores$codigo, "ind_cod", 6)),
     valor = por_codigo(valores, indicadores$codigo, "ind_cod", 6),
+    nacional = .valor_nacional(valores, indicadores$codigo, ediciones),
+    otro_puesto = .otro_puesto(rbind(generales, puntajes), regiones),
     escala = escalas,
     otra_escala = I(.otra_escala(escala)),
     mapa = .explorador_mapa(regiones)
   )
+}
+
+# Valor del Perú en cada indicador, por edición.
+.valor_nacional <- function(valores, codigos, ediciones) {
+  peru <- valores[valores$region == "Perú", ]
+  fila <- function(i) match(paste(i, ediciones), paste(peru$ind_cod, peru$edicion))
+  stats::setNames(lapply(codigos, function(i) round(peru$valor[fila(i)], 6)),
+                  codigos)
+}
+
+# Puestos de la base que no siguen el orden de sus propios puntajes.
+.otro_puesto <- function(puntajes, regiones) {
+  df <- puntajes[puntajes$region %in% regiones$nombre & !is.na(puntajes$valor), ]
+  dato <- ifelse(df$ind_cod == "GEN", df$pilar_cod, df$ind_cod)
+  puesto <- stats::ave(df$valor, df$edicion, dato, FUN = .puesto)
+  distinto <- which(df$posicion != puesto)
+  data.frame(e = df$edicion[distinto], d = dato[distinto],
+             r = regiones$codigo[match(df$region[distinto], regiones$nombre)],
+             k = df$posicion[distinto], calculado = puesto[distinto])
 }
 
 # Indicadores que en alguna edición usan una escala distinta de la habitual.
