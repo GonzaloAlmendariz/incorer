@@ -60,7 +60,7 @@ function resumenEnUnaPagina(e, r) {
   const { m, w, h } = HOJA, j = I.region(r), f = I.fila("GEN", "puntaje", e), puesto = I.puestosDe("GEN", e)[j], nombre = regionDe(r).n;
   const mitad = (ANCHO_HOJA - 32) / 2;
   let s = textoHoja(m, 62, `Índice de Competitividad Regional del Perú. INCORE ${e}`, 13, { color: GRIS }) + textoHoja(m - 2, 122, esc(nombre), 66, { peso: 700, ancho: 70 }) + mapaHoja(r, w - m, 40, 150);
-  [["Puntaje general", numero(f[j], 2), "de 10"], ["Puesto", String(puesto), `de ${TOTAL} regiones`], ["Promedio de regiones", numero(I.promedio(f), 2), "de 10"]].forEach(([a, b, c], i) => {
+  [["Puntaje general", numero(f[j], 2), "de 10"], ["Puesto", String(puesto), `de ${TOTAL} regiones`], ["Promedio de las regiones", numero(I.promedio(f), 2), "de 10"]].forEach(([a, b, c], i) => {
     const x = m + i * 178;
     s += textoHoja(x, 152, a, 12, { color: GRIS }) + textoHoja(x, 183, b, 30, { peso: 700, ancho: 88 }) + textoHoja(x + anchoTexto(b, 30, 700) + 4, 183, c, 13, { color: GRIS });
   });

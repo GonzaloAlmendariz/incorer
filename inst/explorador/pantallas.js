@@ -136,7 +136,7 @@ function evolucion(codigo, medida, elegidas, { fondo = true, w = 0 } = {}) {
     ediciones: D.ediciones, formato, notas: notasEscala(codigo),
     series: [
       ...(fondo ? D.regiones.filter((r) => !elegida.has(r.c)).map((r) => ({ id: r.c, n: r.n, v: I.serie(codigo, medida, r.c), tipo: "fondo" })) : []),
-      { id: "prom", n: w && w < 520 ? "Promedio" : "Promedio de regiones", v: seriePromedio(codigo, medida), tipo: "promedio" },
+      { id: "prom", n: w && w < 520 ? "Promedio" : "Promedio de las regiones", v: seriePromedio(codigo, medida), tipo: "promedio" },
       ...elegidas.map((x) => ({ id: x.r, n: regionDe(x.r).n, v: I.serie(codigo, medida, x.r), tipo: "elegida", color: x.color })),
     ],
   };
@@ -171,7 +171,7 @@ function inicio() {
     <section class="lamina">
       <div class="lamina-mapa"><header><h2>Puntaje general</h2>${escalaColor(limites, (v) => numero(v, 1))}</header>
         ${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa }), `Mapa del puntaje general, edición ${e}`)}<b class="anio es-grande" aria-hidden="true">${e}</b>${lineaTiempo()}</div>
-      <div class="portada-carrera"><header><h2>Puestos</h2><p class="nota">Puntaje de 0 a 10. El puesto 1 es el más alto</p></header>${carrera()}<div class="escala-regla" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div><a class="boton" href="${esc(direccion("panorama"))}">Ver los ${TOTAL} puestos</a></div>
+      <div class="portada-carrera"><header><h2>Puestos</h2><p class="nota">Puntaje de 0 a 10. El puesto 1 es el de mayor puntaje</p></header>${carrera()}<div class="escala-regla" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div><a class="boton" href="${esc(direccion("panorama"))}">Ver los ${TOTAL} puestos</a></div>
       <div class="elegida"><header><h2>${esc(D.regiones[j].n)}</h2><select class="elegir-region" data-q="r" data-reemplazar aria-label="Elegir región"><option value="${r}">Elegir región</option>${opciones(D.regiones.filter((x) => x.c !== r).map((x) => [x.c, x.n]), "")}</select></header>
           <dl class="par">${cifra("Puntaje", `<span class="vivo-puntaje">${numero(puntajes[j], 2)}</span>`, "", "es-principal")}${cifra("Puesto", `<span class="vivo-puesto">${puestos[j]}</span><small> de ${TOTAL}</small>`, "", "es-principal")}</dl>
           <div class="pilares-elegida"><div class="titulo-pilares"><h3>Puntaje por pilar</h3><p class="nota">Cada trazo es una región</p></div>${reglasDePilares(j, e)}</div>
@@ -234,7 +234,7 @@ function acerca() {
   return `<div class="lectura">
     <section class="tarjeta es-franja"><div><h2>Índice de Competitividad Regional</h2>
       <p>El Instituto Peruano de Economía (IPE) elabora el INCORE cada año. Asigna un puntaje de 0 a 10 a ${TOTAL} regiones, a partir de ${VIGENTES.length} indicadores agrupados en ${D.pilares.length} pilares.</p>
-      <p>Las regiones son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de regiones es simple, sin ponderar por población.</p></div>
+      <p>Las regiones son los departamentos del Perú, con una diferencia: "Lima*" reúne la provincia de Lima y el Callao, y "Lima Provincias" es el resto del departamento de Lima. El promedio de las regiones es simple, sin ponderar por población.</p></div>
       <div><h3>Pilares</h3><ul class="lista-pilares-texto">${D.pilares.map((p) => `<li><a href="${esc(direccion("panorama", { d: p.c }))}">${esc(p.n)}<span>${VIGENTES.filter((i) => i.p === p.c).length} indicadores</span></a></li>`).join("")}</ul></div></section>
     <section class="tarjeta es-media"><h2>Fuente, cita y condiciones de uso</h2><p><b>${esc(D.fuente)}</b></p><p>Los términos del IPE admiten el uso con fines informativos y educativos. Se prohíbe reproducir, modificar o distribuir los datos con fines comerciales sin su autorización.</p>
       <blockquote class="cita">${esc(D.cita)}</blockquote>
@@ -297,7 +297,7 @@ function panorama() {
     ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(unidadCompleta(ind.u))}. ${sentidoDe(d, e)}.${/logaritmos/i.test(ind.u) ? " El logaritmo reduce la diferencia de escala entre regiones: cada unidad equivale a multiplicar el PBI por diez." : ""}</p>` : ""}
     ${avisoEscala(d)}
     ${hay ? `<dl class="tarjeta cifras" data-ayuda="cifras">
-      ${cifra(g ? `Promedio de ${conValor.length} regiones` : `Promedio de regiones`, formato(promedioAhora), conDato(promedioAntes) ? `${diferencia(d, m, promedioAhora - promedioAntes, true)} desde ${previa}` : "Sin edición anterior")}
+      ${cifra(g ? `Promedio de ${conValor.length} regiones` : `Promedio de las regiones`, formato(promedioAhora), conDato(promedioAntes) ? `${diferencia(d, m, promedioAhora - promedioAntes, true)} desde ${previa}` : "Sin edición anterior")}
       ${cifra("Puntaje más alto", esc(D.regiones[primero].n), formato(valores[primero]))}
       ${cifra("Puntaje más bajo", esc(D.regiones[ultima].n), formato(valores[ultima]))}
     </dl>
@@ -341,10 +341,10 @@ const unidadBase = { " pp": "en puntos porcentuales (pp)", " cts.": "en centavos
 const nombreConBase = (i, v) => { const u = I.indicador(i.c).u, base = equivalente(u, v) ? `equivale a ${equivalente(u, v)}` : unidadPorHabitante(u) || unidadBase[unidadBreve(u)]; return `${esc(i.n)}${base ? ` <small class="base">${base}</small>` : ""}`; };
 // Valor de un indicador en la región y en el Perú. El PBI está en logaritmos: va su
 // equivalente en soles.
-const enPalabras = (texto) => texto.replace(/ cts\.$/, " centavos").replace(/ pp$/, " puntos porcentuales");
+const enPalabras = (texto) => texto.replace(/ cts\.$/, " centavos");
 const valorYPais = (i, e) => {
   const f = formatoDe(i.c, "valor"), soles = equivalente(i.u, i.v), pais = D.nacional[i.c][I.edicion(e)];
-  return { valor: soles || enPalabras(f(i.v)), pais: soles || !conDato(pais) ? "" : f(pais).replace(/ (cts\.|pp)$/, "") };
+  return { valor: soles || enPalabras(f(i.v)), pais: soles || !conDato(pais) ? "" : enPalabras(f(pais)) };
 };
 // Los primeros o los últimos indicadores por puesto, y cuántos más empatan con el último de la lista
 function extremosPorPuesto(e, j, cuantos, alFinal) {
@@ -400,7 +400,7 @@ function region() {
       <div class="portada-resumen"><p>${esc(resumenRegion(e, r).slice(1, -1).join(" "))}</p></div>
       <dl class="cifras">${cifra("Puntaje general", numero(general, 2), conDato(antes) ? `${conSigno(general - antes, 2)} desde ${previa}` : "Sin edición anterior", "es-principal")}
         ${cifra("Puesto", `${puesto}<small> de ${TOTAL}</small>`, conDato(puestoAntes) ? (puestoAntes === puesto ? `Mismo puesto que en ${previa}` : `${puestoAntes} en ${previa}`) : "Sin edición anterior", "es-principal")}
-        ${cifra("Promedio de regiones", numero(I.promedio(puntajes), 2), `${esc(regionDe(r).n)} está ${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos por ${general >= I.promedio(puntajes) ? "encima" : "debajo"}`, "es-principal")}</dl>
+        ${cifra("Promedio de las regiones", numero(I.promedio(puntajes), 2), `${esc(regionDe(r).n)} está ${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos por ${general >= I.promedio(puntajes) ? "encima" : "debajo"}`, "es-principal")}</dl>
       <div class="portada-posicion" data-ayuda="posicion">${figura("posicion", (c) => dibujarPosicion(c, { puntajes, regiones: D.regiones, elegida: r, promedio: I.promedio(puntajes) }), `Puntaje general de las ${TOTAL} regiones. ${regionDe(r).n} ocupa el puesto ${puesto}`)}</div>
     </section>
     <div class="rejilla-region" data-ayuda="pilares">
