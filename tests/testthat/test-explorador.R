@@ -78,3 +78,11 @@ test_that("cada pantalla de Análisis tiene su explicación y su figura", {
   }
   expect_length(gregexpr("return `${explicacion()}", pantallas, fixed = TRUE)[[1]], 5)
 })
+
+test_that("cada pilar tiene su icono y las pantallas muestran los niveles del índice", {
+  pantallas <- paste(readLines(system.file("explorador", "pantallas.js", package = "incorer"),
+                               encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  zonas <- regmatches(pantallas, regexpr("(?s)const zonas = \\{.*?\n\\};", pantallas, perl = TRUE))
+  for (p in c("GEN", catalogo_pilar()$codigo)) expect_match(zonas, paste0(p, ': "M'), fixed = TRUE)
+  expect_length(gregexpr("${niveles(", pantallas, fixed = TRUE)[[1]], 5)
+})

@@ -1,3 +1,13 @@
+# incorer 0.15.0
+
+* "Panorama", "Brechas", "Matriz" y "Datos" muestran los niveles del índice en orden: puntaje
+  general, pilares e indicadores. Cada nivel es el promedio del que tiene debajo, y el pilar elegido
+  se abre hacia sus indicadores. Es el mismo orden de las funciones `general_`, `indc_` y `valor_`.
+* "Inicio" presenta el puntaje general y sus seis pilares, con acceso a cada uno.
+* Cada pilar tiene un icono, el mismo en todas las pantallas, en los gráficos y en el resumen en una
+  página.
+* En "Ponderación", dos regiones empatadas ocupan renglones distintos del gráfico.
+
 # incorer 0.14.0
 
 * Las cinco pantallas de "Análisis" empiezan con una explicación: la definición y una figura
