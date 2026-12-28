@@ -122,7 +122,7 @@ function trazo(puntos) {
 }
 
 // Regiones costeras o angostas: el código va en el mar, unido con una línea
-const EN_EL_MAR = { TUM: [-44, -14], LAM: [-52, 6], LAL: [-50, 12], LIMPR: [-70, 16], "LIM*": [-50, -8], MOQ: [-64, 26], TAC: [-36, 40] };
+const EN_EL_MAR = { TUM: [-44, -14], LAM: [-54, 16], LAL: [-50, 12], LIMPR: [-70, 16], "LIM*": [-50, -8], MOQ: [-64, 26], TAC: [-36, 40] };
 const EN_EL_MAR_CHICO = { ICA: [-38, 8], ANC: [-40, 6] }; // no caben en un mapa pequeño
 
 function dibujarMapa({ w, h }, { valores, limites, elegida, apagadas = [], codigos = true, regiones, mapa }) {

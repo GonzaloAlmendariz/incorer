@@ -166,13 +166,14 @@ function inicio() {
   const cambios = previa ? D.regiones.map((x, i) => ({ r: x.c, n: x.n, v: puntajes[i] - I.fila("GEN", "puntaje", previa)[i] })).sort((a, b) => b.v - a.v) : [];
   globoDeRegion = globoDelCuadro;
 
-  return `<section class="lamina">
+  return `<p class="presentacion">El INCORE, elaborado por el Instituto Peruano de Economía (IPE), resume en un puntaje de 0 a 10 la situación de cada región en economía, empleo, infraestructura, salud, educación e instituciones.</p>
+    <section class="lamina">
       <div class="lamina-mapa"><header><h2>Puntaje general</h2>${escalaColor(limites, (v) => numero(v, 1))}</header>
         ${figura("portada", (c) => dibujarMapa(c, { valores: puntajes, limites, elegida: r, regiones: D.regiones, mapa: D.mapa }), `Mapa del puntaje general, edición ${e}`)}<b class="anio es-grande" aria-hidden="true">${e}</b>${lineaTiempo()}</div>
       <div class="portada-carrera"><header><h2>Puestos</h2><p class="nota">Puntaje de 0 a 10. El puesto 1 es el más alto</p></header>${carrera()}<div class="escala-regla" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div><a class="boton" href="${esc(direccion("panorama"))}">Ver los ${TOTAL} puestos</a></div>
       <div class="elegida"><header><h2>${esc(D.regiones[j].n)}</h2></header>
           <dl class="par">${cifra("Puntaje", `<span class="vivo-puntaje">${numero(puntajes[j], 2)}</span>`, "", "es-principal")}${cifra("Puesto", `<span class="vivo-puesto">${puestos[j]}</span><small> de ${TOTAL}</small>`, "", "es-principal")}</dl>
-          <div class="pilares-elegida"><h3>Puntaje por pilar</h3><p class="nota">Cada trazo es una región</p>${reglasDePilares(j, e)}</div>
+          <div class="pilares-elegida"><div class="titulo-pilares"><h3>Puntaje por pilar</h3><p class="nota">Cada trazo es una región</p></div>${reglasDePilares(j, e)}</div>
           ${figura("trayectoria", (c) => dibujarLineas(c, { formato: (v) => numero(v, 2), ediciones: D.ediciones, series: [{ id: "prom", n: "Promedio", v: seriePromedio("GEN", "puntaje"), tipo: "promedio" }, { id: r, n: regionDe(r).c, v: I.serie("GEN", "puntaje", r), tipo: "elegida", color: COLORES[0] }] }), `Puntaje general de ${D.regiones[j].n} y promedio de regiones, de ${D.ediciones[0]} a ${EDICION}`)}
           <a class="boton es-principal" href="${esc(direccion("region"))}">Ver la región</a></div>
     </section>
@@ -282,7 +283,7 @@ function panorama() {
       ${pilar === "GEN" ? "" : `${selector("Indicador", "d", `<option value="${pilar}">Puntaje del pilar</option>${opciones(I.indicadoresDe(pilar).map((i) => [i.c, i.n]), d)}`, "es-ancho")}`}
       ${ind ? segmentado("Medida", "m", m, [["puntaje", "Puntaje"], ["valor", "Valor"]]) : ""}
     </div>
-    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(ind.u)}. ${sentidoDe(d, e)}.${/logaritmos/i.test(ind.u) ? " El logaritmo reduce la diferencia de escala entre regiones: cada unidad equivale a multiplicar el PBI por diez." : ""}</p>` : ""}
+    ${ind ? `<p class="definicion"><b>${esc(ind.n)}</b> ${esc(unidadCompleta(ind.u))}. ${sentidoDe(d, e)}.${/logaritmos/i.test(ind.u) ? " El logaritmo reduce la diferencia de escala entre regiones: cada unidad equivale a multiplicar el PBI por diez." : ""}</p>` : ""}
     ${avisoEscala(d)}
     ${hay ? `<dl class="tarjeta cifras" data-ayuda="cifras">
       ${cifra(g ? `Promedio de ${conValor.length} regiones` : `Promedio de regiones`, formato(promedioAhora), conDato(promedioAntes) ? `${diferencia(d, m, promedioAhora - promedioAntes, true)} desde ${previa}` : "Sin edición anterior")}
@@ -323,10 +324,12 @@ const indicadoresPorPuesto = (e, j) =>
     .filter((i) => conDato(i.q)).sort((a, b) => a.k - b.k || b.q - a.q);
 // En el teléfono, una lista larga muestra los primeros y un botón para ver el resto
 const VISIBLES = 5;
+const unidadCompleta = (u) => u.replace(/\bPEA\b/, "población económicamente activa (PEA)");
 // Nombre de un indicador, con la base de su cifra cuando la unidad no lleva símbolo
-const nombreConBase = (i) => { const base = unidadPorHabitante(i.u ?? I.indicador(i.c).u); return `${esc(i.n)}${base ? ` <small class="base">${base}</small>` : ""}`; };
+const unidadBase = { " pp": "en puntos porcentuales (pp)", " cts.": "en centavos por kWh" };
+const nombreConBase = (i, v) => { const u = I.indicador(i.c).u, base = equivalente(u, v) ? `equivale a ${equivalente(u, v)}` : unidadPorHabitante(u) || unidadBase[unidadBreve(u)]; return `${esc(i.n)}${base ? ` <small class="base">${base}</small>` : ""}`; };
 const listaBreve = (lista, enlace, elegido = "") =>
-  `<ol class="lista-breve${lista.length > VISIBLES + 3 ? " es-larga" : ""}">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"${elegido ? ` aria-pressed="${i.c === elegido}"` : ""}><span class="nombre">${nombreConBase(i)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>${lista.length > VISIBLES + 3 ? `<button type="button" class="boton ver-resto" data-accion="resto">Ver ${lista.length - VISIBLES} más</button>` : ""}`;
+  `<ol class="lista-breve${lista.length > VISIBLES + 3 ? " es-larga" : ""}">${lista.map((i) => `<li><button type="button" data-h="${esc(enlace({ d: i.c }))}"${elegido ? ` aria-pressed="${i.c === elegido}"` : ""}><span class="nombre">${nombreConBase(i, i.v)}</span><span class="valor">${formatoDe(i.c, "valor")(i.v)}</span><span class="cifra-puesto" title="Puesto">${i.k}</span></button></li>`).join("")}</ol>${lista.length > VISIBLES + 3 ? `<button type="button" class="boton ver-resto" data-accion="resto">Ver ${lista.length - VISIBLES} más</button>` : ""}`;
 const sentidoDe = (codigo, e) => (I.sentido(codigo, e) < 0 ? "Un valor menor da más puntaje" : "Un valor mayor da más puntaje");
 
 function panelRegion(r, j, { d, m, formato, valores, puestos }) {
@@ -373,7 +376,7 @@ function region() {
       <div class="portada-resumen"><p>${esc(resumenRegion(e, r).slice(1, -1).join(" "))}</p></div>
       <dl class="cifras">${cifra("Puntaje general", numero(general, 2), conDato(antes) ? `${conSigno(general - antes, 2)} desde ${previa}` : "Sin edición anterior", "es-principal")}
         ${cifra("Puesto", `${puesto}<small> de ${TOTAL}</small>`, conDato(puestoAntes) ? (puestoAntes === puesto ? `Mismo puesto que en ${previa}` : `${puestoAntes} en ${previa}`) : "Sin edición anterior", "es-principal")}
-        ${cifra("Promedio de regiones", numero(I.promedio(puntajes), 2), `${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos ${general >= I.promedio(puntajes) ? "menos" : "más"} que ${esc(regionDe(r).n)}`, "es-principal")}</dl>
+        ${cifra("Promedio de regiones", numero(I.promedio(puntajes), 2), `${esc(regionDe(r).n)} está ${numero(Math.abs(general - I.promedio(puntajes)), 2)} puntos por ${general >= I.promedio(puntajes) ? "encima" : "debajo"}`, "es-principal")}</dl>
       <div class="portada-posicion" data-ayuda="posicion">${figura("posicion", (c) => dibujarPosicion(c, { puntajes, regiones: D.regiones, elegida: r, promedio: I.promedio(puntajes) }), `Puntaje general de las ${TOTAL} regiones. ${regionDe(r).n} ocupa el puesto ${puesto}`)}</div>
     </section>
     <div class="rejilla-region" data-ayuda="pilares">
@@ -385,7 +388,7 @@ function region() {
       <section class="tarjeta"><header><h2>${I.nombre(pilar)}</h2><p class="nota">Indicadores del pilar</p></header>
         <div class="tabla-marco" tabindex="0" role="region" aria-label="Indicadores de ${I.nombre(pilar)}"><table class="tabla-indicadores"><thead><tr><th scope="col">Indicador</th><th scope="col" class="num">Valor</th><th scope="col">Puntaje</th><th scope="col" class="num">Puesto</th><th scope="col" class="col-chispa">Desde ${D.ediciones[0]}</th></tr></thead><tbody>${I.indicadoresDe(pilar).map((i) => {
           const q = I.fila(i.c, "puntaje", e)[j];
-          return `<tr data-k="${i.c}"><th scope="row"><a href="${esc(direccion("panorama", { d: i.c }))}"><span>${nombreConBase(i)}</span></a></th><td class="num">${formatoDe(i.c, "valor")(I.fila(i.c, "valor", e)[j])}</td><td><span class="puntaje">${regla10(I.fila(i.c, "puntaje", e), q)}<span class="valor">${numero(q, 1)}</span></span></td><td class="num">${I.puestosDe(i.c, e)[j] ?? "s. d."}</td><td class="col-chispa">${chispa(I.serie(i.c, "puntaje", r), { limites: [0, 10] })}</td></tr>`;
+          return `<tr data-k="${i.c}"><th scope="row"><a href="${esc(direccion("panorama", { d: i.c }))}"><span>${nombreConBase(i, I.fila(i.c, "valor", e)[j])}</span></a></th><td class="num">${formatoDe(i.c, "valor")(I.fila(i.c, "valor", e)[j])}</td><td><span class="puntaje">${regla10(I.fila(i.c, "puntaje", e), q)}<span class="valor">${numero(q, 1)}</span></span></td><td class="num">${I.puestosDe(i.c, e)[j] ?? "s. d."}</td><td class="col-chispa">${chispa(I.serie(i.c, "puntaje", r), { limites: [0, 10] })}</td></tr>`;
         }).join("")}</tbody></table></div>${avisoEscala(pilar)}</section>
     </div>
     <div class="rejilla-dos">
@@ -573,7 +576,7 @@ function relacion() {
   return `<div class="barra" data-ayuda="ejes">${selector("Eje horizontal", "x", opcionesDato(x), "es-ancho")}<button type="button" class="boton es-icono" data-h="${esc(aqui({ x: y, y: x }))}" aria-label="Intercambiar los ejes" title="Intercambiar los ejes">${icono("cambiar", 18)}</button>${selector("Eje vertical", "y", opcionesDato(y), "es-ancho")}
       ${selector("Regiones", "g", opcionesGrupo(g), "al-final")}</div>
     <div class="rejilla-relacion">
-      <section class="tarjeta"><header><div><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(I.indicador(y).u) : "Puntaje de 0 a 10"}</p></div>${hay ? botonImagen("dispersion", `${I.nombre(y)} según ${I.nombre(x).toLowerCase()}`, `${eje(y)}, edición ${e}${cor.r === null ? "" : `. Correlación de Pearson: ${numero(cor.r, 2)}, cálculo propio`}`) : ""}</header>
+      <section class="tarjeta"><header><div><h2>${esc(I.nombre(y))}</h2><p class="nota">${I.esIndicador(y) ? esc(unidadCompleta(I.indicador(y).u)) : "Puntaje de 0 a 10"}</p></div>${hay ? botonImagen("dispersion", `${I.nombre(y)} según ${I.nombre(x).toLowerCase()}`, `${eje(y)}, edición ${e}${cor.r === null ? "" : `. Correlación de Pearson: ${numero(cor.r, 2)}, cálculo propio`}`) : ""}</header>
         ${hay ? figura("dispersion", (c) => dibujarDispersion(c, { puntos: D.regiones.map((q, i) => ({ r: q.c, n: q.n, x: vx[i], y: vy[i] })), elegida: r, apagadas: grupo ? D.regiones.map((q) => q.c).filter((q) => !grupo.includes(q)) : [], ejeX: eje(x), recta: cor.r === null ? null : cor }), `Relación entre ${I.nombre(x)} y ${I.nombre(y)}`) : sinDatos(falta, e)}</section>
       <aside class="tarjeta"><header><h2>Correlación</h2></header>
         <dl class="par">${cifra("Coeficiente de Pearson", cor.r === null ? "s. d." : numero(cor.r, 2), "", "es-principal")}</dl>
@@ -762,7 +765,7 @@ function brechas() {
   const faltan = codigos.filter((c) => !B.de[c]), j = I.region(r), nombre = I.nombre(d);
   // La región elegida se compara con el grupo opuesto si ya está entre las de mayor puntaje
   const entreAltas = fin.altas.includes(j), distancia = (k) => (!conDato(x.filas[k][j]) ? null : entreAltas ? x.filas[k][j] - x.niveles[k].bajo : x.niveles[k].alto - x.filas[k][j]), antes = distancia(0);
-  const leyenda = `Franja: distancia entre el promedio de las ${EXTREMO} regiones con mayor puntaje y el de las ${EXTREMO} con menor puntaje`;
+  const leyenda = `Distancia entre el promedio de las ${EXTREMO} regiones con mayor puntaje y el de las ${EXTREMO} con menor puntaje`;
   globoDeRegion = (c) => { const i = I.region(c); return [D.regiones[i].n, `${desde}|${valor(0, i)}`, `${hasta}|${valor(n, i)}`]; };
   const grupo = (titulo, clave, clase) => `<h3 class="${clase}">${titulo}</h3><div class="grupos-brecha">${[[desde, inicio, 0], [hasta, fin, n]].map(([ed, q, k]) => `<div><p class="nota">${ed}</p><ul>${q[clave].map((i) => `<li><button type="button" data-h="${esc(aqui({ r: D.regiones[i].c }))}" data-reemplazar data-r="${D.regiones[i].c}" aria-pressed="${D.regiones[i].c === r}"><span class="nombre">${esc(D.regiones[i].n)}</span><span class="valor">${valor(k, i)}</span></button></li>`).join("")}</ul></div>`).join("")}</div>`;
   return `${barra}

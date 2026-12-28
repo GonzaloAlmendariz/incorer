@@ -6,7 +6,9 @@
 * El menú reúne en "Análisis" las pantallas de uso menos frecuente, cada una con su descripción.
 * "Relación" describe en una oración la correlación entre los dos indicadores.
 * La lista de puestos de "Inicio" usa una barra por región, con el puntaje general.
-* Los indicadores por habitante muestran su base en "Región", como "por habitante adulto".
+* "Inicio" explica qué mide el INCORE y quién lo elabora.
+* Los indicadores por habitante muestran su base en "Región", como "por habitante adulto", y el PBI,
+  su equivalente en millones de soles.
 * "Comparación" indica que la diferencia se calcula con todos los decimales.
 
 # incorer 0.10.0

@@ -1,7 +1,7 @@
 // Los recorridos son datos: cada paso señala un elemento con data-ayuda
 const RECORRIDOS = {
   panorama: [
-    { en: "cifras", titulo: "Resumen de la edición", texto: "Promedio de las regiones y extremos del dato elegido arriba. El promedio es simple, sin ponderar por población." },
+    { en: "cifras", titulo: "Resumen de la edición", texto: "Promedio de las regiones, puntaje más alto y más bajo. En el promedio todas las regiones cuentan igual, sin importar su población." },
     { en: "mapa", titulo: "Mapa", texto: "El tono indica el puntaje o el valor. Al pulsar una región queda elegida en toda la pantalla." },
     { en: "lista", titulo: "Lista de regiones", texto: "Ordenada por puntaje, con el puesto y los puestos que cada región ganó o perdió desde la edición anterior." },
     { en: "panel", titulo: "Región elegida", texto: "Resumen de sus seis pilares. Al pulsar un pilar, el mapa y la lista cambian a ese dato." },
@@ -11,7 +11,7 @@ const RECORRIDOS = {
     { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto publicados, con un resumen escrito que se puede copiar." },
     { en: "posicion", titulo: "Posición entre las regiones", texto: "Cada trazo es una región, ubicada según su puntaje. El trazo rojo es la elegida. Los trazos juntos son regiones con puntajes casi iguales, aunque tengan puestos distintos." },
     { en: "pilares", titulo: "Pilares e indicadores", texto: "Al pulsar un pilar, la tabla muestra el valor, el puntaje y el puesto de sus indicadores." },
-    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren el cambio del puntaje entre dos ediciones, el puesto por año y las cinco regiones con el perfil más parecido." },
+    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren el aporte de cada pilar e indicador al cambio del puntaje, el puesto por año y las cinco regiones con el perfil más parecido." },
   ],
   comparacion: [
     { en: "regiones", titulo: "Regiones elegidas", texto: "Hasta cinco. Cada una conserva su color en toda la pantalla." },
