@@ -16,7 +16,7 @@
 #' consultar el índice sin escribir código, [explorar_incore()].
 #'
 #' @keywords internal
-#' @importFrom rlang .data
+#' @importFrom rlang .data .env
 #' @importFrom sf st_as_sf
 #' @importFrom utils modifyList
 "_PACKAGE"

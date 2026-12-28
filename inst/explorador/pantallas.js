@@ -250,7 +250,7 @@ function acerca() {
 incorer::explorar_incore()</code></pre>
       <div class="acciones"><a class="boton" href="https://github.com/GonzaloAlmendariz/incorer" target="_blank" rel="noopener">Repositorio en GitHub</a><a class="boton" href="${SITIO}manual-incorer.html" target="_blank" rel="noopener">Manual del paquete</a></div></section>
     <section class="tarjeta"><h2>Autoría y fuentes</h2><p>Desarrollado por ${externo(SITIO, "Gonzalo Almendariz")}, de forma independiente del Instituto Peruano de Economía.</p>
-      <p>Son cálculos propios, no del IPE: el aporte de los pilares e indicadores, la brecha entre regiones, el rango de puestos, la simulación, la distancia entre perfiles y la correlación.</p>
+      <p>Son cálculos propios, no del IPE: el aporte de los pilares e indicadores, la brecha entre regiones, el rango de puestos, los otros métodos de cálculo, la consistencia de los pilares, la simulación, la distancia entre perfiles y la correlación.</p>
       <dl class="ficha"><div class="es-ancha"><dt>Datos</dt><dd>INCORE ${EDICION}, Instituto Peruano de Economía</dd></div><div class="es-ancha"><dt>Límites regionales</dt><dd>Natural Earth, de dominio público</dd></div></dl></section>
   </div>`;
 }
@@ -715,7 +715,7 @@ function ponderacion() {
     <div class="rejilla-ponderacion">
       <div class="columna">
       <section class="tarjeta" data-ayuda="pesos"><header><h2>Peso de los pilares</h2><button type="button" class="boton es-plano" data-h="${esc(aqui({ w: "" }))}" data-reemplazar ${escribirPesos(pesos) ? "" : 'disabled title="Los pesos son los publicados"'}>Restablecer</button></header>
-        <p class="nota">En el INCORE los seis pilares pesan lo mismo.</p>${marcador(publicado[j], puntajes[j], puestos[j], nuevos[j])}
+        <p class="nota">En el INCORE los seis pilares tienen la misma ponderación.</p>${marcador(publicado[j], puntajes[j], puestos[j], nuevos[j])}
         <ul class="pesos">${I.pilares.map((p, i) => `<li data-k="${p}"${pesos[i] !== 1 ? ' class="es-cambiado"' : ""}>${icono(p, 18)}<span class="nombre">${I.nombre(p)}</span><span class="valor">${numero((pesos[i] / total) * 100, 1)} %</span><div class="deslizador" style="--actual:${1 / PESO_MAXIMO}"><input type="range" data-peso="${p}" min="0" max="${PESO_MAXIMO}" step="0.25" value="${pesos[i]}" aria-label="Peso de ${I.nombre(p)}" aria-valuetext="${numero((pesos[i] / total) * 100, 1)} %"></div></li>`).join("")}</ul></section>
       <section class="tarjeta" data-ayuda="elegida"><header><h2>${esc(regionDe(r).n)}</h2></header>
         <dl class="par">${cifra(cambiado ? "Puntaje con estos pesos" : "Puntaje general", numero(puntajes[j], 2), cambiado ? `${numero(publicado[j], 2)} publicado` : "Pesos iguales", "es-principal")}${cifra(cambiado ? "Puesto con estos pesos" : "Puesto", `${nuevos[j]}<small> de ${TOTAL}</small>`, cambiado ? `${puestos[j]} publicado` : "Pesos iguales", "es-principal")}</dl>
@@ -805,14 +805,14 @@ function codigoR() {
   const { p, e, d, r, x, y } = Q, m = medidaDe(d), pilar = I.pilarDe(d), n = (c) => `"${regionDe(c).n}"`;
   const regiones = Q.g && p !== "datos" ? `, regiones = "${Q.g}"` : "";
   // Inicio muestra siempre el puntaje general de todas las regiones
-  if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`];
+  if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`, `informe_edicion(${e})`];
   if (p === "panorama") {
     if (d === "GEN") return [`general_mapa(${e}${regiones})`, `general_barras(${e}${regiones})`, `general_puestos(${periodo}, resaltar = ${n(r)})`];
-    if (!I.esIndicador(d)) return [`general_barras(${e}, pilar = "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];
+    if (!I.esIndicador(d)) return [`general_mapa(${e}, "${d}"${regiones})`, `general_barras(${e}, "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];
     const f = m === "valor" ? "valor" : "indc";
     return [`${f}_mapa(${e}, "${d}"${regiones})`, `${f}_barras(${e}, indicador = "${d}"${regiones})`, `${f}_largo(${periodo}, pilar = "${pilar}", indicadores = "${d}", regiones = ${n(r)})`];
   }
-  if (p === "matriz") return pilar === "GEN" ? [`general_tabla(${e})`, `general_heatmap(${periodo})`] : [`indc_heatmap(pilar = "${pilar}", edicion = ${e})`, `indc_tabla(${e}, "${pilar}")`];
+  if (p === "matriz") return pilar === "GEN" ? [`ind_tabla(${e}, modo = "pilares")`, `general_heatmap(${e}, modo = "pilares", anotar = TRUE, resaltar = ${n(r)})`] : [`indc_heatmap(${e}, "${pilar}", anotar = TRUE, resaltar = ${n(r)})`, `indc_tabla(${e}, "${pilar}")`];
   if (p === "acerca") return ["catalogo_indicadores()", `fuentes_indicadores(ediciones = ${e})`, `escala_indicadores(${e})`, `citar_incore(${EDICION})`];
   if (p === "region") return [`ficha_region(${n(r)}, ${e})`, `informe_region(${n(r)}, ${e})`, ...(cambioDe().length ? [`cambio_region(${cambioDe().join(", ")}, ${n(r)})`, `general_aportes(${cambioDe().join(", ")}, ${n(r)})`] : []), `regiones_similares(${n(r)}, ${e})`];
   if (p === "comparacion") {

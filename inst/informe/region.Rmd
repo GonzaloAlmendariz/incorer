@@ -24,21 +24,6 @@ datos <- .datos_ficha(region, edicion)
 ediciones <- .ediciones_base()
 ediciones <- ediciones[ediciones <= edicion]
 comparable <- length(ediciones) > 1
-# La página web tiene sus tablas con barras. Word usa las de pandoc.
-tabla_word <- function(x, align, ..., anchos = NULL) {
-  align <- strsplit(paste(align, collapse = ""), "")[[1]]
-  x[] <- lapply(x, function(v) ifelse(is.na(v), "s. d.", as.character(v)))
-  lineas <- knitr::kable(x, format = "pipe", row.names = FALSE, align = align, ...)
-  # El número de guiones define el ancho relativo de cada columna.
-  if (!is.null(anchos)) {
-    lineas[2] <- paste0("|", paste0(strrep("-", anchos), ifelse(align == "r", ":", ""),
-                                    collapse = "|"), "|")
-  }
-  cat(lineas, "", sep = "\n")
-  # En la plantilla, cada fila va en la misma página que la siguiente. El párrafo
-  # separador termina esa unión y evita que la tabla arrastre lo que viene después.
-  cat("\n::: {custom-style=\"Separador\"}\n&nbsp;\n:::\n\n")
-}
 ```
 
 ```{r, results = "asis", eval = web}
@@ -57,7 +42,7 @@ cat("</header>\n\n<main class=\"contenido\">\n\n")
 cat("**", .fuente_ipe(), "**\n\n", sep = "")
 cifras <- .cifras_ficha(datos)
 grandes <- paste0("[", cifras$cifra, "]{custom-style=\"Cifra\"}")
-tabla_word(stats::setNames(as.data.frame(t(grandes)), cifras$rotulo),
+.tabla_word(stats::setNames(as.data.frame(t(grandes)), cifras$rotulo),
            align = "l")
 ```
 
@@ -105,7 +90,7 @@ if (web) {
   cat(.html_pilares(region, edicion))
 } else {
   tabla <- .resumen_pilares(region, edicion)
-  tabla_word(tabla, align = c("l", rep("r", ncol(tabla) - 1)),
+  .tabla_word(tabla, align = c("l", rep("r", ncol(tabla) - 1)),
              anchos = c(26, 12, 20, 10, 17, 15)[seq_along(tabla)])
 }
 ```
@@ -120,7 +105,7 @@ for (p in .pilares) {
   if (web) {
     cat(.html_indicadores(region, edicion, p), "\n\n")
   } else {
-    tabla_word(.detalle_indicadores(region, edicion, p), align = "llrrrr",
+    .tabla_word(.detalle_indicadores(region, edicion, p), align = "llrrrr",
                anchos = c(27, 34, 11, 12, 9, 8))
   }
 }
@@ -151,7 +136,7 @@ cat("\n\n</div>\n\n")
 
 ## Puesto según el peso de los pilares
 
-En el INCORE los seis pilares pesan lo mismo. `r .texto_rango(region, edicion)` El rango es un cálculo propio y no incluye el error de muestreo de las encuestas.
+En el INCORE los seis pilares tienen la misma ponderación. `r .texto_rango(region, edicion)` El rango es un cálculo propio y no incluye el error de muestreo de las encuestas.
 
 ::: {.ancho}
 ```{r, fig.width = 10, fig.height = 5.8, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
@@ -204,7 +189,7 @@ if (web) {
   cat(.html_similares(similares))
 } else {
   similares[-1] <- lapply(similares[-1], function(x) sprintf("%.2f", x))
-  tabla_word(similares, align = "lrrrrrrr", anchos = c(17, 11, 13, 10, 15, 9, 12, 14))
+  .tabla_word(similares, align = "lrrrrrrr", anchos = c(17, 11, 13, 10, 15, 9, 12, 14))
 }
 ```
 

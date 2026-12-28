@@ -55,6 +55,9 @@ Informe y manual:
 
 * `informe_region()` incluye el cambio desde la edición anterior: los indicadores que
   más sumaron y restaron, y los que no tienen una medición nueva.
+* `informe_edicion()` genera un documento, en HTML o en Word, con los resultados de las
+  25 regiones en una edición: mapa, puestos, pilares, cambio desde la edición anterior,
+  brecha y puestos con otras ponderaciones.
 * El manual explica el cambio de una región, los otros métodos de cálculo y la
   consistencia de los pilares.
 

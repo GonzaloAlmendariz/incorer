@@ -1,0 +1,166 @@
+---
+lang: es
+params:
+  edicion: 2025
+  dispositivo: png
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = params$dispositivo, dpi = 200)
+edicion <- params$edicion
+web <- knitr::is_html_output()
+if (!web) {
+  # Imagen con su texto alternativo. El espacio final evita que pandoc lo repita
+  # como leyenda debajo de la imagen.
+  knitr::knit_hooks$set(plot = function(x, options) {
+    paste0("\n\n![", options$fig.alt, "](", x, "){width=100%}\\ \n\n")
+  })
+}
+ediciones <- .ediciones_base()
+ediciones <- ediciones[ediciones <= edicion]
+comparable <- length(ediciones) > 1
+```
+
+```{r, results = "asis", eval = web}
+cat(.html_cabecera_edicion(edicion), "</header>\n\n<main class=\"contenido\">\n\n")
+```
+
+```{r, results = "asis", eval = !web}
+cat("**", .fuente_ipe(), "**\n\n", sep = "")
+cifras <- .cifras_edicion(edicion)
+grandes <- paste0("[", cifras$cifra, "]{custom-style=\"Cifra\"}")
+.tabla_word(stats::setNames(as.data.frame(t(grandes)), cifras$rotulo), align = "l")
+```
+
+`r .texto_edicion(edicion)`
+
+## Puntaje general
+
+```{r, results = "asis"}
+cat("<div class=\"graficos\">\n\n"[web])
+```
+
+```{r, fig.width = 10, fig.height = 6.2, eval = !web, fig.alt = paste("Mapa del puntaje general y distancia de cada región al promedio, INCORE", edicion)}
+patchwork::wrap_plots(.sin_titulos(general_mapa(edicion)),
+                      .sin_titulos(general_media(edicion)))
+```
+
+```{r, fig.width = 5.4, fig.height = 5.6, eval = web, fig.alt = paste("Mapa del puntaje general por región, INCORE", edicion)}
+.sin_titulos(general_mapa(edicion))
+```
+
+```{r, fig.width = 5.4, fig.height = 5.6, eval = web, fig.alt = paste("Puntaje general por región, de mayor a menor, INCORE", edicion)}
+.sin_titulos(general_media(edicion))
+```
+
+```{r, results = "asis"}
+cat("\n\n</div>\n\n"[web])
+```
+
+El segundo gráfico muestra la distancia de cada región al promedio simple de las 25.
+
+## Puntaje por pilar
+
+El puntaje va de 0 a 10. El puesto 1 corresponde al puntaje más alto.
+
+```{r, results = "asis"}
+if (web) {
+  cat(.html_puestos(edicion))
+} else {
+  tabla <- .tabla_puestos(edicion)
+  .tabla_word(tabla, align = c("r", "l", rep("r", ncol(tabla) - 2)),
+              anchos = c(9, 17, 9, if (comparable) 9, 12, 9, 17, 8, 12, 14))
+}
+```
+
+### Puntajes extremos de cada pilar
+
+```{r, results = "asis"}
+extremos <- .extremos_pilares(edicion)
+if (web) {
+  extremos[] <- lapply(extremos, .html)
+  cat(.html_tabla(extremos, "similares extremos", alinear = c("l", "r", "l", "l")))
+} else {
+  .tabla_word(extremos, align = "lrll", anchos = c(20, 11, 30, 30))
+}
+```
+
+```{r, results = "asis", eval = comparable}
+anterior <- .edicion_previa(edicion)
+cat("## Cambio desde la edición ", anterior, "\n\n", .texto_cambio_edicion(edicion),
+    " Círculo vacío: ", anterior, ". Círculo lleno: ", edicion, ".\n\n::: {.ancho}\n\n",
+    sep = "")
+```
+
+```{r, fig.width = 10, fig.height = 6.2, eval = comparable, fig.alt = "Cambio del puntaje general de cada región entre las dos ediciones"}
+.sin_titulos(general_cambio(anterior, edicion))
+```
+
+```{r, results = "asis", eval = comparable}
+cat("\n\n:::\n\n")
+if (web) cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 6.6, eval = comparable && web, fig.alt = "Cambio del puntaje general de cada región entre las dos ediciones"}
+.sin_titulos(general_cambio(anterior, edicion))
+```
+
+```{r, results = "asis", eval = comparable && web}
+cat("\n\n</div>\n\n")
+```
+
+```{r, results = "asis", eval = comparable}
+cat("## Brecha entre regiones\n\n", .texto_brecha_edicion(ediciones),
+    "\n\n::: {.ancho}\n\n", sep = "")
+```
+
+```{r, fig.width = 10, fig.height = 5.8, eval = comparable, fig.alt = "Promedio de las cinco regiones con mayor puntaje y de las cinco con menor puntaje en cada pilar"}
+.sin_titulos(.g_brechas(ediciones))
+```
+
+```{r, results = "asis", eval = comparable}
+cat("\n\n:::\n\n")
+if (web) cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 7.2, eval = comparable && web, fig.alt = "Promedio de las cinco regiones con mayor puntaje y de las cinco con menor puntaje en cada pilar"}
+.sin_titulos(.g_brechas(ediciones, columnas = 2)) +
+  ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2))
+```
+
+```{r, results = "asis", eval = comparable && web}
+cat("\n\n</div>\n\n")
+```
+
+## Puesto según el peso de los pilares
+
+`r .texto_ponderacion_edicion(edicion)` Punto: puesto publicado. Franja: puestos que alcanza.
+
+::: {.ancho}
+```{r, fig.width = 10, fig.height = 5.8, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
+.sin_titulos(general_ponderacion(edicion))
+```
+:::
+
+```{r, results = "asis", eval = web}
+cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 7.2, eval = web, fig.alt = "Rango de puestos de cada región según el peso de los pilares"}
+.sin_titulos(general_ponderacion(edicion))
+```
+
+```{r, results = "asis", eval = web}
+cat("\n\n</div>\n\n")
+```
+
+::: {.nota custom-style="Nota"}
+Cita de los datos: `r citar_incore()`
+
+Informe generado con el paquete incorer, que es independiente del IPE.
+:::
+
+```{r, results = "asis", eval = web}
+cat("\n\n</main>\n")
+```
