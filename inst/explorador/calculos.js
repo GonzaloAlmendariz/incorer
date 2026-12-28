@@ -288,9 +288,11 @@ function crearIndice(datos) {
 }
 
 // Formatos: decimales con punto, como en los gráficos del paquete
+const FORMATOS = []; // uno por cantidad de decimales: crearlo en cada cifra es lento
+const conDecimales = (d) => (FORMATOS[d] ??= new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const numero = (v, d = 1) =>
   v === null || v === undefined ? "s. d."
-    : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0.]+$)/, "").replace("-", "−");
+    : conDecimales(d).format(v).replace(/^-(?=[0.]+$)/, "").replace("-", "−");
 const conSigno = (v, d = 1) => (Number(v.toFixed(d)) > 0 ? "+" : "") + numero(v, d);
 
 // Unidad breve para acompañar una cifra

@@ -38,3 +38,13 @@ test_that("los datos del explorador coinciden con las tablas del paquete", {
   expect_equal(escala[1] + escala[2] * 500, sim$puntaje_simulado[1])
   expect_length(datos$otra_escala, 0)
 })
+
+test_that("el resumen en una página incluye la fuente y se imprime en A4", {
+  usar_base_sintetica()
+  archivo <- withr::local_tempfile(fileext = ".html")
+  suppressMessages(explorar_incore(archivo, abrir = FALSE))
+  pagina <- paste(readLines(archivo, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  expect_match(pagina, "Resumen en una página", fixed = TRUE)
+  expect_match(pagina, "size: A4 portrait", fixed = TRUE)
+  expect_match(pagina, "${D.fuente} incoreperu.pe", fixed = TRUE)
+})

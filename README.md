@@ -141,7 +141,8 @@ explorar_incore()
 ```
 
 Abre en el navegador una página con el mapa, los puestos, el perfil de cada región y las
-comparaciones. El menú “Análisis” reúne la matriz, la relación entre indicadores, las
+comparaciones. De cada región se obtiene un resumen en una página, para imprimirlo o
+compartirlo. El menú “Análisis” reúne la matriz, la relación entre indicadores, las
 brechas, el simulador y el peso de los pilares. Cada pantalla muestra el código de R que
 produce el mismo resultado.
 

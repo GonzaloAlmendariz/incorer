@@ -124,7 +124,7 @@ explorar_incore <- function(archivo = NULL,
     CODIGO = paste(leer("calculos.js"), leer("graficos.js"),
                    leer("ayuda.js"),
                    leer("pantallas.js"), leer("pelicula.js"),
-                   leer("imagen.js"),
+                   leer("imagen.js"), leer("resumen.js"),
                    leer("explorador.js"), sep = "\n")
   )
   pagina <- leer("explorador.html")

@@ -229,11 +229,7 @@ const ACCIONES = {
     descargar(new Blob([csv()], { type: "text/csv" }), nombre);
     avisar(`Archivo descargado: ${nombre}`);
   },
-  imprimir: () => print(),
-  async resumen() {
-    await copiar(`${resumenRegion(Q.e, Q.r).join(" ")}\n\n${D.fuente} El aporte de los pilares y el rango de puestos son cálculos propios.`);
-    avisar("Resumen copiado");
-  },
+  resumen: abrirResumen,
   async cita() {
     await copiar(D.cita);
     avisar("Cita copiada");
@@ -249,7 +245,7 @@ const ACCIONES = {
   },
   async imagen(boton) {
     const { de, titulo, detalle } = boton.dataset, texto = sinTildes(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), nombre = `incore-${texto.startsWith(de) ? "" : `${de}-`}${texto}.png`;
-    try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen en este navegador"); }
+    try { descargar(await imagenDe(document.querySelector(`[data-g="${de}"]`), titulo, detalle), nombre); avisar(`Imagen descargada: ${nombre}`); } catch { avisar("No se pudo crear la imagen. Prueba con otro navegador."); }
   },
 };
 

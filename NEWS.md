@@ -1,3 +1,13 @@
+# incorer 0.12.0
+
+* "Región" incluye el botón "Resumen en una página": puntaje, pilares, evolución e indicadores con
+  mejor y peor puesto en una hoja A4, con la fuente. Se imprime, se guarda en PDF, se descarga como
+  imagen o se comparte desde el teléfono. Reemplaza a "Copiar resumen" e "Imprimir".
+* "Inicio" incluye una lista para elegir la región y nombra los seis pilares.
+* Los indicadores con mejor y peor puesto de "Región" muestran su definición, el valor de la
+  región y el promedio de las regiones.
+* El recorrido de las ediciones en "Inicio" es más fluido en teléfonos de pocos recursos.
+
 # incorer 0.11.0
 
 * Cada pantalla muestra primero lo principal. El cambio por indicador, las tablas, los otros
