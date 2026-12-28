@@ -49,3 +49,16 @@ Compara el perfil de varias regiones en los seis pilares del índice.
 general_radar(2025, regiones = c("AQP", "CUS", "LAL"))
 }
 }
+\seealso{
+Otras funciones del puntaje general y de los pilares:
+\code{\link[=general_barras]{general_barras()}},
+\code{\link[=general_dispersion_pilares]{general_dispersion_pilares()}},
+\code{\link[=general_distribucion]{general_distribucion()}},
+\code{\link[=general_heatmap]{general_heatmap()}},
+\code{\link[=general_largo]{general_largo()}},
+\code{\link[=general_mapa]{general_mapa()}},
+\code{\link[=general_media]{general_media()}},
+\code{\link[=general_puestos]{general_puestos()}},
+\code{\link[=general_tabla]{general_tabla()}}
+}
+\concept{general}

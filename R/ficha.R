@@ -34,6 +34,7 @@
 #'   para guardarlo es de 10 por 8.6 pulgadas. En un espacio menor, como el panel
 #'   de RStudio, la ficha se reduce completa si el paquete ragg está instalado.
 #' @seealso [informe_region()] para el detalle de los 42 indicadores.
+#' @family region
 #' @examples
 #' \dontrun{
 #' ficha <- ficha_region("Cusco", 2025)

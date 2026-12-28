@@ -58,4 +58,11 @@ un índice.
 }
 \seealso{
 \code{\link[=ponderar_pilares]{ponderar_pilares()}} para elegir los pesos.
+
+Otras funciones sobre el método del índice:
+\code{\link[=comparar_metodos]{comparar_metodos()}},
+\code{\link[=consistencia_pilares]{consistencia_pilares()}},
+\code{\link[=escala_indicadores]{escala_indicadores()}},
+\code{\link[=ponderar_pilares]{ponderar_pilares()}}
 }
+\concept{metodo}

@@ -71,3 +71,9 @@ bivalor_dispersion(2025, "INF1", "SAL1",
                    resaltar = c("Loreto", "Puno"), mostrar_recta = TRUE)
 }
 }
+\seealso{
+Otras funciones que relacionan indicadores:
+\code{\link[=bivalor_correlaciones]{bivalor_correlaciones()}},
+\code{\link[=bivalor_largo]{bivalor_largo()}}
+}
+\concept{bivalor}

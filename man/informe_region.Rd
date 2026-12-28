@@ -40,3 +40,11 @@ informe_region("Cusco", 2025)
 informe_region("Cusco", 2025, "cusco.docx")
 }
 }
+\seealso{
+Otras funciones sobre una región o una edición:
+\code{\link[=ficha_region]{ficha_region()}},
+\code{\link[=informe_edicion]{informe_edicion()}},
+\code{\link[=regiones_similares]{regiones_similares()}},
+\code{\link[=simular_puntaje]{simular_puntaje()}}
+}
+\concept{region}

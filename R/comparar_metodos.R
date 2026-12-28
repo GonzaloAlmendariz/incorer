@@ -35,6 +35,7 @@
 #' @references OCDE y Comisión Europea (2008). *Handbook on Constructing Composite
 #'   Indicators: Methodology and User Guide*, sobre la normalización, la agregación
 #'   y el análisis de sensibilidad de un índice.
+#' @family metodo
 #' @examples
 #' \dontrun{
 #' comparar_metodos(2025)

@@ -31,6 +31,7 @@
 #'   con los nuevos pesos y los puestos que gana o pierde cada región, en
 #'   `cambio`. Las regiones van de mayor a menor puntaje.
 #' @seealso [rango_puestos()] para conocer el rango de puestos de cada región.
+#' @family metodo
 #' @examples
 #' \dontrun{
 #' ponderar_pilares(2025, c(EDU = 2, SAL = 2))

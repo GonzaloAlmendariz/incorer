@@ -32,6 +32,7 @@
 #'   negativa si lo supera.
 #'   `general_brechas()` devuelve un gráfico de ggplot2.
 #' @seealso [general_cambio()] para el cambio de cada región.
+#' @family cambio
 #' @examples
 #' \dontrun{
 #' brecha_regiones(c(2016, 2025))

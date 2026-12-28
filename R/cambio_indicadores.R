@@ -17,6 +17,7 @@
 #'   los indicadores en los que todas las regiones repiten el valor anterior. Los aportes
 #'   suman el cambio del puntaje general promedio.
 #' @seealso [cambio_region()] para una sola región.
+#' @family cambio
 #' @examples
 #' \dontrun{
 #' cambio_indicadores(2024, 2025)

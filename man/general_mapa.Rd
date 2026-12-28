@@ -61,3 +61,16 @@ general_mapa(2025)
 general_mapa(2025, regiones = "gr_sur", zoom = TRUE, etiquetas = "region")
 }
 }
+\seealso{
+Otras funciones del puntaje general y de los pilares:
+\code{\link[=general_barras]{general_barras()}},
+\code{\link[=general_dispersion_pilares]{general_dispersion_pilares()}},
+\code{\link[=general_distribucion]{general_distribucion()}},
+\code{\link[=general_heatmap]{general_heatmap()}},
+\code{\link[=general_largo]{general_largo()}},
+\code{\link[=general_media]{general_media()}},
+\code{\link[=general_puestos]{general_puestos()}},
+\code{\link[=general_radar]{general_radar()}},
+\code{\link[=general_tabla]{general_tabla()}}
+}
+\concept{general}

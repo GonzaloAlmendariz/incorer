@@ -54,3 +54,9 @@ el logro educativo indica que ambos resultados mejoran juntos.
 bivalor_correlaciones(2025, c("INF1", "SAL2", "EDU2"))
 }
 }
+\seealso{
+Otras funciones que relacionan indicadores:
+\code{\link[=bivalor_dispersion]{bivalor_dispersion()}},
+\code{\link[=bivalor_largo]{bivalor_largo()}}
+}
+\concept{bivalor}

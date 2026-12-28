@@ -3,6 +3,7 @@
 #' @inheritParams parametros
 #' @param pilar Pilar, por código o nombre. Con `NULL` se usa el índice general.
 #' @return Un tibble con una columna `puntaje_AAAA` por edición, o una tabla gt.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_tabla(2023:2025, regiones = "gr_norte")

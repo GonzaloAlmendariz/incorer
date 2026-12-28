@@ -7,6 +7,7 @@
 #' @param agregar_codigos Si es `TRUE`, agrega las columnas `pilar_cod` e
 #'   `ind_cod`.
 #' @return Un tibble con las mismas columnas que [leer_total()].
+#' @family base
 #' @examples
 #' \dontrun{
 #' leer_incore(edicion = 2025, pilar = "SAL")

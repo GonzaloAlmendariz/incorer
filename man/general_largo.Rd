@@ -53,3 +53,16 @@ general_largo(2016:2025, resaltar = c("Moquegua", "Cusco"))
 general_largo(2020:2025, regiones = c("AQP", "CUS"), modo = "pilares")
 }
 }
+\seealso{
+Otras funciones del puntaje general y de los pilares:
+\code{\link[=general_barras]{general_barras()}},
+\code{\link[=general_dispersion_pilares]{general_dispersion_pilares()}},
+\code{\link[=general_distribucion]{general_distribucion()}},
+\code{\link[=general_heatmap]{general_heatmap()}},
+\code{\link[=general_mapa]{general_mapa()}},
+\code{\link[=general_media]{general_media()}},
+\code{\link[=general_puestos]{general_puestos()}},
+\code{\link[=general_radar]{general_radar()}},
+\code{\link[=general_tabla]{general_tabla()}}
+}
+\concept{general}

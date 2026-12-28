@@ -12,6 +12,7 @@
 #'   afectado y una para el puntaje general. Las columnas `puesto_actual` y
 #'   `puesto_simulado` indican la ubicación entre las 25 regiones.
 #' @seealso [escala_indicadores()] para conocer los límites de cada indicador.
+#' @family region
 #' @examples
 #' \dontrun{
 #' simular_puntaje(2025, "Puno", c(SAL2 = 35, INF2 = 70))

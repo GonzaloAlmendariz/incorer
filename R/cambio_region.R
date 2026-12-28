@@ -34,6 +34,7 @@
 #'   ggplot2.
 #' @seealso [diferencia_regiones()] para comparar dos regiones, [general_cambio()] para
 #'   ver el cambio de todas y [cambio_indicadores()] para el conjunto de las regiones.
+#' @family cambio
 #' @examples
 #' \dontrun{
 #' x <- cambio_region(2024, 2025, "Puno")

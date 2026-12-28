@@ -13,6 +13,7 @@
 #'   solo el dato sin superposiciones, `"texto"` el dato dentro de cada región y
 #'   `"ninguna"` los omite.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_mapa(2025)

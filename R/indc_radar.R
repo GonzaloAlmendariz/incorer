@@ -7,6 +7,7 @@
 #' @param indicadores `"ALL"` o un vector con al menos tres indicadores.
 #' @param etiquetas_indicadores Nombre anterior de `label_indicador`.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_radar(2025, "EDU", regiones = c("AQP", "LOR"))

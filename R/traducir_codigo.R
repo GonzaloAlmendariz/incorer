@@ -4,6 +4,7 @@
 #' @param dic Catálogo con las columnas `codigo` y `nombre`.
 #' @return Un vector de nombres. Los elementos que no figuran en el catálogo se
 #'   devuelven sin cambios, con una advertencia.
+#' @family base
 #' @examples
 #' traducir_codigo(c("AQP", "CUS"), catalogo_region())
 #' @export

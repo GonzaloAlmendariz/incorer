@@ -31,3 +31,9 @@ names(incorer_get_region_groups())
 incorer_set_region_groups(list(gr_altiplano = c("Puno", "Cusco")))
 resolver_regiones_grupos("gr_altiplano")
 }
+\seealso{
+Otras funciones de regiones y mapas:
+\code{\link[=mapa_peru]{mapa_peru()}},
+\code{\link[=resolver_regiones_grupos]{resolver_regiones_grupos()}}
+}
+\concept{regiones}

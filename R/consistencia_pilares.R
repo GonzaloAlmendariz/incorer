@@ -25,6 +25,7 @@
 #' @seealso [comparar_metodos()] y [bivalor_correlaciones()].
 #' @references Cronbach, L. J. (1951). Coefficient alpha and the internal structure
 #'   of tests. *Psychometrika*, 16(3), 297-334. <https://doi.org/10.1007/BF02310555>
+#' @family metodo
 #' @examples
 #' \dontrun{
 #' x <- consistencia_pilares(2025)

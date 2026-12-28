@@ -60,3 +60,17 @@ Radar de los indicadores de un pilar
 indc_radar(2025, "EDU", regiones = c("AQP", "LOR"))
 }
 }
+\seealso{
+Otras funciones de un indicador:
+\code{\link[=ind_tabla]{ind_tabla()}},
+\code{\link[=indc_barras]{indc_barras()}},
+\code{\link[=indc_dispersion]{indc_dispersion()}},
+\code{\link[=indc_distribucion]{indc_distribucion()}},
+\code{\link[=indc_heatmap]{indc_heatmap()}},
+\code{\link[=indc_largo]{indc_largo()}},
+\code{\link[=indc_mapa]{indc_mapa()}},
+\code{\link[=indc_media]{indc_media()}},
+\code{\link[=indc_tabla]{indc_tabla()}},
+\code{\link[=valor_ridgeline]{valor_ridgeline()}}
+}
+\concept{indicador}

@@ -22,6 +22,7 @@
 #' @references OCDE y Comisión Europea (2008). *Handbook on Constructing Composite
 #'   Indicators: Methodology and User Guide*, sobre el análisis de sensibilidad de
 #'   un índice.
+#' @family metodo
 #' @examples
 #' \dontrun{
 #' rango_puestos(2025)

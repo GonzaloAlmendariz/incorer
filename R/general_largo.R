@@ -9,6 +9,7 @@
 #' @param pilares Pilares que se incluyen con `modo = "pilares"`. Con `NULL` se
 #'   incluyen los seis.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_largo(2016:2025, resaltar = c("Moquegua", "Cusco"))

@@ -11,6 +11,7 @@
 #' @param subtitulo_nombre Nombre anterior de `label_indicador`. Con `FALSE` equivale
 #'   a `"codigo"`.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_mapa(2025, "SAL2")

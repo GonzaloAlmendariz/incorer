@@ -14,6 +14,7 @@
 #' @param refresh_cache Si es `TRUE`, vuelve a construir el mapa guardado.
 #' @param nombre_lima_star Nombre de la región que reúne Lima y Callao.
 #' @return Un objeto `sf` con las columnas `region` y `geometry`.
+#' @family regiones
 #' @examples
 #' \dontrun{
 #' general_mapa(2025, mapa_sf = mapa_peru())

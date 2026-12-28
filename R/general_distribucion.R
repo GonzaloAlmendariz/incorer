@@ -8,6 +8,7 @@
 #' @param paleta Paleta de colores. Con `"incorer"` se usa un solo color.
 #' @param linea_promedio Si es `TRUE`, marca el promedio de las regiones.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_distribucion(2025, jitter = TRUE)

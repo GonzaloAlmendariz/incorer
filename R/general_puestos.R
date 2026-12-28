@@ -8,6 +8,8 @@
 #' @param resaltar Regiones que se destacan. Con `NULL` se destacan las que más
 #'   puestos subieron y bajaron entre la primera y la última edición.
 #' @return Un gráfico de ggplot2.
+#' @family general
+#' @family cambio
 #' @examples
 #' \dontrun{
 #' general_puestos(2016:2025, resaltar = c("Cusco", "Puno"))

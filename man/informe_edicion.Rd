@@ -32,4 +32,11 @@ informe_edicion(2025, "incore-2025.docx")
 }
 \seealso{
 \code{\link[=informe_region]{informe_region()}} para el detalle de una región.
+
+Otras funciones sobre una región o una edición:
+\code{\link[=ficha_region]{ficha_region()}},
+\code{\link[=informe_region]{informe_region()}},
+\code{\link[=regiones_similares]{regiones_similares()}},
+\code{\link[=simular_puntaje]{simular_puntaje()}}
 }
+\concept{region}

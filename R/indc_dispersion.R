@@ -14,6 +14,7 @@
 #' @param mostrar_leyenda Si es `TRUE`, muestra la leyenda cuando los colores
 #'   distinguen regiones.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_dispersion(2025, "INF", resaltar = c("Loreto", "Lima*"))

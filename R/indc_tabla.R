@@ -9,6 +9,7 @@
 #' @return Un tibble con una columna por indicador y edición, como `EDU2_2025`.
 #'   Con `largo = TRUE`, una fila por región, edición e indicador. Con
 #'   `gt = TRUE`, una tabla gt.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_tabla(2025, "EDU")

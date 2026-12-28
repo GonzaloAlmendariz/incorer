@@ -10,6 +10,7 @@
 #'   la carpeta de trabajo con el nombre de la región y la edición.
 #' @param abrir Si es `TRUE`, abre el documento al terminar.
 #' @return La ruta del documento, de forma invisible.
+#' @family region
 #' @examples
 #' \dontrun{
 #' informe_region("Cusco", 2025)

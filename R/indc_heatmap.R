@@ -16,6 +16,7 @@
 #'   `"por_ultimo"` usa la última columna y `"por_promedio"`, el promedio de
 #'   todas.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_heatmap(2025, "SAL", ordenar = "por_promedio")

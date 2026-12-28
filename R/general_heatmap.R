@@ -10,6 +10,7 @@
 #' @param paleta Paleta de colores continua.
 #' @param anotar Si es `TRUE`, escribe el puntaje en cada celda.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_heatmap(2016:2025, anotar = TRUE)

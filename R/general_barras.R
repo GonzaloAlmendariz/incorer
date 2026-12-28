@@ -5,6 +5,7 @@
 #' @inheritParams parametros
 #' @param pilar Pilar, por código o nombre. Con `NULL` se usa el índice general.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_barras(2025)

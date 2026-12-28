@@ -50,4 +50,11 @@ of tests. \emph{Psychometrika}, 16(3), 297-334. \url{https://doi.org/10.1007/BF0
 }
 \seealso{
 \code{\link[=comparar_metodos]{comparar_metodos()}} y \code{\link[=bivalor_correlaciones]{bivalor_correlaciones()}}.
+
+Otras funciones sobre el método del índice:
+\code{\link[=comparar_metodos]{comparar_metodos()}},
+\code{\link[=escala_indicadores]{escala_indicadores()}},
+\code{\link[=general_ponderacion]{general_ponderacion()}},
+\code{\link[=ponderar_pilares]{ponderar_pilares()}}
 }
+\concept{metodo}

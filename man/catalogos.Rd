@@ -39,3 +39,16 @@ numeración, que es la que usan los gráficos.
 catalogo_pilar()
 catalogo_indicadores()
 }
+\seealso{
+Otras funciones de la base, los códigos y las fuentes:
+\code{\link[=buscar_indicador]{buscar_indicador()}},
+\code{\link[=citar_incore]{citar_incore()}},
+\code{\link[=fuentes_indicadores]{fuentes_indicadores()}},
+\code{\link[=incore_actualizar]{incore_actualizar()}},
+\code{\link[=incore_base]{incore_base()}},
+\code{\link[=leer_incore]{leer_incore()}},
+\code{\link[=leer_total]{leer_total()}},
+\code{\link[=traducir_codigo]{traducir_codigo()}},
+\code{\link[=verificar_base]{verificar_base()}}
+}
+\concept{base}

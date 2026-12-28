@@ -14,6 +14,7 @@
 #' @param paleta_region Paleta del esquema `"region"`.
 #' @param color_mono Color del esquema `"monocromo"`.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_media(2025)

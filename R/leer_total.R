@@ -22,6 +22,7 @@
 #' @param verbose Si es `TRUE`, informa los pasos de la lectura.
 #' @return Un tibble con las columnas `edicion`, `pilar`, `indicador`, `unidad`,
 #'   `fuente`, `nota`, `region`, `etiqueta`, `valor`, `posicion` y `anio`.
+#' @family base
 #' @examples
 #' \dontrun{
 #' leer_total(edicion = 2025, indicador = "EDU2", region = "gr_sur")

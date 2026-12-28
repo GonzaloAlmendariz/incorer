@@ -17,6 +17,7 @@
 #' @return Un tibble con las columnas `edicion`, `codigo`, `indicador`, `unidad`,
 #'   `fuente`, `anio`, `repite_anterior` y `nota`.
 #' @seealso [escala_indicadores()] y [verificar_base()].
+#' @family base
 #' @examples
 #' \dontrun{
 #' fuentes_indicadores("SAL2")

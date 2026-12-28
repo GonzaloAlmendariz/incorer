@@ -23,3 +23,9 @@ nombres que usa la base.
 \examples{
 resolver_regiones_grupos(c("gr_costa", "-Lima*", "CUS"))
 }
+\seealso{
+Otras funciones de regiones y mapas:
+\code{\link{grupos_regiones}},
+\code{\link[=mapa_peru]{mapa_peru()}}
+}
+\concept{regiones}
