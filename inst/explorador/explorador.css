@@ -381,7 +381,7 @@ svg text { font: 500 12px var(--letra); }
 .usos a { display: grid; gap: 2px; padding: var(--e-3) var(--e-4); font-weight: 600; }
 .usos span { color: var(--tinta-2); font-size: var(--t-apoyo); font-weight: 400; }
 .cita { max-width: 68ch; margin: 0; padding: var(--e-4); border-radius: var(--r-2); background: var(--superficie-2); font-size: var(--t-apoyo); line-height: 1.6; overflow-wrap: anywhere; }
-.lista-pilares-texto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-2); }
+.lista-pilares-texto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--e-2); }
 .lista-pilares-texto span { margin-left: auto; color: var(--tinta-2); font-size: var(--t-apoyo); font-weight: 400; }
 .lista-pilares-texto a { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; padding: 0 var(--e-3); font-weight: 600; }
 
@@ -921,7 +921,6 @@ tbody th a:hover { color: var(--dato-fuerte); }
   .pilares-breves button, .panel-region .pilares-breves button, .fila-region, .panel-region .lista-breve button, .lista-breve button, .lista-consistencia button, .grupos-brecha button { min-height: 44px; }
   .tabla-datos tbody th a, tbody th a { display: flex; align-items: center; min-height: 44px; }
   .tabla-datos tbody td span { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; }
-  .lista-pilares-texto { grid-template-columns: minmax(0, 1fr); }
 }
 
 .contexto-impreso { display: none; }

@@ -350,7 +350,7 @@ document.addEventListener("toggle", (ev) => {
   if (!id || matchMedia("print").matches) return;
   if (ev.target.open) { abiertos.add(id); graficos(); } else abiertos.delete(id);
 }, true);
-// La lista de Análisis se cierra al pulsar fuera, con Esc o al elegir una pantalla
+// La lista de Análisis se cierra al pulsar o pasar fuera de ella, con Esc o al elegir una pantalla
 const cerrarAnalisis = () => document.querySelector(".grupo-analisis[open]")?.removeAttribute("open");
 document.addEventListener("click", (ev) => { if (!ev.target.closest(".grupo-analisis > summary")) cerrarAnalisis(); });
 document.addEventListener("keydown", (ev) => {
@@ -358,6 +358,7 @@ document.addEventListener("keydown", (ev) => {
   cerrarAnalisis();
   document.querySelector(".grupo-analisis > summary").focus();
 });
+document.addEventListener("focusin", (ev) => { if (!ev.target.closest(".grupo-analisis")) cerrarAnalisis(); });
 const mostrarDetalle = (todo) => document.querySelectorAll("[data-mas]").forEach((n) => { n.open = todo || abiertos.has(n.dataset.mas); });
 // La hoja mide siempre lo mismo: los gráficos se redibujan con ese ancho y no con el de la ventana
 addEventListener("afterprint", () => { mostrarDetalle(false); graficos(); });
