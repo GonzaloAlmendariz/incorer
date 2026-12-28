@@ -25,7 +25,7 @@ simular_puntaje <- function(edicion = NULL,
   # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
   region  <- .una_region(region, usar_codigos)
-  if (!is.numeric(cambios) || !length(cambios) || anyNA(cambios) ||
+  if (missing(cambios) || !is.numeric(cambios) || !length(cambios) || anyNA(cambios) ||
       is.null(names(cambios)) || any(!nzchar(names(cambios)))) {
     stop("`cambios` debe ser un vector numérico con nombres, por ejemplo ",
          "c(SAL2 = 30).", call. = FALSE)

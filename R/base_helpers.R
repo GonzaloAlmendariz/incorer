@@ -58,6 +58,10 @@
 # tiene las columnas en la primera fila, se buscan en las primeras 15 filas y,
 # cuando no se eligió una hoja, también en las demás.
 .leer_excel <- function(archivo, hoja = 1) {
+  if (inherits(try(readxl::excel_sheets(archivo), silent = TRUE), "try-error")) {
+    stop("No se pudo leer '", archivo, "' como archivo de Excel. Puede estar incompleto o ",
+         "tener otro formato.", call. = FALSE)
+  }
   leer <- function(h, saltar = 0) {
     readxl::read_excel(archivo, sheet = h, skip = saltar, guess_max = 5000,
                        .name_repair = "minimal")

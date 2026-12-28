@@ -114,7 +114,7 @@ test_that("el pilar se deduce de los indicadores", {
 test_that("un argumento ausente se nombra con un ejemplo", {
   usar_base_sintetica()
   expect_error(indc_barras(2025), "Falta `indicador`, por ejemplo")
-  expect_error(general_cambio(), "Falta `desde`, por ejemplo desde = 2025")
+  expect_error(general_cambio(), "Falta `desde`, por ejemplo desde = 2024")
 })
 
 test_that("sin edición se usa la más reciente, y sin ediciones, todas", {

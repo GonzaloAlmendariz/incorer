@@ -94,6 +94,9 @@ Correcciones:
   en el manual, en los informes y en "Acerca del índice".
 * Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las
   25. Ahora es un error.
+* Si una región o un pilar se escribe en el lugar de la edición, el error indica cómo
+  pasarlo, por ejemplo `region = "Puno"`. Los argumentos que faltan y los archivos que no
+  son de Excel tienen también un mensaje en español.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
 * `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
   diferencias.

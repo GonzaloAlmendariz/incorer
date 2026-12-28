@@ -53,7 +53,6 @@ cambio_region <- function(desde,
 
   # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
-  if (missing(region)) region <- NULL
   region <- .una_region(region, usar_codigos)
 
   # ---- Puntaje y valor de cada indicador en las dos ediciones ----

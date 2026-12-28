@@ -8,7 +8,6 @@ general_aportes <- function(desde,
 
   # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
-  if (missing(region)) region <- NULL
   region <- .una_region(region, usar_codigos)
 
   # ---- Datos: los seis pilares o los indicadores de uno ----
