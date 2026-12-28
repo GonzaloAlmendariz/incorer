@@ -91,8 +91,8 @@ incore_base <- function(base = NULL) {
 #'
 #' La base descargada se guarda en la carpeta de caché del usuario
 #' (`tools::R_user_dir("incorer", "cache")`) para no repetir la descarga en cada
-#' sesión. Esta función borra las copias guardadas. La siguiente consulta vuelve
-#' a descargar la base.
+#' sesión. Esta función la descarga otra vez y reemplaza la copia. Si la descarga falla,
+#' la copia anterior se conserva. Un archivo del equipo no se descarga: se lee de nuevo.
 #'
 #' @return `TRUE`, de forma invisible.
 #' @examples
@@ -101,7 +101,13 @@ incore_base <- function(base = NULL) {
 #' }
 #' @export
 incore_actualizar <- function() {
-  unlink(list.files(.carpeta_cache(), "^incore_.*\\.xlsx$", full.names = TRUE))
+  ruta <- incore_base()
+  if (is.character(ruta) && .es_url(ruta)) {
+    tryCatch(.descargar_base(ruta, verbose = TRUE, de_nuevo = TRUE), error = function(e) {
+      guardada <- if (file.exists(.copia_guardada(ruta))) " Se conserva la copia anterior."
+      stop(conditionMessage(e), guardada, call. = FALSE)
+    })
+  }
   .olvidar_base()
   invisible(TRUE)
 }
@@ -176,14 +182,16 @@ incore_actualizar <- function() {
   invisible(ruta)
 }
 
+.copia_guardada <- function(url) {
+  file.path(.carpeta_cache(),
+            paste0("incore_", gsub("[^A-Za-z0-9]+", "_", basename(url)), ".xlsx"))
+}
+
 # Descarga a un archivo temporal y lo mueve a la caché solo si es un Excel
 # legible, para que una descarga interrumpida no quede guardada.
-.descargar_base <- function(url, verbose = FALSE) {
-  destino <- file.path(
-    .carpeta_cache(),
-    paste0("incore_", gsub("[^A-Za-z0-9]+", "_", basename(url)), ".xlsx")
-  )
-  if (file.exists(destino)) return(destino)
+.descargar_base <- function(url, verbose = FALSE, de_nuevo = FALSE) {
+  destino <- .copia_guardada(url)
+  if (file.exists(destino) && !de_nuevo) return(destino)
 
   if (verbose) message("Descargando la base del INCORE.")
   temporal <- tempfile(fileext = ".xlsx")

@@ -65,6 +65,24 @@ test_that("la base se descarga una sola vez", {
   expect_equal(veces, 2)
 })
 
+test_that("si falla la actualización, la copia guardada se conserva", {
+  skip_if_not_installed("writexl")
+  withr::local_options(incorer.cache = withr::local_tempdir())
+  local_mocked_bindings(
+    download.file = function(url, destfile, ...) {
+      writexl::write_xlsx(base_sintetica(2025), destfile)
+      0L
+    },
+    .package = "utils"
+  )
+  incore_base("https://ejemplo.pe/base.xlsx")
+  withr::defer(incore_base("inicial"))
+  local_mocked_bindings(download.file = function(...) 1L, .package = "utils")
+  expect_error(suppressMessages(incore_actualizar()), "Se conserva la copia anterior")
+  expect_true(file.exists(.copia_guardada("https://ejemplo.pe/base.xlsx")))
+  expect_s3_class(general_tabla(2025), "tbl_df")
+})
+
 test_that("una descarga fallida no queda guardada", {
   carpeta <- withr::local_tempdir()
   withr::local_options(incorer.cache = carpeta)

@@ -241,7 +241,7 @@ La base inicial es la del INCORE 2025, con las ediciones de 2016 a 2025. `incore
 ``` r
 incore_base("datos/INCORE_2026.xlsx")
 incore_base("inicial")   # vuelve a la base inicial
-incore_actualizar()      # borra la copia guardada
+incore_actualizar()      # descarga la base otra vez
 ```
 
 Para usar siempre el mismo archivo se escribe su ruta en el archivo `.Rprofile`, con `options(incorer.base = "C:/datos/INCORE_2026.xlsx")`.

@@ -92,6 +92,8 @@ Correcciones:
   demás gráficos. Las ediciones anteriores de la base están actualizadas por el IPE y sus
   puestos pueden diferir de los del informe de cada año. Se explica en `incore_base()`,
   en el manual, en los informes y en "Acerca del índice".
+* `incore_actualizar()` borraba la copia guardada antes de descargar la nueva. Ahora la
+  reemplaza solo si la descarga termina, y sin conexión la conserva.
 * Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las
   25. Ahora es un error.
 * Si una región o un pilar se escribe en el lugar de la edición, el error indica cómo
