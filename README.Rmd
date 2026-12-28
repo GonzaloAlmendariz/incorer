@@ -49,7 +49,7 @@ trabajo que los use corresponde citar esta fuente:
 > Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
 > 2025 [Base de datos]. https://incoreperu.pe
 
-`citar_incore()` devuelve la cita de cada edición, también en BibTeX. Los gráficos,
+`citar_incore()` devuelve la cita, también en BibTeX. Los gráficos,
 las tablas con formato, la ficha y los informes incluyen la fuente.
 
 ## Instalación
@@ -89,6 +89,15 @@ ficha_region("Cusco", 2025)
 
 `informe_region("Cusco", 2025)` genera un documento HTML o de Word con el detalle
 de los 42 indicadores.
+
+### Cambio de una región
+
+Puntos que aportó cada pilar al cambio del puntaje general de Puno entre dos
+ediciones. Con `pilar = "SAL"`, el gráfico muestra los indicadores de Salud:
+
+```{r aportes, fig.height = 3.6, fig.alt="Aporte de cada pilar al cambio del puntaje general de Puno de 2024 a 2025. Entorno económico y Educación suman, e Instituciones, Laboral y Salud restan."}
+general_aportes(2024, 2025, "Puno")
+```
 
 ### Simulación
 
@@ -147,10 +156,15 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `bivalor_*` | Relación entre dos o más indicadores |
 | `*_cambio`, `general_puestos` | Comparación entre ediciones |
 | `ficha_region`, `informe_region` | Resumen y detalle de una región |
+| `informe_edicion` | Resultados de las 25 regiones en una edición |
 | `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
 | `rango_puestos`, `general_ponderacion`, `ponderar_pilares` | Puestos con otros pesos para los pilares |
 | `brecha_regiones`, `general_brechas` | Distancia entre las regiones más altas y las más bajas |
 | `diferencia_regiones`, `general_diferencia` | Aporte de cada pilar e indicador a la diferencia entre dos regiones |
+| `cambio_region`, `general_aportes` | Aporte de cada pilar e indicador al cambio de una región entre dos ediciones |
+| `cambio_indicadores` | Aporte de cada indicador al cambio del promedio de las regiones |
+| `comparar_metodos`, `general_metodos` | Puestos con otros métodos de cálculo |
+| `consistencia_pilares` | Relación entre los indicadores de un mismo pilar |
 | `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |
@@ -159,7 +173,8 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 
 Las regiones se escriben por nombre (`"Arequipa"`), código (`"AQP"`) o grupo
 (`"gr_costa"`), y un guion delante las excluye (`"-Lima*"`). Los indicadores se
-buscan con `catalogo_indicadores()`.
+buscan con `buscar_indicador("agua")` y la lista completa está en
+`catalogo_indicadores()`.
 
 El código del manual está en [manual/manual-incorer.qmd](manual/manual-incorer.qmd).
 
@@ -183,5 +198,5 @@ distribución con fines comerciales sin autorización. El paquete es independien
 del IPE y no incluye la base. `citar_incore()` devuelve la referencia de los datos
 y `fuentes_indicadores()`, las notas del IPE sobre cada indicador.
 
-El mapa proviene de [GADM](https://gadm.org/license.html), que permite el uso
-académico y no comercial. El código tiene licencia MIT.
+El mapa proviene de [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/),
+que es de dominio público. El código tiene licencia MIT.

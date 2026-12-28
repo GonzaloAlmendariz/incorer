@@ -30,3 +30,8 @@ otros gráficos o usar como base para ajustar los del paquete.
 library(ggplot2)
 ggplot(mtcars, aes(wt, mpg)) + geom_point() + tema_incore()
 }
+\seealso{
+Otras funciones del aspecto de los gráficos:
+\code{\link[=letras_incore]{letras_incore()}}
+}
+\concept{aspecto}

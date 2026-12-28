@@ -1,3 +1,143 @@
+# incorer 0.9.0
+
+Cambio de una región entre dos ediciones:
+
+* `cambio_region()` reparte el cambio del puntaje general entre los pilares y los
+  indicadores, y `general_aportes()` lo dibuja. Los aportes suman el cambio exacto.
+  El efecto de los indicadores que el IPE agregó entre las dos ediciones va en una
+  fila aparte.
+* La columna `situacion` señala los indicadores sin medición nueva, en los que todas
+  las regiones repiten el valor anterior, y los que ya tenían el puntaje mínimo o
+  máximo.
+* `cambio_indicadores()` hace el mismo reparto con el promedio de las regiones: el aporte de
+  cada indicador y en cuántas regiones subió o bajó. También está en `informe_edicion()` y en
+  "Panorama" de IncoreR Web.
+* IncoreR Web muestra ese reparto en "Región", con los cinco indicadores que más
+  sumaron y los cinco que más restaron. La pantalla tiene un recorrido de ayuda.
+
+Dependencia del método de cálculo:
+
+* `comparar_metodos()` calcula el puesto de cada región con otras decisiones: media
+  geométrica, puntuación z, mínimo y máximo, orden, y sin cada uno de los
+  indicadores. `general_metodos()` dibuja el rango de puestos. En IncoreR Web está al
+  final de "Ponderación".
+* `consistencia_pilares()` indica si los indicadores de un pilar se correlacionan entre
+  sí, con el alfa de Cronbach y la correlación de cada indicador con su pilar.
+
+Funciones de tablas y gráficos:
+
+* `resaltar` está en todos los gráficos que muestran regiones: también en los mapas,
+  los mapas de calor, las distribuciones, las diferencias con el promedio, los cambios
+  entre ediciones y `bivalor_dispersion()`.
+* `regiones` y `resaltar` aceptan también una tabla con la columna `region`, por ejemplo la de
+  `general_tabla()` después de filtrarla.
+* `indc_tabla()` y `valor_tabla()` reúnen indicadores de varios pilares si se omite `pilar`.
+  `general_tabla()` acepta `largo = TRUE`, como las demás tablas.
+* `valor_media()` compara cada región con el promedio en la unidad original.
+* `label_indicador` elige entre el nombre y el código del indicador en todas las
+  funciones. Los argumentos `subtitulo_nombre`, `facet_label_nombre`,
+  `etiquetas_indicadores` y `highlight_regiones` siguen funcionando.
+* `general_heatmap()` acepta un pilar, o los seis en una edición con
+  `modo = "pilares"`. `general_tabla()` acepta `pilar`. `indc_heatmap()` acepta la
+  edición como primer argumento.
+* Una región tiene el mismo color en las dispersiones, las series y los radares, según
+  el orden en que se pide. Es también el color que tiene en IncoreR Web.
+* En las dispersiones, los puntos resaltados con casi el mismo dato se separan para que
+  uno no tape al otro.
+* `bivalor_dispersion()` dibuja la recta de regresión con `mostrar_recta = TRUE`.
+* `valor_dispersion()` puede marcar el promedio de las regiones, como
+  `indc_dispersion()`.
+* `pilar` es ahora el segundo argumento de `general_mapa()`, e `indicadores`, el
+  tercero de `indc_dispersion()` y `valor_dispersion()`, igual que en el resto de su
+  familia. El código que los usaba por posición debe nombrarlos.
+* Cada función está en un archivo con su nombre. Las partes comunes están en los
+  archivos `g_*.R` y `*_helpers.R`.
+
+IncoreR Web, además:
+
+* "Ponderación" incluye la consistencia de los pilares, con el alfa de Cronbach y los
+  indicadores que se correlacionan de forma negativa con el puntaje general.
+* "Relación" muestra la correlación de Spearman junto a la de Pearson.
+* "Relación" permite elegir la región y muestra la estimación de la recta para ella.
+* En "Comparación", las regiones con casi el mismo puntaje en un pilar ya no se tapan.
+* En Firefox, los valores del simulador se escribían con coma decimal. Ahora llevan punto,
+  como el resto de la página.
+* "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
+  de los indicadores.
+
+Informe y manual:
+
+* `informe_region()` incluye el cambio desde la edición anterior: los indicadores que
+  más sumaron y restaron, y los que no tienen una medición nueva.
+* `informe_edicion()` genera un documento, en HTML o en Word, con los resultados de las
+  25 regiones en una edición: mapa, puestos, pilares, cambio desde la edición anterior,
+  brecha y puestos con otras ponderaciones.
+* Cada página de ayuda enlaza las funciones relacionadas, y `?incorer` las reúne según la
+  consulta.
+* El manual explica el cambio de una región, los otros métodos de cálculo y la
+  consistencia de los pilares.
+
+Lectura de los valores en IncoreR Web:
+
+* El PBI está en logaritmos en la base. "Panorama" y "Simulador" muestran también su
+  equivalente en millones de soles.
+* Los valores por habitante llevan su base, por ejemplo "8.6 por 10,000 personas". La
+  resolución de expedientes judiciales se muestra como porcentaje, también en R.
+
+Accesibilidad:
+
+* Los gráficos llevan un texto alternativo con su tipo, su título y las regiones con el
+  dato más alto y más bajo. Quarto y R Markdown lo incluyen en las páginas web, para los
+  lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
+* El color de la cuarta región en "Comparación" se distingue del de la primera también con
+  daltonismo. IncoreR Web se revisó con axe-core en sus once pantallas.
+* Las tablas de los informes se recorren con el teclado cuando no caben en la pantalla.
+
+Correcciones:
+
+* Con `options(incorer.base = "archivo.xlsx")` un archivo del equipo es la base de todas las
+  sesiones. `citar_incore()` ya no necesita descargar la base.
+* La fuente de `general_aportes()` y `general_diferencia()` es la base en uso, como en los
+  demás gráficos. Las ediciones anteriores de la base están actualizadas por el IPE y sus
+  puestos pueden diferir de los del informe de cada año. Se explica en `incore_base()`,
+  en el manual, en los informes y en "Acerca del índice".
+* Si un indicador no tiene dato en la edición pedida, el error indica en cuáles lo tiene.
+* Con una ruta relativa, como `incore_base("INCORE_2026.xlsx")`, los informes no encontraban
+  la base.
+* En un mapa de menos de 4 pulgadas de alto, como los de un documento de Quarto en PDF, la
+  escala de color cubría parte de Loreto.
+* Una tabla con `gt = TRUE` impedía generar un documento de Quarto en el formato Typst.
+* `informe_region()` e `informe_edicion()` se pueden usar dentro de un documento de Quarto o R
+  Markdown, por ejemplo para generar los informes de varias regiones.
+* `incore_actualizar()` borraba la copia guardada antes de descargar la nueva. Ahora la
+  reemplaza solo si la descarga termina, y sin conexión la conserva.
+* Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las
+  25. Ahora es un error.
+* Si una región o un pilar se escribe en el lugar de la edición, el error indica cómo
+  pasarlo, por ejemplo `region = "Puno"`. Los argumentos que faltan y los archivos que no
+  son de Excel tienen también un mensaje en español.
+* Un indicador escrito en el lugar del pilar tiene la misma indicación, por ejemplo
+  `indicadores = "SAL2"`.
+* `traducir_codigo()` traduce códigos de regiones, pilares e indicadores sin indicar el
+  catálogo.
+* Al unir los archivos de dos años, las ediciones que están en ambos aparecían dos veces y las
+  tablas fallaban. Ahora se usa la primera fila de cada dato, con un aviso.
+* En un gráfico pequeño, como el del panel de RStudio, los nombres de las 25 regiones, los puntos y
+  los valores de `*_media()` y `*_cambio()` ya no se superponen.
+* Los valores escritos como texto se leen también con separador de miles o con "%", y un
+  texto que no es un número produce un aviso. Antes quedaba como dato que falta, sin avisar.
+* Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
+* `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
+  diferencias.
+* Un gráfico con la leyenda oculta podía mostrarla si sus rótulos eran largos.
+* Los ejes de `general_diferencia()` redondeaban marcas como 0.025 a 0.03.
+* La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural
+  Earth, de dominio público, y se pueden redistribuir. `data-raw/peru_mapa.R`
+  permite reconstruirlo. `mapa_peru()` sí descarga los límites de GADM, que no se
+  pueden redistribuir sin permiso.
+* Con la opción de movimiento reducido del equipo, los gráficos de IncoreR Web
+  aparecen sin animación de entrada.
+
 # incorer 0.8.0
 
 Brecha entre regiones:

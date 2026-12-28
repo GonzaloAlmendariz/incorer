@@ -38,8 +38,11 @@
 #' explorar_incore("incorer-web.html")
 #' }
 #' @export
-explorar_incore <- function(archivo = NULL, abrir = interactive(),
-                            region = NULL, indicador = NULL, edicion = NULL,
+explorar_incore <- function(archivo = NULL,
+                            abrir = interactive(),
+                            region = NULL,
+                            indicador = NULL,
+                            edicion = NULL,
                             pantalla = NULL) {
   if (is.null(archivo)) {
     archivo <- file.path(tempdir(), "incorer-web.html")
@@ -49,7 +52,7 @@ explorar_incore <- function(archivo = NULL, abrir = interactive(),
     stop("`archivo` debe terminar en .html.", call. = FALSE)
   }
   if (!dir.exists(dirname(archivo))) {
-    stop("No existe la carpeta ", dirname(archivo), ".", call. = FALSE)
+    stop("No existe la carpeta '", dirname(archivo), "'.", call. = FALSE)
   }
   inicio <- .explorador_inicio(region, indicador, edicion, pantalla)
   writeLines(.explorador_html(inicio), archivo, useBytes = TRUE)

@@ -7,6 +7,12 @@ const RECORRIDOS = {
     { en: "panel", titulo: "Región elegida", texto: "Resumen de sus seis pilares. Al pulsar un pilar, el mapa y la lista cambian a ese dato." },
     { en: "evolucion", titulo: "Evolución", texto: "La región elegida aparece resaltada sobre las demás. El cursor muestra el nombre y el dato de cada línea." },
   ],
+  region: [
+    { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto publicados, con un resumen escrito que se puede copiar." },
+    { en: "pilares", titulo: "Pilares e indicadores", texto: "Al pulsar un pilar, la tabla muestra el valor, el puntaje y el puesto de sus indicadores." },
+    { en: "cambio", titulo: "Cambio del puntaje general", texto: "Reparte el cambio entre dos ediciones entre los pilares y los indicadores. La edición de comparación se elige arriba a la derecha." },
+    { en: "similares", titulo: "Regiones con un perfil similar", texto: "Las cinco con los puntajes por pilar más cercanos. Al pulsar una, toda la pantalla cambia a esa región." },
+  ],
   comparacion: [
     { en: "regiones", titulo: "Regiones elegidas", texto: "Hasta cinco. Cada una conserva su color en toda la pantalla." },
     { en: "perfil", titulo: "Puntaje por pilar", texto: "Cada punto es una región elegida. La línea gris va del menor al mayor puntaje de las 25 regiones y la marca es el promedio." },
@@ -22,12 +28,14 @@ const RECORRIDOS = {
     { en: "rangos", titulo: "Rango de puestos", texto: "La franja va del mejor puesto al más bajo que alcanza cada región cuando cambian los pesos. Una franja ancha indica un puesto que depende de los pesos." },
     { en: "pesos", titulo: "Peso de los pilares", texto: "Cada control va de 0, que deja fuera el pilar, a 3. El porcentaje es su parte en el puntaje general." },
     { en: "elegida", titulo: "Región elegida", texto: "Puntaje y puesto con los pesos de arriba, junto a los publicados. También se elige una región al pulsar su fila en el gráfico." },
+    { en: "metodos", titulo: "Otros métodos de cálculo", texto: "Cada fila cambia una sola decisión del índice y muestra el puesto que tendría la región elegida." },
+    { en: "consistencia", titulo: "Consistencia de los pilares", texto: "El alfa de Cronbach indica cuánto se correlacionan los indicadores de cada pilar. Al pulsar un pilar se abre su matriz." },
   ],
   simulador: [
     { en: "controles", titulo: "Valores de los indicadores", texto: "Cada control va del valor que recibe 0 puntos al que recibe 10. La marca indica el valor publicado." },
     { en: "resultado", titulo: "Resultado", texto: "El puntaje general, el puesto y los pilares se calculan con cada cambio, como en simular_puntaje()." },
     { en: "siguiente", titulo: "Puesto siguiente", texto: "Valor que necesita cada indicador del pilar, por sí solo, para superar a la región que está encima. Al pulsarlo pasa al simulador." },
-    { en: "codigo", titulo: "Código de R", texto: "La instrucción que produce el mismo resultado en R, con los valores que has cambiado." },
+    { en: "codigo", titulo: "Código de R", texto: "La instrucción que produce el mismo resultado en R, con los valores modificados." },
   ],
 };
 const aLaVista = (en) => [...document.querySelectorAll(`[data-ayuda="${en}"]`)].find((e) => e.getClientRects().length);

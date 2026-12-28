@@ -3,7 +3,7 @@
 
 const TONOS = ["#e4e8fc", "#a9b5f5", "#7486ee", "#3d4eb0", "#1f2560"]; // de menor a mayor
 const SIN_DATO = "#ebe5e8";
-const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#2f8557", "#0b5e90"]; // regiones comparadas
+const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#4fa070", "#0b5e90"]; // regiones comparadas
 const COLOR_ALTO = "#3d4eb0"; // regiones con mayor puntaje, en las brechas
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -143,6 +143,17 @@ function dibujarLineas({ w, h, marco }, { series, ediciones, rango, formato, inv
 }
 const ultimo = (v) => v.findLast((q) => q !== null) ?? null;
 
+// Desplazamiento vertical de los puntos de una fila, para que los que tienen casi el mismo dato
+// no se tapen. Cada grupo de puntos queda centrado en la fila.
+function apilar(xs, separacion, limite) {
+  const orden = xs.map((_, k) => k).filter((k) => xs[k] !== null).sort((a, b) => xs[a] - xs[b]), salida = xs.map(() => 0);
+  let grupo = [];
+  const cerrar = () => { const paso = Math.min(separacion, (2 * limite) / Math.max(1, grupo.length - 1)); grupo.forEach((k, i) => { salida[k] = (i - (grupo.length - 1) / 2) * paso; }); grupo = []; };
+  for (const k of orden) { if (grupo.length && xs[k] - xs[grupo.at(-1)] >= separacion) cerrar(); grupo.push(k); }
+  cerrar();
+  return salida;
+}
+
 // Una fila por pilar: rango de las regiones, promedio y puntos de las comparadas
 function dibujarPerfil({ w, h }, { filas, grupos }) {
   const izquierda = Math.min(150, w * 0.36), [x0, x1] = [izquierda, w - 14];
@@ -151,7 +162,8 @@ function dibujarPerfil({ w, h }, { filas, grupos }) {
   let s = [0, 2, 4, 6, 8, 10].map((v) => `<line class="cuadricula" x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - 24}"/><text class="eje" x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join("");
   s += filas.map((f, i) => {
     const y = paso * (i + 0.5);
-    const puntos = f.puntos.map((v, k) => (v === null ? "" : `<circle data-k="${grupos[k].id}" data-tip="${esc(`${grupos[k].n}|${f.n}|${numero(v, 2)}`)}" cx="${x(v)}" cy="${y}" r="7" fill="${grupos[k].color}" class="punto-perfil"/>`)).join("");
+    const altura = apilar(f.puntos.map((v) => (v === null ? null : x(v))), 13, paso / 2 - 7);
+    const puntos = f.puntos.map((v, k) => (v === null ? "" : `<circle data-k="${grupos[k].id}" data-tip="${esc(`${grupos[k].n}|${f.n}|${numero(v, 2)}`)}" cx="${x(v)}" cy="${y + altura[k]}" r="6" fill="${grupos[k].color}" class="punto-perfil"/>`)).join("");
     return `<g data-k="${f.id}"><text class="rotulo" x="0" y="${y + 4}">${esc(f.n)}</text><line class="rango" x1="${x(f.min)}" x2="${x(f.max)}" y1="${y}" y2="${y}"/><line class="promedio" x1="${x(f.promedio)}" x2="${x(f.promedio)}" y1="${y - 13}" y2="${y + 13}"/>${puntos}</g>`;
   }).join("");
   return svg(w, h, s, "perfil");

@@ -23,6 +23,8 @@
 #' @param mostrar_puntos Si es `TRUE`, marca cada dato con un punto.
 #' @param resaltar Regiones que se destacan, por código, nombre o grupo. Las
 #'   demás quedan en gris.
+#' @param label_indicador Con `"nombre"`, el rótulo es el nombre del indicador, y
+#'   con `"codigo"`, su código.
 #' @param gt Si es `TRUE`, devuelve una tabla con formato del paquete gt.
 #' @param largo Si es `TRUE`, devuelve una fila por dato.
 #' @param verbose Si es `TRUE`, informa los pasos de la lectura.

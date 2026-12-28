@@ -126,3 +126,47 @@ test_that("un gráfico con muchos paneles avisa si falta alto", {
   expect_no_message(.en_archivo(g, 7, 8))
   expect_no_message(.en_archivo(general_barras(2025), 4, 3))
 })
+
+test_that("los gráficos llevan un texto alternativo que se puede reemplazar", {
+  usar_base_sintetica()
+  datos <- general_tabla(2025)
+  alto  <- datos$region[which.max(datos$puntaje_2025)]
+  texto <- ggplot2::get_alt_text(general_barras(2025))
+  expect_match(texto, "^Barras: .*INCORE 2025")
+  expect_match(texto, paste0("Dato más alto: ", alto), fixed = TRUE)
+  expect_match(ggplot2::get_alt_text(valor_mapa(2025, "SAL2")), "^Mapa: Anemia infantil")
+  expect_match(ggplot2::get_alt_text(general_barras(2025) + ggplot2::labs(title = "Otro")),
+               "^Barras: Otro")
+  expect_equal(ggplot2::get_alt_text(general_barras(2025) + ggplot2::labs(alt = "Propio")),
+               "Propio")
+})
+
+test_that("en un mapa pequeño, la escala de color deja libre el norte del país", {
+  usar_base_sintetica()
+  mapa <- general_mapa(2025)
+  ancho <- function(medidas) {
+    grDevices::pdf(NULL, width = medidas[1], height = medidas[2])
+    on.exit(grDevices::dev.off())
+    hecho <- ggplot2::ggplot_build(mapa)
+    guia  <- hecho$plot$scales$get_scales("fill")$guide
+    as.numeric(guia$params$theme$legend.key.width)
+  }
+  expect_equal(ancho(c(8, 7)), 120)
+  expect_equal(ancho(c(5.5, 3.5)), 120 * 3.5 / 4.8)
+})
+
+test_that("las tablas con formato no llevan pesos numéricos en Typst", {
+  skip_if_not_installed("gt")
+  skip_if_not_installed("knitr")
+  usar_base_sintetica()
+  previo <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = previo))
+  withr::local_options(knitr.in.progress = TRUE)
+  pesos <- function(formato) {
+    knitr::opts_knit$set(rmarkdown.pandoc.to = formato)
+    estilos <- general_tabla(2025, gt = TRUE)[["_styles"]]$styles
+    unlist(lapply(estilos, function(x) x$cell_text$weight))
+  }
+  expect_true(is.numeric(pesos("html")))
+  expect_setequal(pesos("typst"), c("bold", "normal"))
+})

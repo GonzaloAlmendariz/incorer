@@ -114,7 +114,7 @@ test_that("el pilar se deduce de los indicadores", {
 test_that("un argumento ausente se nombra con un ejemplo", {
   usar_base_sintetica()
   expect_error(indc_barras(2025), "Falta `indicador`, por ejemplo")
-  expect_error(general_cambio(), "Falta `desde`, por ejemplo desde = 2025")
+  expect_error(general_cambio(), "Falta `desde`, por ejemplo desde = 2024")
 })
 
 test_that("sin edición se usa la más reciente, y sin ediciones, todas", {
@@ -152,4 +152,23 @@ test_that("la nota nombra cada fuente una vez", {
                               "Adex. INEI. Cálculos IPE"),
                    edicion = 2025, anio = NA, valor = 1)
   expect_match(.nota_fuente(df), "con datos de INEI; SBS; Adex\\.$")
+})
+
+test_that("una región conserva su color en la dispersión, la serie y el radar", {
+  usar_base_sintetica()
+  regiones <- c("Puno", "Cusco", "Tacna", "Ica", "Piura")
+  colores <- function(p, escala) {
+    p$scales$get_scales(escala)$palette(5)[regiones]
+  }
+  dispersion <- colores(general_dispersion_pilares(resaltar = regiones), "fill")
+  expect_equal(colores(general_largo(regiones = regiones), "colour"), dispersion)
+  expect_equal(colores(general_radar(regiones = regiones), "colour"), dispersion)
+  expect_length(unique(dispersion), 5)
+})
+
+test_that("los puntos resaltados con casi el mismo dato se separan", {
+  df <- data.frame(categoria = "a", valor = c(5, 5.1, 8, 5.05),
+                   frente = c(TRUE, TRUE, TRUE, FALSE))
+  expect_equal(.separar_puntos(df), c(-0.1, 0.1, 0, 0))
+  expect_equal(.separar_puntos(transform(df, frente = FALSE)), rep(0, 4))
 })

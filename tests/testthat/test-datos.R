@@ -65,6 +65,24 @@ test_that("la base se descarga una sola vez", {
   expect_equal(veces, 2)
 })
 
+test_that("si falla la actualización, la copia guardada se conserva", {
+  skip_if_not_installed("writexl")
+  withr::local_options(incorer.cache = withr::local_tempdir())
+  local_mocked_bindings(
+    download.file = function(url, destfile, ...) {
+      writexl::write_xlsx(base_sintetica(2025), destfile)
+      0L
+    },
+    .package = "utils"
+  )
+  incore_base("https://ejemplo.pe/base.xlsx")
+  withr::defer(incore_base("inicial"))
+  local_mocked_bindings(download.file = function(...) 1L, .package = "utils")
+  expect_error(suppressMessages(incore_actualizar()), "Se conserva la copia anterior")
+  expect_true(file.exists(.copia_guardada("https://ejemplo.pe/base.xlsx")))
+  expect_s3_class(general_tabla(2025), "tbl_df")
+})
+
 test_that("una descarga fallida no queda guardada", {
   carpeta <- withr::local_tempdir()
   withr::local_options(incorer.cache = carpeta)
@@ -80,4 +98,69 @@ test_that("una descarga fallida no queda guardada", {
                "No se pudo descargar")
   expect_identical(incore_base(), antes)
   expect_length(list.files(carpeta), 0)
+})
+
+test_that("la opción incorer.base fija la base inicial", {
+  skip_if_not_installed("writexl")
+  incore_base("inicial")
+  withr::defer(incore_base("inicial"))
+  archivo <- withr::local_tempfile(fileext = ".xlsx")
+  writexl::write_xlsx(base_sintetica(2024:2027), archivo)
+  withr::local_options(incorer.base = archivo)
+  expect_equal(catalogo_anio()$codigo, as.character(2024:2027))
+  expect_match(citar_incore(), "2027")
+  expect_equal(incore_base(), archivo)
+  incore_base(base_sintetica())
+  expect_match(citar_incore(), "2025")
+  incore_base("inicial")
+  expect_equal(max(general_tabla()$puntaje_2027), max(general_tabla(2027)$puntaje_2027))
+})
+
+test_that("una ruta relativa sirve aunque cambie la carpeta de trabajo", {
+  skip_if_not_installed("writexl")
+  withr::defer(incore_base("inicial"))
+  carpeta <- withr::local_tempdir()
+  otra    <- withr::local_tempdir()
+  withr::local_dir(carpeta)
+  writexl::write_xlsx(base_sintetica(2024:2025), "base año.xlsx")
+  incore_base("base año.xlsx")
+  withr::with_dir(otra, expect_equal(nrow(general_tabla(2025)), 25L))
+  withr::with_dir(otra, expect_equal(incore_base(),
+                                     normalizePath(file.path(carpeta, "base año.xlsx"),
+                                                   winslash = "/")))
+
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  incore_base("inicial")
+  withr::local_options(incorer.base = "base año.xlsx")
+  informe_region("Puno", 2025, archivo = "puno.html", abrir = FALSE)
+  expect_true(file.exists("puno.html"))
+})
+
+test_that("la cita no necesita descargar la base", {
+  incore_base("inicial")
+  withr::local_options(incorer.cache = withr::local_tempdir())
+  local_mocked_bindings(.descargar_base = function(...) stop("sin conexión"))
+  expect_match(citar_incore(), "2025")
+})
+
+test_that("las filas repetidas al unir dos archivos se usan una vez", {
+  withr::defer(incore_base("inicial"))
+  base   <- base_sintetica()
+  incore_base(base)
+  tabla  <- general_tabla(2025)
+  otra   <- base[base$`Edición` == 2025, ]
+  expect_warning(incore_base(rbind(base, otra)), "filas repetidas\\. Se usa la primera")
+  expect_equal(general_tabla(2025), tabla)
+  otra$Valor <- otra$Valor + 1
+  expect_warning(incore_base(rbind(base, otra)), "con otro valor")
+  expect_equal(general_tabla(2025), tabla)
+})
+
+test_that("los números escritos como texto se leen con sus separadores", {
+  expect_equal(.a_numero(c("12,5", "1,234.5", "1.234,5", "12.5 %", "-3,2", " 7 ", "1 234")),
+               c(12.5, 1234.5, 1234.5, 12.5, -3.2, 7, 1234))
+  expect_silent(vacios <- .a_numero(c("n. d.", "-", "", "s/d", NA)))
+  expect_true(all(is.na(vacios)))
+  expect_warning(.a_numero(c("5", "en revisión")), "no son números: en revisión")
 })

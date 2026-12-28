@@ -1,4 +1,8 @@
 .onLoad <- function(libname, pkgname) {
+  if (!.ggplot2_4()) {
+    registerS3method("get_alt_text", "incore_grafico", .get_alt_text_incore,
+                     envir = asNamespace("ggplot2"))
+  }
   incorer_set_region_groups(list(
     gr_costa = c("Tumbes", "Piura", "Lambayeque", "La Libertad", "Áncash",
                  "Lima*", "Ica", "Arequipa", "Moquegua", "Tacna",

@@ -13,6 +13,7 @@ ggplot_add.incore_tema <- function(object, plot, ...) {
   class(object) <- setdiff(class(object), "incore_tema")
   plot <- plot + object
   if (!inherits(plot, "incore_grafico")) {
+    if (is.null(plot$labels$alt) && .ggplot2_4()) plot <- plot + ggplot2::labs(alt = .texto_alternativo)
     class(plot) <- c("incore_grafico", class(plot))
   }
   plot
@@ -21,7 +22,8 @@ ggplot_add.incore_tema <- function(object, plot, ...) {
 #' @exportS3Method ggplot2::ggplot_build
 ggplot_build.incore_grafico <- function(plot, ...) {
   class(plot) <- setdiff(class(plot), "incore_grafico")
-  plot <- .a_escala(plot, .escala_dispositivo(.filas_paneles(plot)))
+  plot <- .a_escala(plot, .escala_dispositivo(.filas_paneles(plot),
+                                              mapa = inherits(plot$coordinates, "CoordSf")))
   tema <- plot$theme
   marcar <- function(tema, partes, clase) {
     for (parte in partes) {
@@ -41,7 +43,7 @@ ggplot_build.incore_grafico <- function(plot, ...) {
     plot$theme <- marcar(plot$theme, "axis.text.x", "incore_borde")
   }
   hecho <- ggplot2::ggplot_build(plot)
-  filas <- .filas_leyenda(hecho$plot)
+  filas <- .filas_leyenda(hecho$plot, plot$guides)
   if (!length(filas)) return(hecho)
   ggplot2::ggplot_build(plot + do.call(ggplot2::guides, filas))
 }
@@ -64,7 +66,7 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   ceiling(length(unique(plot$data$panel)) / columnas)
 }
 
-.escala_dispositivo <- function(filas = 0) {
+.escala_dispositivo <- function(filas = 0, mapa = FALSE) {
   if (grDevices::dev.cur() == 1L || isTRUE(getOption("incorer.tamano_fijo"))) {
     return(1)
   }
@@ -77,7 +79,9 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   }
   por_area <- sqrt(prod(medida) / prod(.medida_minima))
   por_filas <- if (filas > 0) medida[2] / (1.2 + 1.2 * filas) else 1
-  max(0.55, min(1, max(0.6, por_area), por_filas))
+  # El tamaño del mapa depende del alto, y la leyenda ocupa el espacio que deja al norte.
+  por_alto <- if (mapa) medida[2] / 4.8 else 1
+  max(0.55, min(1, max(0.6, por_area), por_filas, por_alto))
 }
 
 .reemplazar_escala <- function(plot, original, escala) {
@@ -119,12 +123,31 @@ ggplot_build.incore_grafico <- function(plot, ...) {
     if (is.null(escala_capa) || !escala_capa$is_discrete()) next
     plot <- .reemplazar_escala(plot, escala_capa, escala)
   }
-  plot
+  .reducir_barra(plot, escala)
+}
+
+# La barra de color lleva sus medidas en la guía y no en el tema.
+.reducir_barra <- function(plot, escala) {
+  original <- plot$scales$get_scales("fill")
+  medidas  <- c("legend.key.width", "legend.key.height")
+  guia     <- original$guide
+  if (!inherits(guia, "GuideColourbar") ||
+      !all(vapply(medidas, function(x) grid::is.unit(guia$params$theme[[x]]), logical(1)))) {
+    return(plot)
+  }
+  params <- guia$params
+  params$theme <- params$theme + ggplot2::theme(
+    legend.key.width  = params$theme$legend.key.width * escala,
+    legend.key.height = params$theme$legend.key.height * escala
+  )
+  nueva       <- original$clone()
+  nueva$guide <- ggplot2::ggproto(NULL, guia, params = params)
+  suppressMessages(plot + nueva)
 }
 
 # Una leyenda horizontal más ancha que el gráfico se reparte en filas. Su tamaño se
 # estima con el del dispositivo abierto, que ya es el definitivo al imprimir.
-.filas_leyenda <- function(plot) {
+.filas_leyenda <- function(plot, guias = plot$guides) {
   if (grDevices::dev.cur() == 1L) return(list())
   tema <- ggplot2::theme_get() + plot$theme
   if (!isTRUE(tema$legend.position %in% c("top", "bottom"))) return(list())
@@ -134,7 +157,9 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   for (estetica in c("colour", "fill")) {
     escala <- plot$scales$get_scales(estetica)
     if (is.null(escala) || !escala$is_discrete()) next
-    guia <- plot$guides$guides[[estetica]]
+    # Al construir el gráfico se pierden las guías que se pidieron ocultar.
+    guia <- guias$guides[[estetica]]
+    if (is.null(guia)) guia <- plot$guides$guides[[estetica]]
     if (is.null(guia)) guia <- escala$guide
     if (identical(guia, "none") || inherits(guia, "GuideNone")) next
     rotulos <- as.character(unlist(escala$get_labels()))
@@ -460,7 +485,7 @@ makeContent.incore_rotulos_grob <- function(x) {
   if (length(unique(alturas)) == n) {
     lugar <- alturas
     renglones <- lengths(strsplit(as.character(texto$label), "\n", fixed = TRUE))
-    alto <- max(gp$fontsize * (0.85 + (pmax(renglones, 1) - 1) * 1.1))
+    alto <- max(gp$fontsize * (1 + (pmax(renglones, 1) - 1) * 1.1))
     cabe <- min(diff(sort(lugar))) / alto
   } else if (length(texto$x) == n && texto$rot[1] %% 180 == 0) {
     lugar <- grid::convertX(texto$x, "pt", valueOnly = TRUE)

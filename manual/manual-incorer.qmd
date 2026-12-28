@@ -58,7 +58,7 @@ El Índice de Competitividad Regional (INCORE) es elaborado por el Instituto Per
 ::: {.fuente-datos}
 **Fuente de los datos.** Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE) 2025 \[Base de datos\]. <https://incoreperu.pe>
 
-En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore()` devuelve la cita de cada edición.
+En todo trabajo que use estos datos corresponde citar esta fuente. `citar_incore()` devuelve la cita.
 :::
 
 Este manual muestra un uso básico de cada función y las opciones que más se emplean. La lista completa de argumentos está en la ayuda de R, por ejemplo con `?general_barras`.
@@ -98,7 +98,7 @@ Los nombres de las funciones tienen dos partes. La primera indica el dato y la s
 | --- | --- | --- | --- |
 | Tabla | `general_tabla()`, `ind_tabla()` | `indc_tabla()` | `valor_tabla()` |
 | Barras | `general_barras()` | `indc_barras()` | `valor_barras()` |
-| Diferencia con el promedio | `general_media()` | `indc_media()` | |
+| Diferencia con el promedio | `general_media()` | `indc_media()` | `valor_media()` |
 | Mapa | `general_mapa()` | `indc_mapa()` | `valor_mapa()` |
 | Series | `general_largo()` | `indc_largo()` | `valor_largo()` |
 | Mapa de calor | `general_heatmap()` | `indc_heatmap()` | |
@@ -118,6 +118,18 @@ general_barras(pilar = "SAL")
 general_largo(resaltar = "Cusco")
 ```
 
+Los argumentos se llaman igual en todas las familias:
+
+| Argumento | Uso |
+| --- | --- |
+| `regiones` | Regiones del gráfico o la tabla, por código, nombre o grupo |
+| `resaltar` | Regiones que se destacan, sin retirar las demás |
+| `promedio_nacional` | Promedio de las 25 regiones, aunque se elijan menos |
+| `label_indicador` | Rótulo con el nombre o el código del indicador |
+| `gt` | Tabla con formato para un informe |
+
+: Argumentos comunes
+
 ## IncoreR Web
 
 `explorar_incore()` abre en el navegador IncoreR Web, una página para consultar el índice sin escribir código.
@@ -133,7 +145,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 | Pantalla | Contenido |
 | --- | --- |
 | Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
-| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, con la definición del indicador |
+| Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, definición del indicador e indicadores que explican el cambio del promedio |
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
 | Matriz | Puntaje de todas las regiones en cada pilar e indicador |
@@ -206,6 +218,18 @@ leer_total(edicion = 2025, indicador = "SAL2", region = "Cusco", verbose = FALSE
   dplyr::select(edicion, anio, indicador, unidad, valor)
 ```
 
+### Ediciones anteriores
+
+El IPE revisa la metodología del índice y actualiza con ella los resultados de las
+ediciones anteriores (INCORE 2021, p. 15). La base contiene esa serie actualizada. El informe que se
+publicó en cada año usó la metodología de ese momento, de modo que sus puestos pueden
+diferir. Por ejemplo, Puno ocupa el puesto 23 en el informe INCORE 2021 y el
+`r with(subset(comparar_metodos(2021), region == "Puno"), puesto)` de la edición 2021 en
+la base.
+
+Para comparar ediciones se usan los datos de una misma base. La cita corresponde a la
+edición de esa base, que `citar_incore()` toma por defecto.
+
 ### Año de la edición y año del dato
 
 La columna `edicion` es el año de publicación del índice y `anio` es el año del dato, que suele ser el anterior.
@@ -217,8 +241,10 @@ La base inicial es la del INCORE 2025, con las ediciones de 2016 a 2025. `incore
 ``` r
 incore_base("datos/INCORE_2026.xlsx")
 incore_base("inicial")   # vuelve a la base inicial
-incore_actualizar()      # borra la copia guardada
+incore_actualizar()      # descarga la base otra vez
 ```
+
+Para usar siempre el mismo archivo se escribe su ruta en el archivo `.Rprofile`, con `options(incorer.base = "C:/datos/INCORE_2026.xlsx")`.
 
 ## Selección de indicadores y regiones
 
@@ -355,6 +381,13 @@ general_barras(2025, pilar = "SAL", regiones = "gr_sierra")
 general_media(2025, regiones = "gr_sur", promedio_nacional = TRUE)
 ```
 
+`valor_media()` hace la misma comparación en la unidad original. Los colores siguen el sentido del indicador: en la anemia, las regiones por encima del promedio llevan el color de un puntaje bajo.
+
+```{r}
+#| fig-cap: "Anemia infantil y promedio de las regiones, INCORE 2025"
+valor_media(2025, "SAL2", resaltar = "Puno")
+```
+
 ### Mapa
 
 ```{r}
@@ -460,7 +493,7 @@ indc_tabla(2025, "EDU", indicadores = c("EDU1", "EDU2", "EDU3"),
            regiones = "gr_norte")
 ```
 
-Con `largo = TRUE` la tabla tiene una fila por dato, el formato que usa ggplot2.
+Con `largo = TRUE` la tabla tiene una fila por dato, el formato que usa ggplot2. El argumento está en todas las tablas.
 
 ### Barras y promedio
 
@@ -536,6 +569,12 @@ Las funciones `valor_` usan la unidad original de cada indicador. La unidad apar
 valor_tabla(2025, "SAL", indicadores = c("SAL1", "SAL2"), regiones = "gr_sierra")
 ```
 
+Sin `pilar`, la tabla puede reunir indicadores de varios pilares, por ejemplo para analizar su relación:
+
+```{r}
+valor_tabla(2025, indicadores = c("SAL2", "ECO3", "EDU1"), regiones = "gr_sur")
+```
+
 ### Barras
 
 ```{r}
@@ -603,7 +642,7 @@ bivalor_dispersion(2025, "INF7", "LAB2")
 
 ```{r}
 #| fig-cap: "Regiones de la selva en la relación entre uso de internet y formalidad laboral"
-bivalor_dispersion(2025, "INF7", "LAB2", highlight_regiones = "gr_selva")
+bivalor_dispersion(2025, "INF7", "LAB2", resaltar = "gr_selva", mostrar_recta = TRUE)
 ```
 
 ### Correlaciones
@@ -647,6 +686,20 @@ informe_region("Cusco", 2025, "cusco.html")
 informe_region("Cusco", 2025, "cusco.docx")
 ```
 
+Si no se indica el archivo, el nombre incluye la edición y la región, como `incore-2025-cusco.html`. De esa forma se generan los de varias regiones, también desde un documento de Quarto o R Markdown:
+
+``` r
+for (region in c("Cusco", "Puno", "Tacna")) {
+  informe_region(region, 2025, abrir = FALSE)
+}
+```
+
+`informe_edicion()` hace un documento similar con las 25 regiones: mapa, puestos, puntaje por pilar, cambio desde la edición anterior con los indicadores que lo explican, brecha entre regiones y puestos con otras ponderaciones.
+
+``` r
+informe_edicion(2025, "incore-2025.html")
+```
+
 ## Regiones con un perfil similar
 
 `regiones_similares()` ordena las regiones según la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.
@@ -683,6 +736,48 @@ diferencia_regiones(2025, "Moquegua", "Puno") |>
 ```
 
 El reparto es un cálculo propio y no un dato del IPE. Describe cómo se forma el índice y no indica la causa de la diferencia.
+
+## Cambio entre dos ediciones {#cambio-region}
+
+Con el mismo reparto se puede saber qué indicadores explican el cambio de una región entre dos ediciones. `general_aportes()` dibuja el aporte de cada pilar. De 2024 a 2025 el puntaje general de Puno subió 0.17 puntos, sobre todo por Entorno económico y Educación.
+
+```{r}
+#| fig-cap: "Aporte de cada pilar al cambio de Puno entre las ediciones 2024 y 2025"
+#| fig-height: 3.6
+general_aportes(2024, 2025, "Puno")
+```
+
+Con un pilar, el gráfico muestra sus indicadores. En Salud, la vacunación y el abastecimiento de medicamentos sumaron, y la anemia infantil restó más que lo que ambos sumaron.
+
+```{r}
+#| fig-cap: "Aporte de los indicadores de Salud al cambio de Puno entre las ediciones 2024 y 2025"
+#| fig-height: 4.4
+general_aportes(2024, 2025, "Puno", pilar = "SAL")
+```
+
+`cambio_region()` devuelve la tabla completa, con el valor de cada indicador en su unidad original. El ejemplo muestra los cinco que más restaron.
+
+```{r}
+cambio_region(2024, 2025, "Puno") |>
+  dplyr::filter(nivel == "Indicador") |>
+  dplyr::slice_min(aporte, n = 5) |>
+  dplyr::select(nombre, valor_desde, valor_hasta, aporte)
+```
+
+Un aporte igual a cero no siempre significa que la situación se mantuvo. La columna `situacion` distingue dos casos:
+
+- "Dato repetido": todas las regiones tienen el mismo valor en las dos ediciones, porque no hubo una medición nueva. En 2025 ocurre con el acceso a agua clorada, el precio de la electricidad y las comisarías en buen estado.
+- "Límite de la escala": el valor cambió, pero el puntaje ya estaba en 0 o en 10.
+
+Algunos indicadores no tienen dato en las primeras ediciones de la base. Cuando se suman, el promedio de su pilar cambia aunque la región siga igual. Ese efecto va en una fila aparte, "Cambio en la lista de indicadores".
+
+Para saber qué ocurrió en el conjunto de las regiones, `cambio_indicadores()` promedia el mismo reparto entre las 25. De 2024 a 2025 el puntaje general promedio subió 0.25 puntos, y Billeteras digitales, que aumentó en todas las regiones, explica más de la cuarta parte.
+
+```{r}
+cambio_indicadores(2024, 2025) |>
+  dplyr::slice_max(aporte, n = 5) |>
+  dplyr::select(nombre, cambio, aporte, suben, bajan)
+```
 
 ## Simulación
 
@@ -731,7 +826,7 @@ general_brechas(2018:2025, pilar = "SAL")
 
 Hay dos condiciones para interpretar estos resultados:
 
-- El índice agregó indicadores en 2017, 2018 y 2021. Para que la brecha no cambie por ese motivo, el cálculo usa solo los que tienen dato en todas las ediciones elegidas, y sus puntajes pueden diferir de los publicados. Si el periodo empieza en 2021, se usan los 42.
+- En la base, seis indicadores empiezan en 2017, 2018 o 2021. Para que la brecha no cambie por ese motivo, el cálculo usa solo los que tienen dato en todas las ediciones elegidas, y sus puntajes pueden diferir de los publicados. Si el periodo empieza en 2021, se usan los 42.
 - Un puntaje no pasa de 10. Cuando las regiones más altas se acercan a ese límite, la brecha se reduce aunque el valor del indicador siga aumentando en ellas.
 
 # Peso de los pilares {#ponderacion}
@@ -766,6 +861,60 @@ ponderar_pilares(2025, c(EDU = 2, SAL = 2)) |>
   head(8)
 ```
 
+# Método de cálculo {#metodos}
+
+Todo índice depende de decisiones: cómo se lleva cada indicador a una misma escala, cómo se resumen los pilares y qué indicadores se incluyen. Las funciones de esta parte cambian una decisión a la vez y muestran si el puesto de una región se mantiene. Es la revisión que recomienda el [manual de la OCDE y la Comisión Europea](https://doi.org/10.1787/9789264043466-en) para construir índices. Sus resultados son un cálculo propio y no datos del IPE.
+
+## Puesto con otros métodos
+
+`comparar_metodos()` calcula el puesto de cada región con cinco alternativas al método del INCORE:
+
+| Columna | Cambio respecto del INCORE |
+| --- | --- |
+| `media_geometrica` | Los pilares se resumen con la media geométrica. Un pilar bajo pesa más que en un promedio simple |
+| `puntuacion_z` | Cada indicador se mide como la distancia al promedio de las regiones, en desviaciones estándar |
+| `minimo_maximo` | En cada indicador, la región más baja de la edición recibe 0 y la más alta, 10 |
+| `orden` | Cada indicador se reemplaza por el puesto que la región ocupa en él |
+| `sin_uno_mejor`, `sin_uno_menor` | Mejor y menor puesto al retirar un indicador, para cada uno de ellos |
+
+: Alternativas al método del INCORE
+
+```{r}
+comparar_metodos(2025) |>
+  dplyr::filter(region %in% c("Cusco", "Tacna", "Puno")) |>
+  dplyr::select(region, puesto, media_geometrica, puntuacion_z,
+                minimo_maximo, orden)
+```
+
+`general_metodos()` dibuja el rango de puestos. En 2025 siete regiones conservan el suyo con todos los métodos: Arequipa, Lima Provincias, Cusco, La Libertad, Junín, Ucayali y Loreto. Madre de Dios es la que más cambia, del 14 al 19.
+
+```{r}
+#| fig-cap: "Rango de puestos según el método de cálculo, INCORE 2025"
+#| fig-height: 6.8
+general_metodos(2025, resaltar = "Madre de Dios")
+```
+
+## Consistencia de los pilares
+
+Un pilar resume varios indicadores en un número. Lo hace mejor cuando estos se correlacionan entre sí, es decir, cuando una región con puntaje alto en uno suele tenerlo también en los demás. `consistencia_pilares()` lo mide con el alfa de Cronbach. Un alfa cercano a 1 indica que los indicadores están muy correlacionados, y uno cercano a 0, que miden aspectos distintos.
+
+```{r}
+consistencia <- consistencia_pilares(2025)
+dplyr::distinct(consistencia, pilar, alfa)
+```
+
+En Educación el alfa es 0.93. En Instituciones es 0.06, así que un puntaje intermedio en ese pilar puede reunir una recaudación alta con mucha victimización, y conviene revisar sus indicadores por separado.
+
+La función también devuelve la correlación de cada indicador con el resto de su pilar y con el puntaje general. Una correlación va de -1 a 1. Si es negativa, las regiones con mejor puntaje en ese indicador suelen tener uno más bajo en el resto.
+
+```{r}
+consistencia |>
+  dplyr::filter(con_el_general < -0.2) |>
+  dplyr::select(pilar, indicador, con_su_pilar, con_el_general)
+```
+
+Una consistencia baja no es un error del índice, que puede reunir a propósito aspectos distintos. Con 25 regiones, una correlación pequeña puede deberse al azar.
+
 # Presentación
 
 ## Personalización
@@ -783,6 +932,8 @@ valor_mapa(2025, "INF7", paleta = "viridis")
 ### Cambios con ggplot2
 
 Los gráficos son objetos de ggplot2 y se modifican con sus funciones. `tema_incore()` aplica el estilo del paquete a otros gráficos.
+
+Cada gráfico lleva un texto alternativo con su tipo, su título y las regiones con el dato más alto y más bajo. Quarto y R Markdown lo incluyen en las páginas web, para los lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
 
 ```{r}
 #| fig-cap: "Gráfico con título propio"
@@ -806,6 +957,8 @@ Se necesitan los paquetes ragg y systemfonts. En RStudio hay que elegir AGG en l
 ## Exportación
 
 ``` r
+library(ggplot2)
+
 letras_incore()
 grafico <- general_barras(2025)
 ggsave("ranking.png", grafico, width = 8, height = 6, dpi = 300)
@@ -813,6 +966,19 @@ ggsave("cusco.png", ficha_region("Cusco", 2025), width = 10, height = 8.6)
 
 tabla <- general_tabla(2023:2025, gt = TRUE)
 gt::gtsave(tabla, "ranking.docx")
+```
+
+Una tabla sin formato se guarda en Excel con el paquete writexl:
+
+``` r
+writexl::write_xlsx(valor_tabla(2025, "SAL"), "salud.xlsx")
+```
+
+Para insertar un gráfico en una tesis o un artículo conviene el formato PDF, que no pierde nitidez al ampliarse. Este formato usa la letra del sistema, por lo que antes se desactivan las del paquete:
+
+``` r
+letras_incore(FALSE)
+ggsave("ranking.pdf", general_barras(2025), width = 8, height = 6)
 ```
 
 Los textos de cada gráfico se ajustan al tamaño del archivo o del panel de RStudio. El título y la fuente se reparten en renglones, y los nombres de las regiones se reducen si no hay espacio. Con las 25 regiones conviene un alto de 6 pulgadas o más. La ficha está diseñada para 10 × 8.6 pulgadas y en un espacio menor se reduce completa.
@@ -853,4 +1019,4 @@ writeLines(strwrap(citar_incore(2025), 80))
 cat(citar_incore(2025, formato = "bibtex"))
 ```
 
-Los límites regionales provienen de [GADM](https://gadm.org/license.html), que permite el uso académico y no comercial. El código del paquete tiene licencia MIT.
+Los límites regionales provienen de [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), que es de dominio público. Los que descarga `mapa_peru()` son de [GADM](https://gadm.org/license.html), que admite el uso académico y no comercial, y no permite redistribuirlos sin permiso. El código del paquete tiene licencia MIT.
