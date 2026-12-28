@@ -122,6 +122,8 @@ Correcciones:
   catálogo.
 * Al unir los archivos de dos años, las ediciones que están en ambos aparecían dos veces y las
   tablas fallaban. Ahora se usa la primera fila de cada dato, con un aviso.
+* Los valores escritos como texto se leen también con separador de miles o con "%", y un
+  texto que no es un número produce un aviso. Antes quedaba como dato que falta, sin avisar.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
 * `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
   diferencias.

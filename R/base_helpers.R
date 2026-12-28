@@ -81,10 +81,28 @@
   primera
 }
 
-# Números escritos como texto, también con coma decimal.
+# Números escritos como texto, también con coma decimal, separador de miles o "%". Avisa si
+# un texto no es un número, porque quedaría como un dato que falta.
 .a_numero <- function(x) {
-  if (is.character(x)) x <- sub("^(-?\\d+),(\\d+)$", "\\1.\\2", trimws(x))
-  suppressWarnings(as.numeric(x))
+  if (!is.character(x)) return(suppressWarnings(as.numeric(x)))
+  original <- trimws(x)
+  x <- gsub("[[:space:]\u00a0]|%$", "", original)
+  x <- sub("^(-?\\d+),(\\d+)$", "\\1.\\2", x)
+  ingles  <- grepl("^-?\\d{1,3}(,\\d{3})+\\.\\d+$", x)
+  espanol <- grepl("^-?\\d{1,3}(\\.\\d{3})+,\\d+$", x)
+  x[ingles]  <- gsub(",", "", x[ingles])
+  x[espanol] <- sub(",", ".", gsub(".", "", x[espanol], fixed = TRUE), fixed = TRUE)
+  numero <- suppressWarnings(as.numeric(x))
+
+  vacios <- c("", "-", "na", "nd", "sd", "s/d", "n/d", "n/a")
+  ajenos <- unique(original[is.na(numero) & !is.na(original) &
+                              !gsub(".", "", tolower(x), fixed = TRUE) %in% vacios])
+  if (length(ajenos)) {
+    warning("La columna de valores tiene textos que no son números: ",
+            paste(utils::head(ajenos, 5), collapse = ", "),
+            ". Se tratan como datos que faltan.", call. = FALSE)
+  }
+  numero
 }
 
 # Escribe las regiones como en el catálogo y avisa si alguna no se reconoce.
