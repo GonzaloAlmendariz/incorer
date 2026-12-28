@@ -11,8 +11,8 @@ bivalor_largo(
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,
-  col_x = "#7486EE",
-  col_y = "#A0134F"
+  col_x = "#2C7774",
+  col_y = "#A86400"
 )
 }
 \arguments{

@@ -1,26 +1,27 @@
 
 <!-- README.md se genera a partir de README.Rmd. Edita este archivo. -->
 
-# incorer
+# incorer <img src="man/figures/logo.svg" align="right" height="110" alt="Logo de IncoreR" />
 
-incorer lee en R la base abierta del Índice de Competitividad Regional (INCORE)
-del Instituto Peruano de Economía (IPE) y genera tablas, rankings, mapas, radares
-y series de las 25 regiones del Perú.
+El Instituto Peruano de Economía (IPE) elabora cada año el Índice de Competitividad
+Regional (INCORE) y publica su base de datos. El índice resume 42 indicadores en seis
+pilares: entorno económico, laboral, infraestructura, salud, educación e instituciones.
+Cada una de las 25 regiones del Perú recibe un puntaje de 0 a 10.
 
-El INCORE resume 42 indicadores en seis pilares: entorno económico, laboral,
-infraestructura, salud, educación e instituciones. Cada región recibe un puntaje
-de 0 a 10. El paquete trabaja con esos puntajes y también con el valor de cada
-indicador en su unidad original.
+incorer es un paquete para usar esa base en R. Genera tablas, rankings, mapas, series y
+un informe por región, tanto con los puntajes como con el valor de cada indicador en su
+unidad original. Sirve, por ejemplo, para el diagnóstico de una región, para compararla
+con otras o para los gráficos de una investigación.
 
 IncoreR Web permite consultar los mismos datos
 [en el navegador](https://gonzaloalmendariz.github.io/ladatafora/incorer-web.html),
-sin instalar R. El [manual](https://gonzaloalmendariz.github.io/ladatafora/manual-incorer.html)
+sin usar R. El [manual](https://gonzaloalmendariz.github.io/ladatafora/manual-incorer.html)
 contiene un ejemplo de cada función.
 
 ## Fuente de los datos
 
-Los datos son del Instituto Peruano de Economía, que elabora el INCORE. En todo
-trabajo que los use corresponde citar esta fuente:
+Los datos y el índice son del Instituto Peruano de Economía. En todo trabajo que los
+use corresponde citar esta fuente:
 
 > Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE)
 > 2025 \[Base de datos\]. <https://incoreperu.pe>

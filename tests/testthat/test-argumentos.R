@@ -53,7 +53,7 @@ test_that("valor_media usa la unidad original", {
   valor   <- ggplot2::layer_data(valor_media(2025, "SAL2"), 3)
   expect_equal(sort(valor$x), sort(puntaje$x) * 100)
   # El color depende del sentido: aquí un valor mayor es un mejor resultado.
-  expect_equal(valor$colour[which.max(valor$x)], "#0B5E90")
+  expect_equal(valor$colour[which.max(valor$x)], "#1F6564")
 })
 
 test_that("los mapas de calor aceptan la edición primero", {

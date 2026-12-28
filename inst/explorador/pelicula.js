@@ -20,6 +20,7 @@ function dibujarCuadro(t) {
   const k = Math.floor(t), f = t - k, g = Math.max(0, Math.min(1, (f - 0.25) / 0.5)), suave = g * g * (3 - 2 * g), ultima = D.ediciones.length - 1;
   const lugar = lugares[k].map((a, i) => mezcla(a, lugares[Math.min(ultima, k + 1)][i], suave));
   const puestos = f ? lugar.map((l) => Math.round(l) + 1) : I.puestos(puntajes); // entre dos ediciones, el lugar que ocupa la fila
+  const porPilar = I.pilares.map((p) => valoresEn(p, t));
   pelicula.valores = { puntajes, puestos, anio: D.ediciones[Math.round(t)] };
   const uno = (s, usar) => { const n = app.querySelector(s); if (n) usar(n); };
   D.regiones.forEach((x, i) => {
@@ -28,9 +29,8 @@ function dibujarCuadro(t) {
     uno(`.g-portada text[data-k="t${x.c}"]`, (n) => n.setAttribute("fill", tintaSobre(color)));
     uno(`.carrera li[data-k="${x.c}"]`, (n) => {
       n.style.setProperty("--lugar", lugar[i].toFixed(3));
-      const barra = n.querySelector("i");
-      barra.style.width = `${puntajes[i] * 10}%`;
-      barra.style.background = color;
+      n.querySelector(".regla i").style.left = `${puntajes[i] * 10}%`;
+      n.querySelector(".regla path").setAttribute("d", trazosDe(porPilar.map((f) => f[i])));
       n.querySelector(".puesto").textContent = puestos[i];
       n.querySelector(".valor").textContent = numero(puntajes[i], 2);
     });
@@ -41,10 +41,10 @@ function dibujarCuadro(t) {
   app.querySelectorAll("[data-edicion]").forEach((n, i) => n.classList.toggle("es-actual", i === Math.round(t)));
   uno(".vivo-puntaje", (n) => { n.textContent = numero(puntajes[j], 2); });
   uno(".vivo-puesto", (n) => { n.textContent = puestos[j]; });
-  app.querySelectorAll(".huella-nombres li").forEach((n, i) => {
-    const v = valoresEn(I.pilares[i], t)[j];
-    n.querySelector("i").style.width = `${v * 10}%`;
-    n.querySelector("b").textContent = numero(v, 1);
+  app.querySelectorAll(".reglas-pilares li").forEach((n, i) => {
+    n.querySelector(".regla i").style.left = `${porPilar[i][j] * 10}%`;
+    n.querySelector(".regla path").setAttribute("d", trazosDe(porPilar[i]));
+    n.querySelector(".valor").textContent = numero(porPilar[i][j], 1);
   });
   const corte = t >= ultima ? "" : `inset(-12px calc(${((1 - t / ultima) * 100).toFixed(2)}% - 5px) -12px -12px)`;
   app.querySelectorAll(".g-trayectoria .linea").forEach((n) => { n.style.clipPath = corte; });

@@ -9,6 +9,7 @@ const RECORRIDOS = {
   ],
   region: [
     { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto publicados, con un resumen escrito que se puede copiar." },
+    { en: "posicion", titulo: "Posición entre las regiones", texto: "Cada trazo es una región, ubicada según su puntaje. El trazo rojo es la elegida. Los trazos juntos son regiones con puntajes casi iguales, aunque tengan puestos distintos." },
     { en: "pilares", titulo: "Pilares e indicadores", texto: "Al pulsar un pilar, la tabla muestra el valor, el puntaje y el puesto de sus indicadores." },
     { en: "cambio", titulo: "Cambio del puntaje general", texto: "Reparte el cambio entre dos ediciones entre los pilares y los indicadores. La edición de comparación se elige arriba a la derecha." },
     { en: "similares", titulo: "Regiones con un perfil similar", texto: "Las cinco con los puntajes por pilar más cercanos. Al pulsar una, toda la pantalla cambia a esa región." },

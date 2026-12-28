@@ -51,7 +51,7 @@ valor_ridgeline <- function(indicador = NULL,
   # ---- Colores: con la paleta "incorer" se destaca la última edición ----
   niveles <- levels(df$edicion_f)
   colores <- if (paleta == "incorer") {
-    c(rep("#DDE2FC", length(niveles) - 1), .color[["azul"]])
+    c(rep(.color[["dato_fondo"]], length(niveles) - 1), .color[["dato"]])
   } else {
     .colores_discretos(length(niveles), paleta)
   }
@@ -66,7 +66,7 @@ valor_ridgeline <- function(indicador = NULL,
                                    fill = .data$edicion_f)) +
     ggridges::geom_density_ridges(
       scale = scale, rel_min_height = rel_min_height, bandwidth = suavizado,
-      colour = .color[["oscuro"]], linewidth = 0.5, alpha = 0.92
+      colour = .color[["dato_fuerte"]], linewidth = 0.5, alpha = 0.92
     ) +
     ggplot2::scale_fill_manual(values = stats::setNames(colores, niveles),
                                name = "Edición") +

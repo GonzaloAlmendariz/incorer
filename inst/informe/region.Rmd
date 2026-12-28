@@ -30,8 +30,8 @@ comparable <- length(ediciones) > 1
 cat(.html_cabecera(region, edicion))
 ```
 
-```{r, fig.width = 2.2, fig.height = 3.2, dev.args = list(bg = .color[["franja"]]), eval = web, fig.alt = paste0("Mapa del Perú con la ubicación de ", region)}
-.g_ficha_mapa(region, .color[["franja"]])
+```{r, fig.width = 2.2, fig.height = 3.2, eval = web, fig.alt = paste0("Mapa del Perú con la ubicación de ", region)}
+.g_ficha_mapa(region)
 ```
 
 ```{r, results = "asis", eval = web}
@@ -62,7 +62,7 @@ listas <- .partes_listas(region, edicion, 5, datos$total)
 ```
 
 ```{r, fig.width = 5.4, fig.height = 3.8, eval = web, fig.alt = paste("Puntaje de", region, "en cada pilar")}
-.g_ficha_pilares(datos$pilares)
+.g_ficha_pilares(datos$pilares, datos$todas)
 ```
 
 ```{r, fig.width = 5.4, fig.height = 3.8, eval = web, fig.alt = paste0(.titulo_ficha_general(datos), ". Se destaca ", region)}
@@ -198,7 +198,7 @@ Cita de los datos: `r citar_incore()`
 
 `r .texto_ediciones(edicion)`
 
-Informe generado con el paquete incorer, que es independiente del IPE.
+El índice y los datos son del Instituto Peruano de Economía (IPE). Informe generado con incorer, un paquete de R independiente del IPE.
 :::
 
 ```{r, results = "asis", eval = web}

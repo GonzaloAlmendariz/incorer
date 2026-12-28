@@ -53,7 +53,9 @@ if (nzchar(Sys.getenv("INCORE_BASE"))) {
 incorer::letras_incore()
 ```
 
-El Índice de Competitividad Regional (INCORE) es elaborado por el Instituto Peruano de Economía (IPE). Reúne 42 indicadores en seis pilares y asigna a cada una de las 25 regiones del Perú un puntaje de 0 a 10. El paquete incorer lee la base abierta del índice y genera tablas y gráficos a partir de ella. Es un proyecto independiente del IPE.
+El Instituto Peruano de Economía (IPE) elabora cada año el Índice de Competitividad Regional (INCORE) y publica su base de datos. El índice reúne 42 indicadores en seis pilares y asigna a cada una de las 25 regiones del Perú un puntaje de 0 a 10.
+
+El paquete incorer permite usar esa base en R: genera tablas, mapas, series y un informe por región. Es un proyecto independiente del IPE.
 
 ::: {.fuente-datos}
 **Fuente de los datos.** Instituto Peruano de Economía. (2025). Índice de Competitividad Regional (INCORE) 2025 \[Base de datos\]. <https://incoreperu.pe>
@@ -300,6 +302,8 @@ escala_indicadores(2025) |>
 ```
 
 Los límites se mantienen entre ediciones, por lo que los puntajes de distintos años se pueden comparar. La excepción es el logro en lectura (EDU2) de las ediciones 2017 y 2025, que tiene otra escala en la base. `verificar_base()` identifica estos casos.
+
+En la edición 2025, el puntaje de Educación que publica la base usa esa otra escala y el puntaje general usa la habitual. Por eso el promedio de los seis pilares difiere del puntaje general publicado, hasta en 0.05 puntos en Loreto. Las funciones que reparten el puntaje entre los pilares usan la escala del puntaje general.
 
 ```{r}
 verificar_base() |>
@@ -946,7 +950,7 @@ general_barras(2025, regiones = "gr_norte") +
 
 ### Letras
 
-Los gráficos usan la letra del sistema. `letras_incore()` activa hasta cerrar la sesión las letras de este manual, Inter y Literata, que vienen con el paquete.
+Los gráficos usan la letra del sistema. `letras_incore()` activa hasta cerrar la sesión la letra de este manual, Archivo, que viene con el paquete.
 
 ``` r
 letras_incore()

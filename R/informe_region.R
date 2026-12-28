@@ -98,7 +98,7 @@ informe_region <- function(region,
 
 .html_encabezado <- function(titulo, subtitulo, cifras) {
   paste0(
-    "<header class=\"cabecera\"><div><h1>", .html(titulo), "</h1>",
+    "<header class=\"cabecera\"><div><p class=\"marca\">", .logo_html(), "IncoreR</p><h1>", .html(titulo), "</h1>",
     "<p>", .html(subtitulo), "</p>",
     "<p class=\"fuente\">", .html(.fuente_ipe()), "</p>",
     "<dl>", paste0("<div><dt>", .html(cifras$rotulo), "</dt><dd>",
@@ -107,12 +107,29 @@ informe_region <- function(region,
   )
 }
 
-# Celda con el puntaje y una barra de 0 a 10. El largo sale del texto que se lee.
-.html_barra <- function(texto) {
-  largo <- suppressWarnings(as.numeric(texto)) * 10
-  ifelse(is.na(largo), .html(texto), sprintf(
-    "<span class=\"barra\"><i style=\"width:%.1f%%\"></i></span>%s", largo, texto
-  ))
+# El logo del paquete, en línea: un cuadro por región.
+.logo_html <- function() {
+  x <- c(0, 2, 3, 0, 1, 2, 3, 0, 1, 2, 1, 2, 3, 1, 2, 3, 4, 5, 2, 3, 4, 5, 3, 4, 5)
+  y <- c(0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6)
+  cuadro <- sprintf("M%.2f %.2fh7.7v7.7h-7.7z", 6.65 + 8.6 * x, 2.35 + 8.6 * y)
+  rojo <- x == 4 & y == 4
+  paste0("<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path fill=\"#13201f\" d=\"",
+         paste(cuadro[!rojo], collapse = ""), "\"/><path fill=\"#c22f12\" d=\"",
+         cuadro[rojo], "\"/></svg>")
+}
+
+# Celda con el puntaje y una regla de 0 a 10: un trazo fino por región y uno más alto
+# para la elegida. Su lugar sale del texto que se lee.
+.html_regla <- function(texto, regiones) {
+  lugar <- suppressWarnings(as.numeric(texto)) * 10
+  fondo <- vapply(regiones, function(x) {
+    paste0(sprintf("M%.1f 6V16", sort(x) * 10), collapse = "")
+  }, character(1))
+  ifelse(is.na(lugar), .html(texto), sprintf(paste0(
+    "<svg class=\"regla\" viewBox=\"-1 0 102 17\" aria-hidden=\"true\">",
+    "<path d=\"%s\"/><path class=\"eje\" d=\"M0 16.5H100\"/>",
+    "<path class=\"elegida\" d=\"M%.1f 0V16\"/></svg>%s"
+  ), fondo, lugar, texto))
 }
 
 .html_tabla <- function(tabla, clase = "", alinear = NULL, titulo = NULL) {
@@ -142,18 +159,22 @@ informe_region <- function(region,
 
 .html_pilares <- function(region, edicion) {
   tabla <- .resumen_pilares(region, edicion)
+  gen <- .puestos_generales(edicion)
+  regiones <- split(gen$valor, gen$pilar_cod)
+  tabla$Puntaje <- .html_regla(tabla$Puntaje, regiones[c("GEN", .pilares)])
   tabla$Pilar <- .html(tabla$Pilar)
-  tabla$Puntaje <- .html_barra(tabla$Puntaje)
   .html_tabla(tabla, "pilares")
 }
 
 .html_indicadores <- function(region, edicion, pilar) {
   tabla <- .detalle_indicadores(region, edicion, pilar)
+  df <- .puntaje_y_valor(edicion)
+  regiones <- split(df$puntaje, .nombre_indicador(df$ind_cod))
+  tabla$Puntaje <- .html_regla(tabla$Puntaje, regiones[tabla$Indicador])
   tabla$Indicador <- paste0(.html(tabla$Indicador), "<small>",
                             .html(tabla$Unidad), "</small>")
   tabla$Unidad <- NULL
   tabla$Valor <- .html(tabla$Valor)
-  tabla$Puntaje <- .html_barra(tabla$Puntaje)
   .html_tabla(tabla, "indicadores")
 }
 

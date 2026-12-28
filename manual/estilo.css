@@ -1,18 +1,17 @@
 /* Colores y letras de IncoreR Web (inst/explorador/explorador.css) */
-@font-face { font-family: Inter; src: url("../inst/explorador/fuentes/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: Literata; src: url("../inst/explorador/fuentes/literata-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: Archivo; src: url("../inst/explorador/fuentes/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
 
-:root { --tinta: #2b1420; --tinta-2: #5e4651; --tinta-3: #745f69; --enlace: #3d4eb0; --linea: #e8dfe3; --marca: #a0134f; --franja: #cfd6fc; --codigo: #f7f3f5; }
-body { color: var(--tinta); font-family: Inter, system-ui, sans-serif; font-size: 1rem; line-height: 1.65; }
-h1, h2, h3, .title { font-family: Literata, Georgia, serif; font-weight: 600; letter-spacing: -.01em; color: var(--tinta); }
+:root { --tinta: #13201f; --tinta-2: #41514f; --tinta-3: #586866; --enlace: #1f6564; --linea: #d3dbd9; --marca: #c22f12; --codigo: #edf1f0; }
+body { color: var(--tinta); font-family: Archivo, system-ui, sans-serif; font-size: 1rem; line-height: 1.65; }
+h1, h2, h3, .title { font-weight: 750; font-stretch: 82%; letter-spacing: -.005em; color: var(--tinta); }
 h2 { border: 0; padding: 0; margin-top: 4.5rem; font-size: 2rem; }
 h3 { margin-top: 2.8rem; font-size: 1.35rem; }
 a { color: var(--enlace); }
 
 /* Cabecera de ancho completo */
 #title-block-header { position: relative; margin: 0 0 3rem; padding: 3.5rem 0 2.5rem; }
-#title-block-header::before { content: ""; position: absolute; inset: -4rem -100vw 0; z-index: -1; background: var(--franja); }
-#title-block-header .title { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0; }
+#title-block-header { border-bottom: 1px solid var(--tinta); }
+#title-block-header .title { font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 800; font-stretch: 72%; line-height: .95; margin: 0; }
 #title-block-header .subtitle { margin: .3rem 0 0; color: var(--tinta); font-size: 1.15rem; }
 #title-block-header .quarto-title-meta { margin-top: 1.5rem; }
 #title-block-header .quarto-title-meta-heading { color: var(--tinta-2); text-transform: none !important; opacity: 1; }
@@ -20,16 +19,16 @@ html { overflow-x: clip; }
 body { overflow-x: clip; }
 
 code, pre { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
-p code:not(.sourceCode), td code:not(.sourceCode), li code:not(.sourceCode) { color: var(--tinta); background: var(--codigo); padding: .1em .35em; border-radius: 4px; font-size: .88em; }
-div.sourceCode { background: var(--codigo); border: 0; border-left: 3px solid #7486ee; border-radius: 0 6px 6px 0; }
+p code:not(.sourceCode), td code:not(.sourceCode), li code:not(.sourceCode) { color: var(--tinta); background: var(--codigo); padding: .1em .35em; border-radius: 2px; font-size: .88em; }
+div.sourceCode { background: var(--codigo); border: 0; border-radius: 0; }
 .cell-output pre { padding: 0 1rem; font-size: .8rem; color: var(--tinta-2); overflow-x: auto; }
 .cell { margin: 1.4rem 0 2rem; }
 figure { margin: 1rem 0 0; }
-figure img, .cell-output-display img { border: 1px solid var(--linea); border-radius: 8px; }
+figure img, .cell-output-display img { border: 1px solid var(--linea); }
 figcaption, .figure-caption { margin-top: .5rem; color: var(--tinta-3); font-size: .85rem; }
 
 /* Índice lateral */
-.sidebar nav[role=doc-toc] > h2 { margin: 0 0 .5rem; font: 600 .85rem/1.4 Inter, sans-serif; }
+.sidebar nav[role=doc-toc] > h2 { margin: 0 0 .5rem; font: 600 .85rem/1.4 Archivo, sans-serif; }
 .sidebar nav[role=doc-toc] ul > li > a { color: var(--tinta-2); }
 .sidebar nav[role=doc-toc] ul > li > a.active { color: var(--marca); border-left-color: var(--marca); }
 
@@ -41,7 +40,7 @@ table caption { text-align: left !important; color: var(--tinta-3); font-size: .
 @media (max-width: 767px) { h2 { margin-top: 3.2rem; font-size: 1.6rem; } table.table { display: block; overflow-x: auto; } }
 
 /* Partes, secciones y ancho de lectura */
-h1:not(.title) { margin: 5.5rem 0 0; padding-top: 1.6rem; border-top: 2px solid var(--tinta); font-size: 2.5rem; }
+h1:not(.title) { margin: 5.5rem 0 0; padding-top: 1.6rem; border-top: 1px solid var(--tinta); font-size: 2.5rem; }
 h2 { margin-top: 3.2rem; font-size: 1.75rem; }
 h3 { margin-top: 2.4rem; font-size: 1.25rem; }
 .header-section-number { margin-right: .35em; color: var(--marca); }

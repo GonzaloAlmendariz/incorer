@@ -105,18 +105,19 @@ explorar_incore <- function(archivo = NULL,
     paste(readLines(file.path(carpeta, archivo), encoding = "UTF-8",
                     warn = FALSE), collapse = "\n")
   }
-  letra <- function(familia, archivo, pesos) {
+  letra <- function(familia, archivo, pesos, anchos) {
     ruta <- file.path(carpeta, "fuentes", archivo)
     contenido <- readBin(ruta, "raw", file.size(ruta))
     paste0("@font-face{font-family:\"", familia, "\";font-weight:", pesos,
+           ";font-stretch:", anchos,
            ";src:url(data:font/woff2;base64,",
            gsub("\\s", "", jsonlite::base64_enc(contenido)),
            ") format(\"woff2\")}")
   }
   partes <- list(
     ESTILOS = paste(
-      letra("Inter", "inter-latin-wght-normal.woff2", "100 900"),
-      letra("Literata", "literata-latin-wght-normal.woff2", "200 900"),
+      letra("Archivo", "archivo-latin-wdth-normal.woff2", "100 900",
+            "62% 125%"),
       leer("explorador.css"), sep = "\n"
     ),
     DATOS = gsub("</", "<\\/", .explorador_json(inicio), fixed = TRUE),
@@ -240,9 +241,18 @@ explorar_incore <- function(archivo = NULL,
       paste0("M", paste(x(a[, 1]), y(a[, 2]), sep = " ", collapse = "L"), "Z")
     }, character(1)), collapse = "")
   }, character(1))
-  centros <- sf::st_coordinates(suppressWarnings(
-    sf::st_point_on_surface(sf::st_geometry(mapa))
-  ))
+  centros <- vapply(sf::st_geometry(mapa), .centro_rotulo, numeric(2))
   list(ancho = x(caja[["xmax"]]), alto = alto, trazos = trazos,
-       x = x(centros[, 1]), y = y(centros[, 2]))
+       x = x(centros[1, ]), y = y(centros[2, ]))
+}
+
+# Punto de una región donde cabe mejor su código. Las distancias verticales se amplían,
+# porque el código es más ancho que alto.
+.centro_rotulo <- function(region, proporcion = 2) {
+  escala <- c(1, proporcion)
+  region <- sf::st_sfc(region * diag(escala))
+  puntos <- sf::st_make_grid(region, n = 40, what = "centers")
+  puntos <- puntos[lengths(sf::st_intersects(puntos, region)) > 0]
+  distancia <- sf::st_distance(puntos, sf::st_boundary(region))
+  as.numeric(sf::st_coordinates(puntos[which.max(distancia)])) / escala
 }

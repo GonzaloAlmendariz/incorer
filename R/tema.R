@@ -14,8 +14,8 @@
 #' Letras de los gráficos
 #'
 #' Los gráficos usan la letra del sistema, que está disponible en cualquier
-#' equipo. `letras_incore()` activa hasta cerrar la sesión las letras de IncoreR
-#' Web, Inter y Literata, que vienen con el paquete y no hay que instalar.
+#' equipo. `letras_incore()` activa hasta cerrar la sesión la letra de IncoreR
+#' Web, Archivo en dos anchos, que viene con el paquete y no hay que instalar.
 #'
 #' Las letras se ven en los dispositivos gráficos del paquete ragg.
 #' [ggplot2::ggsave()] lo usa para los archivos PNG si está instalado. En RStudio
@@ -41,19 +41,19 @@ letras_incore <- function(activar = TRUE) {
   }
   .requiere("systemfonts", "usar las letras del paquete")
   .requiere("ragg", "dibujar con las letras del paquete")
-  letras <- c(texto = "Inter incorer", titulo = "Literata incorer")
+  letras <- c(texto = "Archivo incorer", titulo = "Archivo condensada incorer")
   # Una letra solo se puede registrar una vez por sesión.
   faltan <- !letras %in% systemfonts::registry_fonts()$family
   archivo <- function(x) system.file("letras", x, package = "incorer")
   if (faltan[1]) {
     systemfonts::register_font(letras[["texto"]],
-                               plain = archivo("Inter-Regular.ttf"),
-                               bold = archivo("Inter-SemiBold.ttf"))
+                               plain = archivo("Archivo-Regular.ttf"),
+                               bold = archivo("Archivo-SemiBold.ttf"))
   }
   if (faltan[2]) {
     systemfonts::register_font(letras[["titulo"]],
-                               plain = archivo("Literata-SemiBold.ttf"),
-                               bold = archivo("Literata-SemiBold.ttf"))
+                               plain = archivo("Archivo-CondensedBold.ttf"),
+                               bold = archivo("Archivo-CondensedBold.ttf"))
   }
   options(incorer.letra = letras[["texto"]],
           incorer.letra_titulo = letras[["titulo"]])
@@ -67,7 +67,7 @@ letras_incore <- function(activar = TRUE) {
 #'
 #' @param base_size Tamaño de letra, en puntos.
 #' @param base_family Tipo de letra. Se puede fijar para toda la sesión con
-#'   `options(incorer.letra = "Inter")` o activar las del paquete con
+#'   `options(incorer.letra = "Archivo")` o activar las del paquete con
 #'   [letras_incore()].
 #' @param titulo_family Tipo de letra del título.
 #' @return Un tema de ggplot2.

@@ -24,11 +24,11 @@
     .g_texto_dentro(ggplot2::aes(total + 3.4, label = .data$texto), hjust = 1,
                     size = 3.3, fontface = letra, colour = .color[["tinta"]]) +
     ggplot2::scale_colour_manual(
-      values = c(`FALSE` = .color[["claro"]], `TRUE` = "#E3B3C7"),
+      values = c(`FALSE` = .color[["dato_suave"]], `TRUE` = "#EFB9AD"),
       guide = "none"
     ) +
     ggplot2::scale_fill_manual(
-      values = c(`FALSE` = .color[["oscuro"]], `TRUE` = .color[["magenta"]]),
+      values = c(`FALSE` = .color[["dato_fuerte"]], `TRUE` = .color[["elegida"]]),
       guide = "none"
     ) +
     ggplot2::scale_x_continuous(

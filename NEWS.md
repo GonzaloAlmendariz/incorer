@@ -1,3 +1,23 @@
+# incorer 0.10.0
+
+* IncoreR Web tiene un aspecto nuevo. El menú pasa a la parte superior y el contenido usa todo
+  el ancho. El rojo queda reservado para la región elegida.
+* Una regla de 0 a 10 con un trazo por región reemplaza las barras de puntaje: muestra el
+  puntaje y la posición frente a las demás regiones.
+* "Inicio" reúne el mapa, los puestos y la región elegida. "Región" muestra la posición de la
+  región entre las 25.
+* Los botones, las pestañas y los accesos tienen forma de botón en todas las pantallas.
+* Los cinco colores de "Comparación" se distinguen también con daltonismo.
+* Logo nuevo: el mapa del Perú con un cuadro por región.
+* Los gráficos, los informes, las tablas y el manual usan los mismos colores que IncoreR Web. El
+  rojo señala lo que se elige o se resalta, el verde petróleo un aumento y el ocre una
+  reducción. Para usar otros colores están los argumentos de siempre.
+* Los mapas marcan el contorno del Perú y los límites entre regiones con una línea oscura. La
+  escala de colores es más breve, para que la línea se vea también en los puntajes altos.
+* `letras_incore()` activa la letra Archivo en lugar de Inter y Literata.
+* `ficha_region()` y `informe_region()` muestran la posición de la región entre las 25 en cada
+  pilar. El informe la muestra también en cada indicador.
+
 # incorer 0.9.0
 
 Cambio de una región entre dos ediciones:

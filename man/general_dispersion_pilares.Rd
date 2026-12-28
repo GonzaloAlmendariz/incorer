@@ -13,7 +13,7 @@ general_dispersion_pilares(
   mostrar_promedio = TRUE,
   promedio_shape = 23,
   promedio_size = 3.5,
-  promedio_color = "#331723",
+  promedio_color = "#13201F",
   promedio_fill = "white",
   jitter_width = 0.08,
   jitter_height = 0,

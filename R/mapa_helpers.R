@@ -70,15 +70,15 @@
 
   # ---- Regiones ----
   p <- ggplot2::ggplot(mapa) +
-    ggplot2::geom_sf(ggplot2::aes(fill = .data$valor), colour = "white",
-                     linewidth = 0.4) +
+    ggplot2::geom_sf(ggplot2::aes(fill = .data$valor),
+                     colour = .color[["limite"]], linewidth = 0.35) +
     .escala_continua(paleta, limites, titulo_escala)
   # El contorno de las regiones resaltadas va encima de los límites.
   resaltadas <- .resaltadas(resaltar, con_dato$region, usar_codigos)
   if (length(resaltadas)) {
     p <- p + ggplot2::geom_sf(
       data = con_dato[con_dato$region %in% resaltadas, ], fill = NA,
-      colour = .color[["magenta"]], linewidth = 0.9
+      colour = .color[["elegida"]], linewidth = 0.9
     )
   }
 
@@ -98,7 +98,7 @@
         data = rotulos, ggplot2::aes(.data$x, .data$y, label = .data$texto),
         size = 3.1, seed = 1, box.padding = 0.12, point.size = NA,
         lineheight = 0.9, colour = .color[["tinta"]], bg.colour = "white",
-        bg.r = 0.16, min.segment.length = 0.6, segment.colour = "#7D6B73",
+        bg.r = 0.16, min.segment.length = 0.6, segment.colour = .color[["gris"]],
         max.overlaps = Inf
       )
     }

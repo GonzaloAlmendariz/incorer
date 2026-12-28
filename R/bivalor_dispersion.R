@@ -32,10 +32,10 @@ bivalor_dispersion <- function(edicion = NULL,
                                incluir_peru = FALSE,
                                paleta = c("incorer", "ipe", "okabe_ito",
                                           "viridis", "mono"),
-                               color_mono = "#7486EE",
+                               color_mono = "#2C7774",
                                modo = c("normal", "resaltar"),
                                highlight_regiones = character(0),
-                               highlight_color = "#A0134F",
+                               highlight_color = "#C22F12",
                                mostrar_leyenda = TRUE,
                                resaltar = NULL,
                                mostrar_recta = FALSE) {
@@ -85,7 +85,7 @@ bivalor_dispersion <- function(edicion = NULL,
     } else if (paleta == "mono") {
       color_mono
     } else {
-      .color[["azul"]]
+      .color[["dato"]]
     }
     p <- p +
       ggplot2::geom_point(data = df[!df$frente, ], size = 3,

@@ -44,16 +44,14 @@
   if (length(resaltadas)) {
     colores <- rep(.color[["tenue"]], length(regiones))
     names(colores) <- regiones
-    orden <- c("magenta", "azul", "ocre", "verde", "petroleo", "lila",
-               "terracota")
     propios <- if (length(resaltadas) <= 7) {
-      unname(.color[orden[seq_along(resaltadas)]])
+      .color_serie[seq_along(resaltadas)]
     } else {
-      rep(.color[["magenta"]], length(resaltadas))
+      rep(.color[["elegida"]], length(resaltadas))
     }
     colores[resaltadas] <- propios
   } else if (paleta == "incorer") {
-    colores <- rep(.color[["azul"]], length(regiones))
+    colores <- rep(.color[["dato"]], length(regiones))
     names(colores) <- regiones
   } else {
     colores <- .colores_discretos(length(regiones), paleta)
@@ -75,7 +73,6 @@
     orden   <- union(intersect(pedidas, regiones), regiones)
   }
   colores <- .colores_discretos(length(orden), paleta)
-  if (paleta == "incorer" && length(orden) > 1) colores[1:2] <- colores[2:1]
   stats::setNames(colores, orden)[regiones]
 }
 
