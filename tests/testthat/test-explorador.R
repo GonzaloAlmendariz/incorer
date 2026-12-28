@@ -64,3 +64,17 @@ test_that("el explorador incluye el valor nacional y los puestos que no siguen e
   expect_equal(distintos$k, c(2, 1))
   expect_equal(distintos$calculado, c(1, 2))
 })
+
+test_that("cada pantalla de Análisis tiene su explicación y su figura", {
+  leer <- function(x) {
+    paste(readLines(system.file("explorador", x, package = "incorer"),
+                    encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  }
+  explicacion <- leer("explicacion.js")
+  pantallas <- leer("pantallas.js")
+  for (p in c("matriz", "relacion", "brechas", "simulador", "ponderacion")) {
+    expect_match(explicacion, paste0("\n  ", p, "\\(\\) \\{"))
+    expect_match(explicacion, paste0("\n  ", p, ": \\(\\) =>"))
+  }
+  expect_length(gregexpr("return `${explicacion()}", pantallas, fixed = TRUE)[[1]], 5)
+})

@@ -123,7 +123,8 @@ explorar_incore <- function(archivo = NULL,
     DATOS = gsub("</", "<\\/", .explorador_json(inicio), fixed = TRUE),
     CODIGO = paste(leer("calculos.js"), leer("graficos.js"),
                    leer("ayuda.js"),
-                   leer("pantallas.js"), leer("pelicula.js"),
+                   leer("pantallas.js"), leer("explicacion.js"),
+                   leer("pelicula.js"),
                    leer("imagen.js"), leer("resumen.js"),
                    leer("explorador.js"), sep = "\n")
   )
