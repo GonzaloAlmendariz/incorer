@@ -273,6 +273,7 @@
     resaltar      = resaltar,
     usar_codigos  = usar_codigos,
     libre         = es_valor,
+    pedidas       = regiones,
     eje           = if (!es_valor) .eje_puntaje else if (juntos) unidades,
     por_indicador = juntos
   )

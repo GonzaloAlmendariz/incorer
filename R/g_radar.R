@@ -13,7 +13,7 @@
 }
 
 .g_radar <- function(df, ejes, titulo, subtitulo, paleta, alpha, puntos,
-                     max_regiones) {
+                     max_regiones, pedidas = NULL, usar_codigos = TRUE) {
   # ---- Validaciones ----
   df   <- .un_valor(df)
   ejes <- ejes[names(ejes) %in% df$eje]
@@ -50,8 +50,7 @@
   }))
   rayos <- punto(names(ejes), 10)
   rotulos <- cbind(punto(names(ejes), 10.8), texto = unname(ejes))
-  colores <- stats::setNames(.colores_discretos(length(regiones), paleta),
-                             regiones)
+  colores <- .colores_series(regiones, paleta, pedidas, usar_codigos)
 
   # ---- Gráfico ----
   p <- ggplot2::ggplot() +

@@ -33,6 +33,10 @@ Funciones de tablas y gráficos:
 * `general_heatmap()` acepta un pilar, o los seis en una edición con
   `modo = "pilares"`. `general_tabla()` acepta `pilar`. `indc_heatmap()` acepta la
   edición como primer argumento.
+* Una región tiene el mismo color en las dispersiones, las series y los radares, según
+  el orden en que se pide. Es también el color que tiene en IncoreR Web.
+* En las dispersiones, los puntos resaltados con casi el mismo dato se separan para que
+  uno no tape al otro.
 * `bivalor_dispersion()` dibuja la recta de regresión con `mostrar_recta = TRUE`.
 * `valor_dispersion()` puede marcar el promedio de las regiones, como
   `indc_dispersion()`.
