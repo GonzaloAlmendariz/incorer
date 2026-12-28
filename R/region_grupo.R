@@ -1,5 +1,3 @@
-# Regiones y grupos -----------------------------------------------------------
-
 #' Grupos de regiones
 #'
 #' Un grupo permite pedir varias regiones con una sola palabra, por ejemplo

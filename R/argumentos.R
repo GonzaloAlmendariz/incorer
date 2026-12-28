@@ -1,0 +1,89 @@
+.elegir <- function(x, opciones) {
+  if (length(x) > 1) x <- x[1]
+  rlang::arg_match0(x, opciones, arg_nm = deparse(substitute(x)))
+}
+
+.una_edicion <- function(edicion) {
+  # Sin indicarla, la más reciente de la base.
+  if (missing(edicion) || is.null(edicion)) edicion <- max(.ediciones_base())
+  .validar_ediciones(edicion, .ediciones_base(), "edicion", maximo = 1L)
+}
+
+.varias_ediciones <- function(ediciones, minimo = 1L) {
+  # Sin indicarlas, todas las de la base.
+  if (missing(ediciones) || is.null(ediciones)) ediciones <- .ediciones_base()
+  .validar_ediciones(ediciones, .ediciones_base(), "ediciones", minimo)
+}
+
+.validar_ediciones <- function(x, disponibles, nombre = "ediciones",
+                               minimo = 1L, maximo = Inf) {
+  ejemplo <- if (minimo > 1) {
+    paste0(max(disponibles) - 5, ":", max(disponibles))
+  } else {
+    max(disponibles)
+  }
+  if (is.null(x)) {
+    stop("Falta `", nombre, "`, por ejemplo ", nombre, " = ", ejemplo, ".",
+         call. = FALSE)
+  }
+  numero <- suppressWarnings(as.integer(as.character(x)))
+  if (!length(numero) || anyNA(numero)) {
+    omitir <- if (is.character(x) && length(x) && nombre %in% c("edicion", "ediciones")) {
+      paste0(" Se puede omitir si los demás argumentos llevan su nombre, como ",
+             "pilar = \"SAL\".")
+    }
+    stop("`", nombre, "` debe ser ", if (minimo > 1) "un rango de años" else "un año",
+         ", por ejemplo ", ejemplo, ".", omitir, call. = FALSE)
+  }
+  numero <- sort(unique(numero))
+  if (length(numero) < minimo) {
+    stop("`", nombre, "` necesita al menos ", minimo, " ediciones, por ejemplo ",
+         ejemplo, ".", call. = FALSE)
+  }
+  if (length(numero) > maximo) {
+    stop("`", nombre, "` admite una sola edición.", call. = FALSE)
+  }
+  fuera <- setdiff(numero, disponibles)
+  if (length(fuera)) {
+    stop("La base no contiene ", paste(fuera, collapse = ", "),
+         ". Ediciones disponibles: ", .rango_texto(disponibles),
+         ". Con incore_base() se puede usar otra base.", call. = FALSE)
+  }
+  numero
+}
+
+.rango_texto <- function(x) {
+  x <- sort(unique(x))
+  if (length(x) > 2 && all(diff(x) == 1)) {
+    paste(min(x), "a", max(x))
+  } else {
+    paste(x, collapse = ", ")
+  }
+}
+
+.una_region <- function(region, usar_codigos = TRUE) {
+  ejemplo <- "`region` debe ser una sola región, por ejemplo \"Cusco\"."
+  if (is.null(region) || length(region) != 1L) stop(ejemplo, call. = FALSE)
+  region <- .resolver_regiones(region, usar_codigos)
+  if (length(region) != 1L || region == "Perú") stop(ejemplo, call. = FALSE)
+  region
+}
+
+.requiere <- function(paquete, para) {
+  if (!requireNamespace(paquete, quietly = TRUE)) {
+    stop("Se necesita el paquete ", paquete, " para ", para,
+         ". Se instala con install.packages(\"", paquete, "\").", call. = FALSE)
+  }
+}
+
+.dos_ediciones <- function(desde, hasta) {
+  if (missing(desde)) desde <- NULL
+  disponibles <- .ediciones_base()
+  if (missing(hasta) || is.null(hasta)) hasta <- max(disponibles)
+  desde <- .validar_ediciones(desde, disponibles, "desde", maximo = 1L)
+  hasta <- .validar_ediciones(hasta, disponibles, "hasta", maximo = 1L)
+  if (desde >= hasta) {
+    stop("`desde` debe ser una edición anterior a `hasta`.", call. = FALSE)
+  }
+  c(desde, hasta)
+}
