@@ -21,7 +21,24 @@ test_that("los errores orientan a la opción correcta", {
 test_that("un pilar en el lugar de la edición indica cómo escribirlo", {
   usar_base_sintetica()
   expect_error(general_barras("SAL"), "Se puede omitir si los demás argumentos llevan su nombre")
-  expect_error(general_cambio("SAL"), "`desde` debe ser un año, por ejemplo 2025\\.$")
+  expect_error(general_cambio("SAL"), "por ejemplo 2024\\. Los demás argumentos llevan su nombre, como pilar = \"SAL\"")
+})
+
+test_that("una región en el lugar de la edición indica cómo escribirla", {
+  usar_base_sintetica()
+  expect_error(simular_puntaje("Puno"), "como region = \"Puno\"")
+  expect_error(general_barras("Cusco"), "como regiones = \"Cusco\"")
+  expect_error(cambio_region(2024, "Puno"), "`hasta` debe ser un año.*region = \"Puno\"")
+})
+
+test_that("un argumento que falta se nombra en español", {
+  usar_base_sintetica()
+  expect_error(ficha_region(), "`region` debe ser una sola región")
+  expect_error(diferencia_regiones(2025, "Puno"), "`otra` debe ser una sola región")
+  expect_error(simular_puntaje(2025, "Puno"), "`cambios` debe ser")
+  expect_error(ponderar_pilares(2025), "`pesos` debe ser")
+  archivo <- withr::local_tempfile(lines = "a,b", fileext = ".xlsx")
+  expect_error(incore_base(archivo), "No se pudo leer")
 })
 
 test_that("una selección vacía no equivale a todas las regiones", {

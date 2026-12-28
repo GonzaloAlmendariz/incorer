@@ -22,15 +22,21 @@
   } else {
     max(disponibles)
   }
+  if (nombre == "desde") ejemplo <- max(disponibles) - 1L
   if (is.null(x)) {
     stop("Falta `", nombre, "`, por ejemplo ", nombre, " = ", ejemplo, ".",
          call. = FALSE)
   }
   numero <- suppressWarnings(as.integer(as.character(x)))
   if (!length(numero) || anyNA(numero)) {
-    omitir <- if (is.character(x) && length(x) && nombre %in% c("edicion", "ediciones")) {
-      paste0(" Se puede omitir si los demás argumentos llevan su nombre, como ",
-             "pilar = \"SAL\".")
+    omitir <- if (is.character(x) && length(x)) {
+      ejemplos <- .con_su_nombre(x[1])
+      if (nombre %in% c("edicion", "ediciones")) {
+        paste0(" Se puede omitir si los demás argumentos llevan su nombre, como ",
+               if (is.null(ejemplos)) "pilar = \"SAL\"" else ejemplos, ".")
+      } else if (!is.null(ejemplos)) {
+        paste0(" Los demás argumentos llevan su nombre, como ", ejemplos, ".")
+      }
     }
     stop("`", nombre, "` debe ser ", if (minimo > 1) "un rango de años" else "un año",
          ", por ejemplo ", ejemplo, ".", omitir, call. = FALSE)
@@ -52,6 +58,26 @@
   numero
 }
 
+# Argumento que corresponde a un texto escrito en el lugar de la edición: "Puno" es una
+# región y "SAL", un pilar. Depende de los argumentos de la función que se llamó.
+.con_su_nombre <- function(x) {
+  clases <- list(
+    region   = c(catalogo_region()$nombre, catalogo_region()$codigo),
+    pilar    = c(.nombre_pilar(.pilares), .pilares),
+    regiones = c(catalogo_region()$nombre, catalogo_region()$codigo)
+  )
+  propios <- unlist(lapply(seq_len(sys.nframe()), function(i) {
+    f <- sys.function(i)
+    if (identical(environmentName(environment(f)), "incorer")) names(formals(f))
+  }))
+  for (nombre in intersect(names(clases), propios)) {
+    if (.simplificar(x) %in% .simplificar(clases[[nombre]])) {
+      return(paste0(nombre, " = \"", x, "\""))
+    }
+  }
+  NULL
+}
+
 .rango_texto <- function(x) {
   x <- sort(unique(x))
   if (length(x) > 2 && all(diff(x) == 1)) {
@@ -62,8 +88,9 @@
 }
 
 .una_region <- function(region, usar_codigos = TRUE) {
-  ejemplo <- "`region` debe ser una sola región, por ejemplo \"Cusco\"."
-  if (is.null(region) || length(region) != 1L) stop(ejemplo, call. = FALSE)
+  ejemplo <- paste0("`", deparse(substitute(region)), "` debe ser una sola región, por ",
+                    "ejemplo \"Cusco\".")
+  if (missing(region) || is.null(region) || length(region) != 1L) stop(ejemplo, call. = FALSE)
   region <- .resolver_regiones(region, usar_codigos)
   if (length(region) != 1L || region == "Perú") stop(ejemplo, call. = FALSE)
   region

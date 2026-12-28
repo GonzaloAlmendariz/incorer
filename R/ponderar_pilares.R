@@ -1,6 +1,6 @@
 .pesos_pilares <- function(pesos) {
   ejemplo <- "`pesos` debe ser un vector con nombres, por ejemplo c(EDU = 2, SAL = 2)."
-  if (!is.numeric(pesos) || !length(pesos) || is.null(names(pesos)) ||
+  if (missing(pesos) || !is.numeric(pesos) || !length(pesos) || is.null(names(pesos)) ||
       any(!nzchar(names(pesos))) || any(!is.finite(pesos))) {
     stop(ejemplo, call. = FALSE)
   }

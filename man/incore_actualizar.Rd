@@ -12,8 +12,8 @@ incore_actualizar()
 \description{
 La base descargada se guarda en la carpeta de caché del usuario
 (\code{tools::R_user_dir("incorer", "cache")}) para no repetir la descarga en cada
-sesión. Esta función borra las copias guardadas. La siguiente consulta vuelve
-a descargar la base.
+sesión. Esta función la descarga otra vez y reemplaza la copia. Si la descarga falla,
+la copia anterior se conserva. Un archivo del equipo no se descarga: se lee de nuevo.
 }
 \examples{
 \dontrun{
