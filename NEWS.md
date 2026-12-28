@@ -21,6 +21,13 @@ Dependencia del método de cálculo:
 * `consistencia_pilares()` indica si los indicadores de un pilar se mueven juntos, con
   el alfa de Cronbach y la correlación de cada indicador con su pilar.
 
+Informe y manual:
+
+* `informe_region()` incluye el cambio desde la edición anterior: los indicadores que
+  más sumaron y restaron, y los que no tienen una medición nueva.
+* El manual explica el cambio de una región, los otros métodos de cálculo y la
+  consistencia de los pilares.
+
 Lectura de los valores en IncoreR Web:
 
 * El PBI está en logaritmos en la base. "Panorama" y "Simulador" muestran también su
@@ -30,6 +37,7 @@ Lectura de los valores en IncoreR Web:
 
 Correcciones:
 
+* Los ejes de `general_diferencia()` redondeaban marcas como 0.025 a 0.03.
 * La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural
   Earth, de dominio público, y se pueden redistribuir. `data-raw/peru_mapa.R`
   permite reconstruirlo. `mapa_peru()` sí descarga los límites de GADM, que no se

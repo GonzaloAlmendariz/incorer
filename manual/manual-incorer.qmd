@@ -684,6 +684,40 @@ diferencia_regiones(2025, "Moquegua", "Puno") |>
 
 El reparto es un cálculo propio y no un dato del IPE. Describe cómo se forma el índice y no indica la causa de la diferencia.
 
+## Cambio entre dos ediciones {#cambio-region}
+
+Con el mismo reparto se puede saber qué indicadores explican el cambio de una región entre dos ediciones. `general_aportes()` dibuja el aporte de cada pilar. De 2024 a 2025 el puntaje general de Puno subió 0.17 puntos, sobre todo por Entorno económico y Educación.
+
+```{r}
+#| fig-cap: "Aporte de cada pilar al cambio de Puno entre las ediciones 2024 y 2025"
+#| fig-height: 3.6
+general_aportes(2024, 2025, "Puno")
+```
+
+Con un pilar, el gráfico muestra sus indicadores. En Salud, la vacunación y el abastecimiento de medicamentos sumaron, y la anemia infantil restó más que lo que ambos sumaron.
+
+```{r}
+#| fig-cap: "Aporte de los indicadores de Salud al cambio de Puno entre las ediciones 2024 y 2025"
+#| fig-height: 4.4
+general_aportes(2024, 2025, "Puno", pilar = "SAL")
+```
+
+`cambio_region()` devuelve la tabla completa, con el valor de cada indicador en su unidad original. El ejemplo muestra los cinco que más restaron.
+
+```{r}
+cambio_region(2024, 2025, "Puno") |>
+  dplyr::filter(nivel == "Indicador") |>
+  dplyr::slice_min(aporte, n = 5) |>
+  dplyr::select(nombre, valor_desde, valor_hasta, aporte)
+```
+
+Un aporte igual a cero no siempre significa que la situación se mantuvo. La columna `situacion` distingue dos casos:
+
+- "Dato repetido": todas las regiones tienen el mismo valor en las dos ediciones, porque no hubo una medición nueva. En 2025 ocurre con el acceso a agua clorada, el precio de la electricidad y las comisarías en buen estado.
+- "Límite de la escala": el valor cambió, pero el puntaje ya estaba en 0 o en 10.
+
+Cuando el índice incorpora indicadores, el promedio de un pilar cambia aunque la región siga igual. Ese efecto va en una fila aparte, "Cambio en la lista de indicadores".
+
 ## Simulación
 
 `simular_puntaje()` calcula el puntaje que tendría una región si cambiara el valor de uno o más indicadores. Los nuevos valores van en la unidad original. El ejemplo supone que en Puno la anemia baja a 35 % y el acceso a saneamiento sube a 70 %.
@@ -765,6 +799,60 @@ Los rangos que se superponen corresponden a regiones cuyo orden depende de los p
 ponderar_pilares(2025, c(EDU = 2, SAL = 2)) |>
   head(8)
 ```
+
+# Método de cálculo {#metodos}
+
+Todo índice depende de decisiones: cómo se lleva cada indicador a una misma escala, cómo se resumen los pilares y qué indicadores se incluyen. Las funciones de esta parte cambian una decisión a la vez y muestran si el puesto de una región se mantiene. Es la revisión que recomienda el [manual de la OCDE y la Comisión Europea](https://doi.org/10.1787/9789264043466-en) para construir índices. Sus resultados son un cálculo propio y no datos del IPE.
+
+## Puesto con otros métodos
+
+`comparar_metodos()` calcula el puesto de cada región con cinco alternativas al método del INCORE:
+
+| Columna | Cambio respecto del INCORE |
+| --- | --- |
+| `media_geometrica` | Los pilares se resumen con la media geométrica. Un pilar bajo pesa más que en un promedio simple |
+| `puntuacion_z` | Cada indicador se mide como la distancia al promedio de las regiones, en desviaciones estándar |
+| `minimo_maximo` | En cada indicador, la región más baja de la edición recibe 0 y la más alta, 10 |
+| `orden` | Cada indicador se reemplaza por el puesto que la región ocupa en él |
+| `sin_uno_mejor`, `sin_uno_menor` | Mejor y menor puesto al retirar un indicador, para cada uno de ellos |
+
+: Alternativas al método del INCORE
+
+```{r}
+comparar_metodos(2025) |>
+  dplyr::filter(region %in% c("Cusco", "Tacna", "Puno")) |>
+  dplyr::select(region, puesto, media_geometrica, puntuacion_z,
+                minimo_maximo, orden)
+```
+
+`general_metodos()` dibuja el rango de puestos. En 2025 siete regiones conservan el suyo con todos los métodos: Arequipa, Lima Provincias, Cusco, La Libertad, Junín, Ucayali y Loreto. Madre de Dios es la que más cambia, del 14 al 19.
+
+```{r}
+#| fig-cap: "Rango de puestos según el método de cálculo, INCORE 2025"
+#| fig-height: 6.8
+general_metodos(2025, resaltar = "Madre de Dios")
+```
+
+## Consistencia de los pilares
+
+Un pilar resume varios indicadores en un número. Lo hace mejor cuando estos se mueven juntos, es decir, cuando una región con puntaje alto en uno suele tenerlo también en los demás. `consistencia_pilares()` lo mide con el alfa de Cronbach. Un alfa cercano a 1 indica que los indicadores se mueven juntos, y uno cercano a 0, que miden aspectos distintos.
+
+```{r}
+consistencia <- consistencia_pilares(2025)
+dplyr::distinct(consistencia, pilar, alfa)
+```
+
+En Educación el alfa es 0.93. En Instituciones es 0.06, así que un puntaje intermedio en ese pilar puede reunir una recaudación alta con mucha victimización, y conviene revisar sus indicadores por separado.
+
+La función también devuelve la correlación de cada indicador con el resto de su pilar y con el puntaje general. Una correlación va de -1 a 1. Si es negativa, las regiones con mejor puntaje en ese indicador suelen tener uno más bajo en el resto.
+
+```{r}
+consistencia |>
+  dplyr::filter(con_el_general < -0.2) |>
+  dplyr::select(pilar, indicador, con_su_pilar, con_el_general)
+```
+
+Una consistencia baja no es un error del índice, que puede reunir a propósito aspectos distintos. Con 25 regiones, una correlación pequeña puede deberse al azar.
 
 # Presentación
 

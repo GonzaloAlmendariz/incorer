@@ -337,3 +337,11 @@ tema_incore <- function(base_size = 12,
          ". Se instala con install.packages(\"", paquete, "\").", call. = FALSE)
   }
 }
+
+# Decimales que hacen falta para que las marcas de un eje se lean sin redondeo, por
+# ejemplo tres para 0.025.
+.decimales_eje <- function(x, minimo = 2, maximo = 5) {
+  x <- x[is.finite(x)]
+  for (d in minimo:maximo) if (all(abs(x - round(x, d)) < 1e-9)) return(d)
+  maximo
+}

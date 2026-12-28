@@ -184,7 +184,7 @@ general_aportes <- function(desde, hasta = NULL, region, pilar = NULL,
       name = NULL, guide = "none"
     ) +
     ggplot2::scale_x_continuous(
-      labels = cifra,
+      labels = function(x) cifra(x, .decimales_eje(x)),
       expand = ggplot2::expansion(mult = ifelse(lados, 0.14, 0.02))
     ) +
     ggplot2::labs(
@@ -195,4 +195,51 @@ general_aportes <- function(desde, hasta = NULL, region, pilar = NULL,
     ) +
     tema_incore() +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+}
+
+# Partes del informe -----------------------------------------------------------------
+
+.texto_cambio <- function(region, desde, hasta) {
+  x <- cambio_region(desde, hasta, region)
+  general <- x[1, ]
+  lista_nueva <- sum(x$aporte[x$nombre == .lista_distinta])
+  x <- x[x$nivel == "Indicador" & x$nombre != .lista_distinta, ]
+  # Un aporte menor de media milésima se lee como cero.
+  lista <- function(y, signo) {
+    y <- y[signo * y$aporte >= 0.0005, ]
+    y <- utils::head(y[order(-signo * y$aporte), ], 3)
+    .enumerar(paste0(y$nombre, sprintf(" (%+.3f)", y$aporte)))
+  }
+  frase <- function(verbo, y) {
+    if (nzchar(y)) paste0(" Los indicadores que m\u00e1s ", verbo, ": ", y, ".") else ""
+  }
+  repetidos <- x$nombre[x$situacion %in% "Dato repetido"]
+  paste0(
+    "El puntaje general de ", region, " pas\u00f3 de ",
+    sprintf("%.2f en %d a %.2f en %d.", general$puntaje_desde, desde,
+            general$puntaje_hasta, hasta),
+    frase("sumaron", lista(x, 1)), frase("restaron", lista(x, -1)),
+    "\n\nEl aporte se mide en puntos del puntaje general.",
+    if (abs(lista_nueva) >= 0.0005) {
+      sprintf(paste(" Los indicadores que entraron o salieron del \u00edndice",
+                    "explican %+.3f puntos."), lista_nueva)
+    },
+    if (length(repetidos)) {
+      paste0(" Sin una medici\u00f3n nueva en ", hasta, ": ", .enumerar(repetidos), ".")
+    },
+    " El reparto es un c\u00e1lculo propio, no del IPE, y no indica la causa del cambio."
+  )
+}
+
+.enumerar <- function(x) {
+  if (length(x) < 2) return(paste(x, collapse = ""))
+  # "e" ante el sonido "i", salvo en un diptongo ("y hielo").
+  ultimo <- x[length(x)]
+  nexo <- if (grepl("^h?[i\u00ed](?!e)", ultimo, ignore.case = TRUE, perl = TRUE)) "e" else "y"
+  paste(paste(x[-length(x)], collapse = ", "), nexo, ultimo)
+}
+
+.g_aportes_informe <- function(region, desde, hasta) {
+  general_aportes(desde, hasta, region) +
+    ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL)
 }

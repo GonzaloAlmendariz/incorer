@@ -126,6 +126,29 @@ for (p in .pilares) {
 }
 ```
 
+```{r, results = "asis", eval = comparable}
+anterior <- max(ediciones[ediciones < edicion])
+cat("## Cambio desde la edición ", anterior, "\n\n",
+    .texto_cambio(region, anterior, edicion), "\n\n::: {.ancho}\n\n", sep = "")
+```
+
+```{r, fig.width = 10, fig.height = 3.6, eval = comparable, fig.alt = paste("Aporte de cada pilar al cambio del puntaje general de", region)}
+.g_aportes_informe(region, anterior, edicion)
+```
+
+```{r, results = "asis", eval = comparable}
+cat("\n\n:::\n\n")
+if (web) cat("<div class=\"ancho es-telefono\">\n\n")
+```
+
+```{r, fig.width = 5.4, fig.height = 3.8, eval = comparable && web, fig.alt = paste("Aporte de cada pilar al cambio del puntaje general de", region)}
+.g_aportes_informe(region, anterior, edicion)
+```
+
+```{r, results = "asis", eval = comparable && web}
+cat("\n\n</div>\n\n")
+```
+
 ## Puesto según el peso de los pilares
 
 En el INCORE los seis pilares pesan lo mismo. `r .texto_rango(region, edicion)` El rango es un cálculo propio y no incluye el error de muestreo de las encuestas.

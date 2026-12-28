@@ -85,3 +85,20 @@ test_that("general_aportes() dibuja pilares e indicadores", {
   expect_error(general_aportes(2024, 2025, "Puno", pilar = "GEN"), "NULL")
   expect_error(cambio_region(2025, 2024, "Puno"), "anterior")
 })
+
+test_that("el informe describe el cambio desde la edición anterior", {
+  usar_base_sintetica()
+  texto <- .texto_cambio("Cusco", 2024, 2025)
+  expect_match(texto, "en 2024 a .* en 2025")
+  expect_match(texto, "cálculo propio")
+  expect_equal(.enumerar(c("a", "b", "c")), "a, b y c")
+  expect_equal(.enumerar(c("Anemia", "Ingreso")), "Anemia e Ingreso")
+  expect_equal(.enumerar("a"), "a")
+  expect_equal(.enumerar(character()), "")
+  expect_dibuja(.g_aportes_informe("Cusco", 2024, 2025))
+})
+
+test_that("las marcas de un eje no se redondean", {
+  expect_equal(.decimales_eje(c(-0.05, 0, 0.05)), 2)
+  expect_equal(.decimales_eje(c(NA, -0.025, 0)), 3)
+})

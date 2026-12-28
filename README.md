@@ -84,6 +84,17 @@ ficha_region("Cusco", 2025)
 `informe_region("Cusco", 2025)` genera un documento HTML o de Word con el detalle
 de los 42 indicadores.
 
+### Cambio de una región
+
+Puntos que aportó cada pilar al cambio del puntaje general de Puno entre dos
+ediciones. Con `pilar = "SAL"`, el gráfico muestra los indicadores de Salud:
+
+``` r
+general_aportes(2024, 2025, "Puno")
+```
+
+<img src="man/figures/README-aportes-1.png" alt="Aporte de cada pilar al cambio del puntaje general de Puno de 2024 a 2025. Entorno económico y Educación suman, e Instituciones, Laboral y Salud restan." width="100%" />
+
 ### Simulación
 
 Puntaje y puesto de Puno si la anemia bajara a 35 % y el acceso a saneamiento
@@ -157,6 +168,9 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `rango_puestos`, `general_ponderacion`, `ponderar_pilares` | Puestos con otros pesos para los pilares |
 | `brecha_regiones`, `general_brechas` | Distancia entre las regiones más altas y las más bajas |
 | `diferencia_regiones`, `general_diferencia` | Aporte de cada pilar e indicador a la diferencia entre dos regiones |
+| `cambio_region`, `general_aportes` | Aporte de cada pilar e indicador al cambio de una región entre dos ediciones |
+| `comparar_metodos`, `general_metodos` | Puestos con otros métodos de cálculo |
+| `consistencia_pilares` | Relación entre los indicadores de un mismo pilar |
 | `letras_incore`, `tema_incore` | Letras y tema de los gráficos |
 | `explorar_incore` | Página interactiva |
 | `leer_*`, `incore_*` | Lectura y elección de la base |
