@@ -808,11 +808,11 @@ function codigoR() {
   if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`];
   if (p === "panorama") {
     if (d === "GEN") return [`general_mapa(${e}${regiones})`, `general_barras(${e}${regiones})`, `general_puestos(${periodo}, resaltar = ${n(r)})`];
-    if (!I.esIndicador(d)) return [`general_barras(${e}, pilar = "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];
+    if (!I.esIndicador(d)) return [`general_mapa(${e}, "${d}"${regiones})`, `general_barras(${e}, "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];
     const f = m === "valor" ? "valor" : "indc";
     return [`${f}_mapa(${e}, "${d}"${regiones})`, `${f}_barras(${e}, indicador = "${d}"${regiones})`, `${f}_largo(${periodo}, pilar = "${pilar}", indicadores = "${d}", regiones = ${n(r)})`];
   }
-  if (p === "matriz") return pilar === "GEN" ? [`general_tabla(${e})`, `general_heatmap(${periodo})`] : [`indc_heatmap(pilar = "${pilar}", edicion = ${e})`, `indc_tabla(${e}, "${pilar}")`];
+  if (p === "matriz") return pilar === "GEN" ? [`ind_tabla(${e}, modo = "pilares")`, `general_heatmap(${e}, modo = "pilares", anotar = TRUE, resaltar = ${n(r)})`] : [`indc_heatmap(${e}, "${pilar}", anotar = TRUE, resaltar = ${n(r)})`, `indc_tabla(${e}, "${pilar}")`];
   if (p === "acerca") return ["catalogo_indicadores()", `fuentes_indicadores(ediciones = ${e})`, `escala_indicadores(${e})`, `citar_incore(${EDICION})`];
   if (p === "region") return [`ficha_region(${n(r)}, ${e})`, `informe_region(${n(r)}, ${e})`, ...(cambioDe().length ? [`cambio_region(${cambioDe().join(", ")}, ${n(r)})`, `general_aportes(${cambioDe().join(", ")}, ${n(r)})`] : []), `regiones_similares(${n(r)}, ${e})`];
   if (p === "comparacion") {
