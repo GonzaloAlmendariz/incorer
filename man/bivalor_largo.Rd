@@ -6,8 +6,8 @@
 \usage{
 bivalor_largo(
   ediciones = NULL,
-  ind_x,
-  ind_y,
+  ind_x = NULL,
+  ind_y = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,

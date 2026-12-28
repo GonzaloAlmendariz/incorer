@@ -22,19 +22,40 @@ general_distribucion <- function(edicion = NULL,
                                  paleta = c("incorer", "blues", "viridis",
                                             "cividis"),
                                  linea_promedio = TRUE,
-                                 mostrar_leyenda = FALSE) {
+                                 mostrar_leyenda = FALSE,
+                                 resaltar = NULL) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
-  modo <- .elegir(modo, c("pilares", "general"))
-  tipo <- .elegir(tipo, c("boxplot", "violin"))
-  paleta <- .elegir(paleta, .paletas_continuas)
+  modo    <- .elegir(modo, c("pilares", "general"))
+  tipo    <- .elegir(tipo, c("boxplot", "violin"))
+  paleta  <- .elegir(paleta, .paletas_continuas)
   general <- modo == "general"
-  df <- .datos("puntaje", edicion, if (general) "GEN" else .pilares, "GEN",
-               regiones, usar_codigos)
+
+  # ---- Datos: un diagrama por pilar o uno solo ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = edicion,
+    pilar        = if (general) "GEN" else .pilares,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
   df$categoria <- if (general) "Índice general" else .nombre_pilar(df$pilar_cod)
+
+  # ---- Gráfico ----
+  medida <- if (general) "Puntaje general" else "Puntaje por pilar"
   .g_distribucion(
-    df, "Índice de Competitividad Regional",
-    paste0(if (general) "Puntaje general" else "Puntaje por pilar",
-           ", INCORE ", edicion),
-    .fuente_ipe(), tipo, jitter, paleta, linea_promedio, mostrar_leyenda
+    df,
+    titulo       = .nombre_pilar("GEN"),
+    subtitulo    = paste0(medida, ", INCORE ", edicion),
+    nota         = .fuente_ipe(),
+    tipo         = tipo,
+    jitter       = jitter,
+    paleta       = paleta,
+    linea        = linea_promedio,
+    leyenda      = mostrar_leyenda,
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos
   )
 }

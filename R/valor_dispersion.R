@@ -1,24 +1,34 @@
 #' @rdname indc_dispersion
 #' @export
 valor_dispersion <- function(edicion = NULL,
-                             pilar,
+                             pilar = NULL,
+                             indicadores = "ALL",
                              regiones = "ALL",
                              usar_codigos = TRUE,
                              paleta = c("incorer", "ipe", "okabe_ito",
                                         "viridis"),
+                             mostrar_promedio = FALSE,
+                             promedio_shape = 23,
+                             promedio_size = 3.5,
+                             promedio_color = "#331723",
+                             promedio_fill = "white",
                              jitter_width = 0.08,
                              jitter_height = 0,
                              mostrar_leyenda = TRUE,
                              resaltar = NULL) {
-  if (missing(pilar)) pilar <- NULL
-  edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, .paletas_discretas)
-  pilar <- .un_pilar(pilar, usar_codigos)
-  codigos <- .indicadores_pilar("ALL", pilar)
-  df <- .datos("valor", edicion, pilar, codigos, regiones, usar_codigos)
-  df <- .paneles_valor(df, codigos)
-  .g_puntos(df, .nombre_pilar(pilar),
-            paste0("Valor por indicador, INCORE ", edicion), .nota_fuente(df),
-            paleta, resaltar, usar_codigos, NULL, jitter_width, jitter_height,
-            mostrar_leyenda, libre = TRUE)
+  .dispersion_indicadores(
+    tipo         = "valor",
+    edicion      = .una_edicion(edicion),
+    pilar        = pilar,
+    indicadores  = indicadores,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    paleta       = paleta,
+    promedio     = .marca_promedio(mostrar_promedio, promedio_shape,
+                                   promedio_size, promedio_color, promedio_fill),
+    ancho        = jitter_width,
+    alto         = jitter_height,
+    leyenda      = mostrar_leyenda,
+    resaltar     = resaltar
+  )
 }

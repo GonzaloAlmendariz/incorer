@@ -12,82 +12,277 @@
 
 .unidad_de <- function(df) df$unidad[!is.na(df$unidad)][1]
 
-.subtitulo_valor <- function(df, edicion) {
-  paste0(.unidad_de(df), ", INCORE ", edicion)
+# Nombre o código del indicador, según `label_indicador`.
+.rotulo_indicador <- function(codigo, label_indicador = "nombre") {
+  if (label_indicador == "nombre") .nombre_indicador(codigo) else codigo
+}
+
+.subtitulo_indicador <- function(df, tipo, edicion) {
+  medida <- if (tipo == "puntaje") "Puntaje del indicador" else .unidad_de(df)
+  paste0(medida, ", INCORE ", edicion)
+}
+
+.ediciones_con_dato <- function(df) unique(df$edicion[!is.na(df$valor)])
+
+# 1 si un valor mayor es un mejor resultado en el índice y -1 si es uno peor.
+.sentido_indicador <- function(indicador, ediciones) {
+  pendiente <- .calcular_escala(.puntaje_y_valor(ediciones)) |>
+    dplyr::filter(.data$ind_cod == indicador) |>
+    dplyr::pull("pendiente")
+  if (length(pendiente)) sign(pendiente[1]) else 1
+}
+
+# Agrega a cada nombre su unidad, si cabe en el rótulo del panel.
+.con_unidad <- function(nombres, codigos, df) {
+  cortas <- .unidad_corta(df$unidad[match(codigos, df$ind_cod)])
+  # Con porcentajes en todos los paneles, el eje ya lleva el signo.
+  if (all(.unidad_corta(df$unidad) == "Porcentaje")) return(nombres)
+  dplyr::if_else(is.na(cortas) | nchar(cortas) > 40, nombres,
+                 paste0(nombres, " (", tolower(cortas), ")"))
+}
+
+.barras_indicador <- function(tipo, edicion, pilar, indicador, regiones,
+                              usar_codigos, incluir_peru, paleta, leyenda,
+                              resaltar, label_indicador) {
+
+  # ---- Validaciones ----
+  paleta <- .elegir(paleta, .paletas_discretas)
+  ind    <- .resolver_indicador(indicador, pilar, usar_codigos)
+
+  # ---- Datos: un dato por región, con su etiqueta ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = edicion,
+    indicador    = ind,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  )
+  df$texto   <- .formato_valor(df$valor, .unidad_de(df))
+  es_puntaje <- tipo == "puntaje"
+
+  # ---- Gráfico ----
+  .g_barras(
+    df,
+    titulo       = .rotulo_indicador(ind, label_indicador),
+    subtitulo    = .subtitulo_indicador(df, tipo, edicion),
+    nota         = .nota_fuente(df, tipo),
+    paleta       = paleta,
+    leyenda      = leyenda,
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos,
+    limites      = if (es_puntaje) c(0, 10),
+    eje          = if (es_puntaje) .eje_puntaje
+  )
+}
+
+.media_indicador <- function(tipo, edicion, indicador, regiones, usar_codigos,
+                             promedio_nacional, esquema, color_arriba,
+                             color_abajo, paleta_region, color_mono, leyenda,
+                             label_indicador, resaltar) {
+
+  # ---- Validaciones ----
+  paleta_region <- .elegir(paleta_region, .paletas_discretas)
+  ind           <- .un_indicador(indicador, usar_codigos)
+
+  # ---- Datos y promedio ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = edicion,
+    indicador    = ind,
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
+  df$texto <- .formato_valor(df$valor, .unidad_de(df))
+  promedio <- .promedio(df, promedio_nacional, tipo, edicion, NULL, ind)
+
+  # ---- Colores: en la unidad original dependen del sentido del indicador ----
+  if (tipo == "valor" && .sentido_indicador(ind, edicion) < 0) {
+    colores      <- c(color_abajo, color_arriba)
+    color_arriba <- colores[1]
+    color_abajo  <- colores[2]
+  }
+
+  # ---- Gráfico ----
+  .g_media(
+    df,
+    promedio      = promedio,
+    titulo        = .rotulo_indicador(ind, label_indicador),
+    subtitulo     = .subtitulo_indicador(df, tipo, edicion),
+    nota          = .nota_fuente(df, tipo),
+    esquema       = esquema,
+    color_arriba  = color_arriba,
+    color_abajo   = color_abajo,
+    paleta_region = paleta_region,
+    color_mono    = color_mono,
+    leyenda       = leyenda,
+    resaltar      = resaltar,
+    usar_codigos  = usar_codigos,
+    unidad        = if (tipo == "puntaje") .puntaje else .unidad_de(df)
+  )
+}
+
+.dispersion_indicadores <- function(tipo, edicion, pilar, indicadores, regiones,
+                                    usar_codigos, paleta, promedio, ancho, alto,
+                                    leyenda, resaltar) {
+
+  # ---- Validaciones ----
+  paleta  <- .elegir(paleta, .paletas_discretas)
+  pilar   <- .pilar_de(pilar, indicadores, usar_codigos)
+  codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
+
+  # ---- Datos: una fila o un panel por indicador ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = edicion,
+    pilar        = pilar,
+    indicador    = codigos,
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
+  es_valor <- tipo == "valor"
+  if (es_valor) {
+    df <- .paneles_valor(df, codigos)
+  } else {
+    nombres <- .cortar(.nombre_indicador(codigos), 28)
+    df$categoria <- factor(nombres[match(df$ind_cod, codigos)], levels = rev(nombres))
+  }
+
+  # ---- Gráfico ----
+  medida <- if (es_valor) "Valor por indicador" else "Puntaje por indicador"
+  .g_puntos(
+    df,
+    titulo       = .nombre_pilar(pilar),
+    subtitulo    = paste0(medida, ", INCORE ", edicion),
+    nota         = .nota_fuente(df, tipo),
+    paleta       = paleta,
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos,
+    promedio     = promedio,
+    ancho        = ancho,
+    alto         = alto,
+    leyenda      = leyenda,
+    libre        = es_valor
+  )
 }
 
 .mapa_indicador <- function(tipo, edicion, indicador, pilar, regiones,
                             usar_codigos, mapa_sf, paleta, simplificar, zoom,
-                            expand_zoom, etiquetas, con_nombre) {
-  paleta <- .elegir(paleta, .paletas_continuas)
+                            expand_zoom, etiquetas, label_indicador, resaltar) {
+
+  # ---- Validaciones ----
+  paleta    <- .elegir(paleta, .paletas_continuas)
   etiquetas <- .elegir(etiquetas, .etiquetas_mapa)
-  ind <- .resolver_indicador(indicador, pilar, usar_codigos)
-  df <- .datos(tipo, edicion, NULL, ind, regiones, usar_codigos)
+  ind       <- .resolver_indicador(indicador, pilar, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = edicion,
+    indicador    = ind,
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
+
+  # ---- Escala de color ----
   unidad <- .unidad_de(df)
-  puntaje <- tipo == "puntaje"
-  .g_mapa(
-    df, if (isTRUE(con_nombre)) .nombre_indicador(ind) else ind,
-    if (puntaje) paste0("Puntaje del indicador, INCORE ", edicion)
-    else .subtitulo_valor(df, edicion),
-    .nota_fuente(df, tipo), paleta,
-    if (puntaje) c(0, 10) else .limites_valor(df$valor),
+  corta  <- .unidad_corta(unidad)
+  if (tipo == "puntaje") {
+    limites       <- c(0, 10)
+    titulo_escala <- .eje_puntaje
+  } else {
+    limites       <- .limites_valor(df$valor)
     # Una unidad sin nombre corto ya está completa en el subtítulo.
-    if (puntaje) "Puntaje (0 a 10)"
-    else if (.unidad_corta(unidad) != unidad) .unidad_corta(unidad),
-    unidad, mapa_sf, simplificar, zoom, expand_zoom, etiquetas
+    titulo_escala <- if (corta != unidad) corta
+  }
+
+  # ---- Gráfico ----
+  .g_mapa(
+    df,
+    titulo        = .rotulo_indicador(ind, label_indicador),
+    subtitulo     = .subtitulo_indicador(df, tipo, edicion),
+    nota          = .nota_fuente(df, tipo),
+    paleta        = paleta,
+    limites       = limites,
+    titulo_escala = titulo_escala,
+    unidad        = unidad,
+    mapa_sf       = mapa_sf,
+    simplificar   = simplificar,
+    zoom          = zoom,
+    expand_zoom   = expand_zoom,
+    etiquetas     = etiquetas,
+    resaltar      = resaltar,
+    usar_codigos  = usar_codigos
   )
 }
 
 .largo_indicadores <- function(tipo, ediciones, pilar, indicadores, regiones,
-                               usar_codigos, facetear, con_nombre, paleta,
+                               usar_codigos, facetear, label_indicador, paleta,
                                puntos, resaltar) {
-  paleta <- .elegir(paleta, .paletas_discretas)
-  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
-  codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
-  df <- .datos(tipo, ediciones, pilar, codigos, regiones, usar_codigos)
-  valor <- tipo == "valor"
-  nombres <- if (isTRUE(con_nombre)) .nombre_indicador(codigos) else codigos
-  uno <- length(codigos) == 1
-  juntos <- !isTRUE(facetear) && !uno
 
+  # ---- Validaciones ----
+  paleta  <- .elegir(paleta, .paletas_discretas)
+  pilar   <- .pilar_de(pilar, indicadores, usar_codigos)
+  codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = ediciones,
+    pilar        = pilar,
+    indicador    = codigos,
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
+  es_valor <- tipo == "valor"
   unidades <- unique(.unidad_corta(df$unidad))
-  if (juntos && valor && length(unidades) > 1) {
+
+  # ---- Distribución: un indicador, varios en un panel o un panel para cada uno ----
+  uno    <- length(codigos) == 1L
+  juntos <- !isTRUE(facetear) && !uno
+  if (juntos && es_valor && length(unidades) > 1L) {
     stop("Los indicadores tienen unidades distintas y no pueden compartir un ",
          "panel. Usa facetear = TRUE.", call. = FALSE)
   }
+
+  # ---- Rótulos de los indicadores ----
+  nombres <- .rotulo_indicador(codigos, label_indicador)
   if (!uno && !juntos) {
-    if (valor) {
-      cortas <- .unidad_corta(df$unidad[match(codigos, df$ind_cod)])
-      # Con porcentajes en todos los paneles, el eje ya lleva el signo.
-      if (identical(unidades, "Porcentaje")) cortas[] <- ""
-      # La unidad se agrega cuando cabe; la descripción completa está en la base.
-      cortas[nchar(cortas) > 40 | is.na(cortas)] <- ""
-      nombres <- ifelse(nzchar(cortas), paste0(nombres, " (", tolower(cortas), ")"),
-                        nombres)
-    }
-    df$panel <- factor(nombres[match(df$ind_cod, codigos)], nombres)
+    if (es_valor) nombres <- .con_unidad(nombres, codigos, df)
+    df$panel <- factor(nombres[match(df$ind_cod, codigos)], levels = nombres)
   }
   df$indicador_txt <- .cortar(nombres[match(df$ind_cod, codigos)], 30)
 
-  que <- if (!valor) {
-    if (uno) "Puntaje del indicador" else "Puntaje por indicador"
-  } else if (uno) {
-    .unidad_de(df)
-  } else {
-    "Valor por indicador"
-  }
+  # ---- Subtítulo ----
+  medida <- dplyr::case_when(
+    !es_valor & uno  ~ "Puntaje del indicador",
+    !es_valor        ~ "Puntaje por indicador",
+    uno              ~ .unidad_de(df),
+    TRUE             ~ "Valor por indicador"
+  )
+
+  # ---- Gráfico ----
   p <- .g_largo(
-    df, ediciones, if (uno) nombres else .nombre_pilar(pilar),
-    paste0(que, ", ", .con_edicion(unique(df$edicion[!is.na(df$valor)]))), .nota_fuente(df, tipo), paleta,
-    puntos, resaltar, usar_codigos, libre = valor,
-    eje = if (!valor) "Puntaje (0 a 10)" else if (juntos) unidades,
+    df,
+    ediciones     = ediciones,
+    titulo        = if (uno) nombres else .nombre_pilar(pilar),
+    subtitulo     = paste0(medida, ", ", .con_edicion(.ediciones_con_dato(df))),
+    nota          = .nota_fuente(df, tipo),
+    paleta        = paleta,
+    puntos        = puntos,
+    resaltar      = resaltar,
+    usar_codigos  = usar_codigos,
+    libre         = es_valor,
+    eje           = if (!es_valor) .eje_puntaje else if (juntos) unidades,
     por_indicador = juntos
   )
-  if (valor && length(unidades) == 1 && unidades == "Porcentaje") {
+  if (es_valor && identical(unidades, "Porcentaje")) {
     # Reemplaza la escala anterior, y ggplot2 lo avisaría en cada gráfico.
     p <- suppressMessages(
-      p + ggplot2::scale_y_continuous(labels = function(x) paste0(x, "%"),
-                                      n.breaks = if (length(codigos) > 3) 4 else 5)
+      p + ggplot2::scale_y_continuous(
+        labels   = function(x) paste0(x, "%"),
+        n.breaks = if (length(codigos) > 3) 4 else 5
+      )
     )
   }
   p
@@ -104,26 +299,47 @@
   df
 }
 
-.distribucion_indicadores <- function(tipo_dato, edicion, pilar, indicadores,
-                                      regiones, usar_codigos, tipo, jitter,
-                                      paleta, linea, leyenda, incluir_peru) {
-  tipo <- .elegir(tipo, c("boxplot", "violin"))
-  paleta <- .elegir(paleta, .paletas_continuas)
-  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
+.distribucion_indicadores <- function(tipo, edicion, pilar, indicadores,
+                                      regiones, usar_codigos, diagrama, jitter,
+                                      paleta, linea, leyenda, resaltar,
+                                      incluir_peru = FALSE) {
+
+  # ---- Validaciones ----
+  paleta  <- .elegir(paleta, .paletas_continuas)
+  pilar   <- .pilar_de(pilar, indicadores, usar_codigos)
   codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
-  df <- .datos(tipo_dato, edicion, pilar, codigos, regiones, usar_codigos,
-               incluir_peru)
-  valor <- tipo_dato == "valor"
-  if (valor) {
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = edicion,
+    pilar        = pilar,
+    indicador    = codigos,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  )
+  es_valor <- tipo == "valor"
+  if (es_valor) {
     df <- .paneles_valor(df, codigos)
   } else {
-    df$categoria <- .cortar(.nombre_indicador(df$ind_cod), 28)
+    df <- dplyr::mutate(df, categoria = .cortar(.nombre_indicador(.data$ind_cod), 28))
   }
+
+  # ---- Gráfico ----
+  medida <- if (es_valor) "Valor por indicador" else "Puntaje por indicador"
   .g_distribucion(
-    df, .nombre_pilar(pilar),
-    paste0(if (valor) "Valor por indicador" else "Puntaje por indicador",
-           ", INCORE ", edicion),
-    .nota_fuente(df, tipo_dato), tipo, jitter, paleta, linea, leyenda,
-    libre = valor
+    df,
+    titulo       = .nombre_pilar(pilar),
+    subtitulo    = paste0(medida, ", INCORE ", edicion),
+    nota         = .nota_fuente(df, tipo),
+    tipo         = diagrama,
+    jitter       = jitter,
+    paleta       = paleta,
+    linea        = linea,
+    leyenda      = leyenda,
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos,
+    libre        = es_valor
   )
 }

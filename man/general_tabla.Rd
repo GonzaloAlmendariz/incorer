@@ -9,7 +9,8 @@ general_tabla(
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,
-  gt = FALSE
+  gt = FALSE,
+  pilar = NULL
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 \item{incluir_peru}{Si es \code{TRUE}, agrega el dato nacional que publica el IPE.}
 
 \item{gt}{Si es \code{TRUE}, devuelve una tabla con formato del paquete gt.}
+
+\item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}
 }
 \value{
 Un tibble con una columna \code{puntaje_AAAA} por edición, o una tabla gt.

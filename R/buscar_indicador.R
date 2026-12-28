@@ -1,6 +1,3 @@
-# Consultas sobre el índice: búsqueda, escala de puntajes, simulación, regiones
-# similares y verificación de la base.
-
 #' Buscar indicadores por palabra
 #'
 #' Busca en los nombres de los indicadores y de los pilares, sin distinguir

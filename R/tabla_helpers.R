@@ -46,37 +46,57 @@
 
 .tabla_indicadores <- function(tipo, ediciones, pilar, indicadores, regiones,
                                usar_codigos, incluir_peru, largo, gt, verbose) {
-  pilar <- .pilar_de(pilar, indicadores, usar_codigos)
-  codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
-  df <- .datos(tipo, ediciones, pilar, codigos, regiones, usar_codigos,
-               incluir_peru, verbose)
-  if (tipo == "puntaje") df$valor <- round(df$valor, 2)
 
+  # ---- Validaciones ----
+  pilar   <- .pilar_de(pilar, indicadores, usar_codigos)
+  codigos <- .indicadores_pilar(indicadores, pilar, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = tipo,
+    ediciones    = ediciones,
+    pilar        = pilar,
+    indicador    = codigos,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru,
+    verbose      = verbose
+  )
+  es_puntaje <- tipo == "puntaje"
+  if (es_puntaje) df <- dplyr::mutate(df, valor = round(.data$valor, 2))
+
+  # ---- Formato largo: una fila por dato ----
   if (isTRUE(largo)) {
-    df <- df[order(.simplificar(df$region), df$edicion, df$ind_cod), ]
-    return(if (tipo == "puntaje") {
-      tibble::tibble(region = df$region, edicion = df$edicion,
-                     indicador = df$ind_cod, valor = df$valor)
+    df <- dplyr::arrange(df, .simplificar(.data$region), .data$edicion,
+                         .data$ind_cod)
+    return(if (es_puntaje) {
+      dplyr::select(df, "region", "edicion", indicador = "ind_cod", "valor")
     } else {
-      df[c("region", "edicion", "indicador", "valor", "unidad", "fuente")]
+      dplyr::select(df, "region", "edicion", "indicador", "valor", "unidad",
+                    "fuente")
     })
   }
 
+  # ---- Formato ancho: una columna por indicador y edición ----
   orden <- expand.grid(ind = codigos, ed = ediciones, stringsAsFactors = FALSE)
   orden$columna <- paste0(orden$ind, "_", orden$ed)
   df$columna <- factor(paste0(df$ind_cod, "_", df$edicion), orden$columna)
   tabla <- .a_lo_ancho(df)
   if (!isTRUE(gt)) return(tabla)
 
+  # ---- Formato gt ----
   .requiere("gt", "dar formato a las tablas")
   columnas <- setdiff(names(tabla), "region")
-  orden <- orden[match(columnas, orden$columna), ]
+  orden    <- orden[match(columnas, orden$columna), ]
+  medida   <- if (es_puntaje) "Puntaje por indicador (0 a 10)" else
+    "Valor por indicador"
   salida <- .formato_gt(
-    tabla, .nombre_pilar(pilar),
-    paste0(if (tipo == "puntaje") "Puntaje por indicador (0 a 10)"
-           else "Valor por indicador", ", ", .con_edicion(ediciones)),
-    .nota_fuente(df, tipo)
+    tabla,
+    titulo    = .nombre_pilar(pilar),
+    subtitulo = paste0(medida, ", ", .con_edicion(ediciones)),
+    nota      = .nota_fuente(df, tipo)
   )
+  # Cada columna se escribe en la unidad de su indicador.
   for (i in seq_along(columnas)) {
     unidad <- df$unidad[match(orden$ind[i], df$ind_cod)]
     salida <- gt::fmt(
@@ -88,7 +108,7 @@
     )
   }
   # Unidades que el dato no muestra. Los porcentajes, los soles y las horas sí.
-  if (tipo == "valor") {
+  if (!es_puntaje) {
     unidades <- df$unidad[match(codigos, df$ind_cod)]
     for (i in which(.tipo_unidad(unidades) %in% c("numero", "puntos", "centavos"))) {
       salida <- gt::tab_source_note(salida, paste0(
@@ -99,6 +119,7 @@
   salida <- gt::cols_label(salida, .list = stats::setNames(
     as.list(.nombre_indicador(orden$ind)), columnas
   ))
+  # Con varias ediciones, un encabezado agrupa las columnas de cada una.
   if (length(ediciones) > 1) {
     for (ed in unique(orden$ed)) {
       salida <- gt::tab_spanner(salida, label = as.character(ed),

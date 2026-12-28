@@ -2,7 +2,7 @@
 % Please edit documentation in R/general_heatmap.R
 \name{general_heatmap}
 \alias{general_heatmap}
-\title{Mapa de calor del puntaje general por edición}
+\title{Mapa de calor del puntaje general y de los pilares}
 \usage{
 general_heatmap(
   ediciones = NULL,
@@ -11,7 +11,10 @@ general_heatmap(
   ordenar = c("por_ultimo", "por_promedio", "ninguno"),
   paleta = c("incorer", "blues", "greens", "viridis", "cividis", "magma", "divergente"),
   anotar = FALSE,
-  mostrar_leyenda = TRUE
+  mostrar_leyenda = TRUE,
+  modo = c("general", "pilares"),
+  pilar = NULL,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -33,15 +36,25 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
+
+\item{modo}{\code{"general"} muestra una columna por edición y \code{"pilares"}, una por pilar
+en una sola edición.}
+
+\item{pilar}{En el modo \code{"general"}, el pilar, por código o nombre. Con \code{NULL} se usa
+el índice general.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 }
 \value{
 Un gráfico de ggplot2.
 }
 \description{
-Mapa de calor del puntaje general por edición
+Mapa de calor del puntaje general y de los pilares
 }
 \examples{
 \dontrun{
 general_heatmap(2016:2025, anotar = TRUE)
+general_heatmap(2025, modo = "pilares", resaltar = "Cusco")
 }
 }

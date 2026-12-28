@@ -73,8 +73,8 @@
     tipo == "porcentaje" ~ paste0(uno, "%"),
     tipo %in% c("puntos", "centavos") ~ uno,
     tipo == "soles" & abs(x) >= 100 ~
-      paste("S/", formatC(x, format = "f", digits = 0, big.mark = ",")),
-    tipo == "soles" ~ paste("S/", dos),
+      paste0("S/\u00a0", formatC(x, format = "f", digits = 0, big.mark = ",")),
+    tipo == "soles" ~ paste0("S/\u00a0", dos),
     tipo == "horas" ~ paste(uno, "h"),
     TRUE ~ dos
   )

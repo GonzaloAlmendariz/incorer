@@ -15,7 +15,8 @@ indc_heatmap(
   ordenar = c("ninguno", "por_ultimo", "por_promedio"),
   paleta = c("incorer", "blues", "greens", "viridis", "cividis", "magma", "divergente"),
   anotar = FALSE,
-  mostrar_leyenda = TRUE
+  mostrar_leyenda = TRUE,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -48,16 +49,20 @@ todas.}
 
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 }
 \value{
 Un gráfico de ggplot2.
 }
 \description{
-Mapa de calor de indicadores
+La edición también puede ir primero, como en las demás funciones. Con una edición
+se comparan los indicadores de un pilar, y con varias se sigue un indicador.
 }
 \examples{
 \dontrun{
-indc_heatmap(pilar = "SAL", edicion = 2025, ordenar = "por_promedio")
-indc_heatmap("tiempo", indicador = "SAL2", ediciones = 2016:2025)
+indc_heatmap(2025, "SAL", ordenar = "por_promedio")
+indc_heatmap(2016:2025, "SAL2", resaltar = "Puno")
 }
 }

@@ -15,34 +15,44 @@
 #' }
 #' @export
 bivalor_largo <- function(ediciones = NULL,
-                          ind_x,
-                          ind_y,
+                          ind_x = NULL,
+                          ind_y = NULL,
                           regiones = "ALL",
                           usar_codigos = TRUE,
                           incluir_peru = FALSE,
                           col_x = "#7486EE",
                           col_y = "#A0134F") {
-  if (missing(ind_x)) ind_x <- NULL
-  if (missing(ind_y)) ind_y <- NULL
-  ediciones <- .varias_ediciones(ediciones, 2L)
+
+  # ---- Validaciones y datos ----
+  ediciones <- .varias_ediciones(ediciones, minimo = 2L)
   par <- .par_indicadores(ediciones, ind_x, ind_y, regiones, usar_codigos,
                           incluir_peru)
-  df <- .un_valor(par$datos)
-  region <- unique(df$region)
-  medias <- dplyr::summarise(df, valor = mean(.data$valor),
-                             .by = c("ind_cod", "edicion"))
-  codigos <- c(par$x, par$y)
-  unidades <- df$unidad[match(codigos, df$ind_cod)]
-  rotulos <- .cortar(paste0(.nombre_indicador(codigos), " (",
-                            .minuscula(.unidad_corta(unidades)), ")"), 80)
-  medias$panel <- factor(rotulos[match(medias$ind_cod, codigos)], rotulos)
-  medias$texto <- .formato_valor(medias$valor,
-                                 unidades[match(medias$ind_cod, codigos)])
-  # El dato va encima de la línea en los máximos y debajo en los mínimos.
-  medias <- medias[order(medias$panel, medias$edicion), ]
-  medias <- dplyr::mutate(medias, lado = .lado_rotulo(.data$valor),
-                          .by = "panel")
+  df       <- .un_valor(par$datos)
+  regiones <- unique(df$region)
 
+  # ---- Rótulo de cada panel, con el nombre y la unidad ----
+  codigos  <- c(par$x, par$y)
+  nombres  <- .nombre_indicador(codigos)
+  unidades <- df$unidad[match(codigos, df$ind_cod)]
+  rotulos  <- .cortar(
+    paste0(nombres, " (", .minuscula(.unidad_corta(unidades)), ")"), 80
+  )
+
+  # ---- Promedio simple de las regiones en cada edición ----
+  medias <- df |>
+    dplyr::summarise(valor = mean(.data$valor), .by = c("ind_cod", "edicion")) |>
+    dplyr::mutate(
+      orden = match(.data$ind_cod, codigos),
+      panel = factor(rotulos[.data$orden], levels = rotulos),
+      texto = .formato_valor(.data$valor, unidades[.data$orden])
+    ) |>
+    dplyr::arrange(.data$panel, .data$edicion) |>
+    # El dato va encima de la línea en los máximos y debajo en los mínimos.
+    dplyr::mutate(lado = .lado_rotulo(.data$valor), .by = "panel")
+
+  # ---- Gráfico ----
+  quienes <- if (length(regiones) == 1) regiones else
+    paste("Promedio simple de", length(regiones), "regiones")
   ggplot2::ggplot(medias, ggplot2::aes(.data$edicion, .data$valor,
                                        colour = .data$panel)) +
     ggplot2::geom_line(linewidth = 1.1) +
@@ -63,14 +73,11 @@ bivalor_largo <- function(ediciones = NULL,
     ) +
     ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
-      title = .cortar(paste(.nombre_indicador(par$x), "y",
-                            .minuscula(.nombre_indicador(par$y))), 60),
-      subtitle = paste0(
-        if (length(region) == 1) region
-        else paste("Promedio simple de", length(region), "regiones"),
-        ", ", .con_edicion(sort(unique(medias$edicion)))
-      ),
-      x = NULL, y = NULL, caption = .nota_fuente(df)
+      title    = .cortar(paste(nombres[1], "y", .minuscula(nombres[2])), 60),
+      subtitle = paste0(quienes, ", ",
+                        .con_edicion(sort(unique(medias$edicion)))),
+      x = NULL, y = NULL,
+      caption  = .nota_fuente(df)
     ) +
     tema_incore()
 }

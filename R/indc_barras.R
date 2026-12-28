@@ -25,15 +25,19 @@ indc_barras <- function(edicion = NULL,
                         incluir_peru = FALSE,
                         paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
                         mostrar_leyenda = FALSE,
-                        resaltar = NULL) {
-  edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, .paletas_discretas)
-  ind <- .resolver_indicador(indicador, pilar, usar_codigos)
-  df <- .datos("puntaje", edicion, NULL, ind, regiones, usar_codigos,
-               incluir_peru)
-  df$texto <- .formato_valor(df$valor, .puntaje)
-  .g_barras(df, .nombre_indicador(ind),
-            paste0("Puntaje del indicador, INCORE ", edicion), .fuente_ipe(),
-            paleta, mostrar_leyenda, resaltar, usar_codigos,
-            limites = c(0, 10), eje = "Puntaje (0 a 10)")
+                        resaltar = NULL,
+                        label_indicador = c("nombre", "codigo")) {
+  .barras_indicador(
+    tipo            = "puntaje",
+    edicion         = .una_edicion(edicion),
+    pilar           = pilar,
+    indicador       = indicador,
+    regiones        = regiones,
+    usar_codigos    = usar_codigos,
+    incluir_peru    = incluir_peru,
+    paleta          = paleta,
+    leyenda         = mostrar_leyenda,
+    resaltar        = resaltar,
+    label_indicador = .elegir_label(label_indicador)
+  )
 }

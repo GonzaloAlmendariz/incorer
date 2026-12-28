@@ -23,26 +23,51 @@ ind_tabla <- function(ediciones = NULL,
                       verbose = FALSE,
                       incluir_peru = FALSE) {
   modo <- .elegir(modo, c("general", "pilares"))
+
+  # ---- Modo general: una columna por edición ----
   if (modo == "general") {
-    return(general_tabla(ediciones, regiones, usar_codigos, incluir_peru, gt))
+    return(general_tabla(
+      ediciones    = ediciones,
+      regiones     = regiones,
+      usar_codigos = usar_codigos,
+      incluir_peru = incluir_peru,
+      gt           = gt
+    ))
   }
-  edicion <- .validar_ediciones(ediciones, .ediciones_base(), "ediciones",
-                                maximo = 1L)
-  df <- .datos("puntaje", edicion, .pilares, "GEN", regiones, usar_codigos,
-               incluir_peru, verbose)
-  df$valor <- round(df$valor, 2)
-  df$columna <- factor(.nombre_pilar(df$pilar_cod), .nombre_pilar(.pilares))
+
+  # ---- Modo pilares: una edición y una columna por pilar ----
+  edicion <- .una_edicion(ediciones)
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = edicion,
+    pilar        = .pilares,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru,
+    verbose      = verbose
+  ) |>
+    dplyr::mutate(
+      valor   = round(.data$valor, 2),
+      columna = factor(.nombre_pilar(.data$pilar_cod), .nombre_pilar(.pilares))
+    )
   if (isTRUE(largo) && !isTRUE(gt)) {
-    df <- df[order(.simplificar(df$region), df$columna), ]
-    return(tibble::tibble(region = df$region, pilar = df$columna,
-                          valor = df$valor))
+    return(
+      df |>
+        dplyr::arrange(.simplificar(.data$region), .data$columna) |>
+        dplyr::select("region", pilar = "columna", "valor")
+    )
   }
   tabla <- .a_lo_ancho(df)
   if (!isTRUE(gt)) return(tabla)
 
+  # ---- Formato gt ----
   .requiere("gt", "dar formato a las tablas")
-  .formato_gt(tabla, "Índice de Competitividad Regional",
-              paste0("Puntaje por pilar (0 a 10), INCORE ", edicion),
-              .fuente_ipe()) |>
+  .formato_gt(
+    tabla,
+    titulo    = .nombre_pilar("GEN"),
+    subtitulo = paste0("Puntaje por pilar (0 a 10), INCORE ", edicion),
+    nota      = .fuente_ipe()
+  ) |>
     gt::fmt_number(columns = -"region", decimals = 2)
 }

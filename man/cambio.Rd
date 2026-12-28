@@ -13,25 +13,28 @@ general_cambio(
   pilar = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
-  incluir_peru = FALSE
+  incluir_peru = FALSE,
+  resaltar = NULL
 )
 
 indc_cambio(
   desde,
   hasta = NULL,
-  indicador,
+  indicador = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
-  incluir_peru = FALSE
+  incluir_peru = FALSE,
+  resaltar = NULL
 )
 
 valor_cambio(
   desde,
   hasta = NULL,
-  indicador,
+  indicador = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
-  incluir_peru = FALSE
+  incluir_peru = FALSE,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -48,6 +51,9 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
 
 \item{incluir_peru}{Si es \code{TRUE}, agrega el dato nacional que publica el IPE.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 
 \item{indicador}{Indicador, por código (\code{"EDU2"}), número (\code{"5.2"}) o nombre.
 Los códigos están en \code{\link[=catalogo_indicadores]{catalogo_indicadores()}}.}

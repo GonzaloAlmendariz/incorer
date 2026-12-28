@@ -21,28 +21,41 @@
 #' }
 #' @export
 bivalor_correlaciones <- function(edicion = NULL,
-                                  indicadores,
+                                  indicadores = NULL,
                                   regiones = "ALL",
                                   usar_codigos = TRUE,
                                   incluir_peru = FALSE,
                                   metodo = c("spearman", "pearson"),
                                   paleta_cor = c("rb", "viridis"),
                                   alpha_puntos = 0.8) {
+
+  # ---- Validaciones ----
   .requiere("GGally", "dibujar la matriz de correlaciones")
-  edicion <- .una_edicion(edicion)
-  metodo <- .elegir(metodo, c("spearman", "pearson"))
+  edicion    <- .una_edicion(edicion)
+  metodo     <- .elegir(metodo, c("spearman", "pearson"))
   paleta_cor <- .elegir(paleta_cor, c("rb", "viridis"))
-  codigos <- if (missing(indicadores)) character(0) else
-    .codigo_indicador(indicadores, usar_codigos)
+  codigos    <- if (!is.null(indicadores)) .codigo_indicador(indicadores, usar_codigos)
   if (length(codigos) < 2) {
     stop("`indicadores` necesita al menos dos indicadores distintos.",
          call. = FALSE)
   }
-  df <- .datos("valor", edicion, NULL, codigos, regiones, usar_codigos,
-               incluir_peru)
-  ancha <- tidyr::pivot_wider(df[c("region", "ind_cod", "valor")],
-                              names_from = "ind_cod", values_from = "valor")
-  datos <- as.data.frame(ancha[intersect(codigos, names(ancha))])
+
+  # ---- Datos: una fila por región y una columna por indicador ----
+  df <- .datos(
+    tipo         = "valor",
+    ediciones    = edicion,
+    indicador    = codigos,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  )
+  datos <- df |>
+    dplyr::select("region", "ind_cod", "valor") |>
+    tidyr::pivot_wider(names_from = "ind_cod", values_from = "valor") |>
+    dplyr::select(dplyr::any_of(codigos)) |>
+    as.data.frame()
+
+  # ---- Indicadores con datos suficientes ----
   casos <- colSums(!is.na(datos))
   if (any(casos < 3)) {
     warning("Sin datos suficientes: ",
@@ -54,6 +67,7 @@ bivalor_correlaciones <- function(edicion = NULL,
          call. = FALSE)
   }
 
+  # ---- Celda con el coeficiente ----
   colores <- if (paleta_cor == "rb") {
     .colores_continuos("divergente")
   } else {
@@ -77,6 +91,7 @@ bivalor_correlaciones <- function(edicion = NULL,
       ) +
       ggplot2::theme_void()
   }
+  # ---- Gráfico ----
   metodo_txt <- c(spearman = "Spearman", pearson = "Pearson")[[metodo]]
 
   GGally::ggpairs(

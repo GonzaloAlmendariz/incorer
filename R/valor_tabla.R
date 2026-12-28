@@ -1,7 +1,7 @@
 #' @rdname indc_tabla
 #' @export
 valor_tabla <- function(ediciones = NULL,
-                        pilar,
+                        pilar = NULL,
                         indicadores = "ALL",
                         regiones = "ALL",
                         usar_codigos = TRUE,
@@ -9,7 +9,16 @@ valor_tabla <- function(ediciones = NULL,
                         largo = FALSE,
                         gt = FALSE,
                         verbose = FALSE) {
-  if (missing(pilar)) pilar <- NULL
-  .tabla_indicadores("valor", .varias_ediciones(ediciones), pilar, indicadores,
-                     regiones, usar_codigos, incluir_peru, largo, gt, verbose)
+  .tabla_indicadores(
+    tipo         = "valor",
+    ediciones    = .varias_ediciones(ediciones),
+    pilar        = pilar,
+    indicadores  = indicadores,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru,
+    largo        = largo,
+    gt           = gt,
+    verbose      = verbose
+  )
 }

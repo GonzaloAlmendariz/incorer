@@ -20,6 +20,7 @@
 #' }
 #' @export
 general_mapa <- function(edicion = NULL,
+                         pilar = NULL,
                          regiones = "ALL",
                          usar_codigos = TRUE,
                          mapa_sf = NULL,
@@ -29,14 +30,41 @@ general_mapa <- function(edicion = NULL,
                          zoom = FALSE,
                          expand_zoom = 0.04,
                          etiquetas = c("region", "repel", "texto", "ninguna"),
-                         pilar = NULL) {
-  edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, .paletas_continuas)
+                         resaltar = NULL) {
+
+  # ---- Validaciones ----
+  edicion   <- .una_edicion(edicion)
+  pilar     <- .pilar_o_general(pilar, usar_codigos)
+  paleta    <- .elegir(paleta, .paletas_continuas)
   etiquetas <- .elegir(etiquetas, .etiquetas_mapa)
-  pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
-  df <- .datos("puntaje", edicion, pilar, "GEN", regiones, usar_codigos)
-  txt <- .titulo_general(pilar, edicion)
-  .g_mapa(df, txt$titulo, txt$subtitulo, .fuente_ipe(), paleta, c(0, 10),
-          "Puntaje (0 a 10)", .puntaje, mapa_sf, simplificar, zoom,
-          expand_zoom, etiquetas)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = edicion,
+    pilar        = pilar,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
+
+  # ---- Gráfico ----
+  textos <- .titulo_general(pilar, edicion)
+  .g_mapa(
+    df,
+    titulo        = textos$titulo,
+    subtitulo     = textos$subtitulo,
+    nota          = .fuente_ipe(),
+    paleta        = paleta,
+    limites       = c(0, 10),
+    titulo_escala = .eje_puntaje,
+    unidad        = .puntaje,
+    mapa_sf       = mapa_sf,
+    simplificar   = simplificar,
+    zoom          = zoom,
+    expand_zoom   = expand_zoom,
+    etiquetas     = etiquetas,
+    resaltar      = resaltar,
+    usar_codigos  = usar_codigos
+  )
 }

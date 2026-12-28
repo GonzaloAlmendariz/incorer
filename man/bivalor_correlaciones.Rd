@@ -6,7 +6,7 @@
 \usage{
 bivalor_correlaciones(
   edicion = NULL,
-  indicadores,
+  indicadores = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,

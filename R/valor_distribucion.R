@@ -2,7 +2,7 @@
 #' @param incluir_peru Si es `TRUE`, agrega el dato nacional a la distribución.
 #' @export
 valor_distribucion <- function(edicion = NULL,
-                               pilar,
+                               pilar = NULL,
                                indicadores = "ALL",
                                regiones = "ALL",
                                usar_codigos = TRUE,
@@ -12,9 +12,21 @@ valor_distribucion <- function(edicion = NULL,
                                           "cividis"),
                                linea_promedio = TRUE,
                                mostrar_leyenda = FALSE,
-                               incluir_peru = FALSE) {
-  if (missing(pilar)) pilar <- NULL
-  .distribucion_indicadores("valor", .una_edicion(edicion), pilar, indicadores,
-                            regiones, usar_codigos, tipo, jitter, paleta,
-                            linea_promedio, mostrar_leyenda, incluir_peru)
+                               incluir_peru = FALSE,
+                               resaltar = NULL) {
+  .distribucion_indicadores(
+    tipo         = "valor",
+    edicion      = .una_edicion(edicion),
+    pilar        = pilar,
+    indicadores  = indicadores,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    diagrama     = .elegir(tipo, c("boxplot", "violin")),
+    jitter       = jitter,
+    paleta       = paleta,
+    linea        = linea_promedio,
+    leyenda      = mostrar_leyenda,
+    resaltar     = resaltar,
+    incluir_peru = incluir_peru
+  )
 }

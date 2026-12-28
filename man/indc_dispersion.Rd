@@ -7,7 +7,8 @@
 \usage{
 indc_dispersion(
   edicion = NULL,
-  pilar,
+  pilar = NULL,
+  indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
@@ -24,10 +25,16 @@ indc_dispersion(
 
 valor_dispersion(
   edicion = NULL,
-  pilar,
+  pilar = NULL,
+  indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
+  mostrar_promedio = FALSE,
+  promedio_shape = 23,
+  promedio_size = 3.5,
+  promedio_color = "#331723",
+  promedio_fill = "white",
   jitter_width = 0.08,
   jitter_height = 0,
   mostrar_leyenda = TRUE,
@@ -38,7 +45,8 @@ valor_dispersion(
 \item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
 más reciente de la base.}
 
-\item{pilar}{Pilar, por código o nombre.}
+\item{pilar}{Pilar, por código o nombre. Se puede omitir si \code{indicadores}
+nombra los indicadores.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver

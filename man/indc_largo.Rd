@@ -7,20 +7,21 @@
 \usage{
 indc_largo(
   ediciones = NULL,
-  pilar,
+  pilar = NULL,
   indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,
   facetear = TRUE,
-  facet_label_nombre = TRUE,
+  label_indicador = c("nombre", "codigo"),
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
   mostrar_puntos = TRUE,
-  resaltar = NULL
+  resaltar = NULL,
+  facet_label_nombre = NULL
 )
 
 valor_largo(
   ediciones = NULL,
-  pilar,
+  pilar = NULL,
   indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -50,9 +51,6 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 distinguen por el tipo de línea. \code{valor_largo()} solo lo permite si los
 indicadores tienen la misma unidad.}
 
-\item{facet_label_nombre}{Si es \code{FALSE}, los paneles llevan el código del
-indicador.}
-
 \item{paleta}{Paleta de colores. Con \code{"incorer"}, la paleta por defecto, el
 color solo distingue lo que se destaca. Las demás asignan un color a cada
 región o categoría.}
@@ -62,7 +60,8 @@ región o categoría.}
 \item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
 demás quedan en gris.}
 
-\item{label_indicador}{\code{"nombre"} o \code{"codigo"}, para el título de los paneles.}
+\item{facet_label_nombre}{Nombre anterior de \code{label_indicador}. Con \code{FALSE}
+equivale a \code{"codigo"}.}
 }
 \value{
 Un gráfico de ggplot2.

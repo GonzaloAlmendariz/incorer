@@ -15,7 +15,7 @@
 #' }
 #' @export
 indc_distribucion <- function(edicion = NULL,
-                              pilar,
+                              pilar = NULL,
                               indicadores = "ALL",
                               regiones = "ALL",
                               usar_codigos = TRUE,
@@ -24,9 +24,20 @@ indc_distribucion <- function(edicion = NULL,
                               paleta = c("incorer", "blues", "viridis",
                                          "cividis"),
                               linea_promedio = TRUE,
-                              mostrar_leyenda = FALSE) {
-  if (missing(pilar)) pilar <- NULL
-  .distribucion_indicadores("puntaje", .una_edicion(edicion), pilar,
-                            indicadores, regiones, usar_codigos, tipo, jitter,
-                            paleta, linea_promedio, mostrar_leyenda, FALSE)
+                              mostrar_leyenda = FALSE,
+                              resaltar = NULL) {
+  .distribucion_indicadores(
+    tipo         = "puntaje",
+    edicion      = .una_edicion(edicion),
+    pilar        = pilar,
+    indicadores  = indicadores,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    diagrama     = .elegir(tipo, c("boxplot", "violin")),
+    jitter       = jitter,
+    paleta       = paleta,
+    linea        = linea_promedio,
+    leyenda      = mostrar_leyenda,
+    resaltar     = resaltar
+  )
 }

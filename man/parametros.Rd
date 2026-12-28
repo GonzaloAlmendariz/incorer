@@ -39,6 +39,9 @@ distinguen categorías.}
 \item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
 demás quedan en gris.}
 
+\item{label_indicador}{Con \code{"nombre"}, el rótulo es el nombre del indicador, y
+con \code{"codigo"}, su código.}
+
 \item{gt}{Si es \code{TRUE}, devuelve una tabla con formato del paquete gt.}
 
 \item{largo}{Si es \code{TRUE}, devuelve una fila por dato.}
