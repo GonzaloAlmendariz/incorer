@@ -156,14 +156,14 @@ test_that("la nota nombra cada fuente una vez", {
 
 test_that("una región conserva su color en la dispersión, la serie y el radar", {
   usar_base_sintetica()
-  regiones <- c("Puno", "Cusco", "Tacna")
+  regiones <- c("Puno", "Cusco", "Tacna", "Ica", "Piura")
   colores <- function(p, escala) {
-    p$scales$get_scales(escala)$palette(3)[regiones]
+    p$scales$get_scales(escala)$palette(5)[regiones]
   }
   dispersion <- colores(general_dispersion_pilares(resaltar = regiones), "fill")
   expect_equal(colores(general_largo(regiones = regiones), "colour"), dispersion)
   expect_equal(colores(general_radar(regiones = regiones), "colour"), dispersion)
-  expect_length(unique(dispersion), 3)
+  expect_length(unique(dispersion), 5)
 })
 
 test_that("los puntos resaltados con casi el mismo dato se separan", {

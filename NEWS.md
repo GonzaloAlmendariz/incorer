@@ -78,6 +78,8 @@ Accesibilidad:
 * Los gráficos llevan un texto alternativo con su tipo, su título y las regiones con el
   dato más alto y más bajo. Quarto y R Markdown lo incluyen en las páginas web, para los
   lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
+* El color de la cuarta región en "Comparación" se distingue del de la primera también con
+  daltonismo. IncoreR Web se revisó con axe-core en sus once pantallas.
 
 Correcciones:
 
