@@ -1,6 +1,7 @@
 #' Tabla del puntaje general por edición
 #'
 #' @inheritParams parametros
+#' @param pilar Pilar, por código o nombre. Con `NULL` se usa el índice general.
 #' @return Un tibble con una columna `puntaje_AAAA` por edición, o una tabla gt.
 #' @examples
 #' \dontrun{
@@ -12,21 +13,41 @@ general_tabla <- function(ediciones = NULL,
                           regiones = "ALL",
                           usar_codigos = TRUE,
                           incluir_peru = FALSE,
-                          gt = FALSE) {
+                          gt = FALSE,
+                          pilar = NULL) {
+
+  # ---- Validaciones ----
   ediciones <- .varias_ediciones(ediciones)
-  df <- .datos("puntaje", ediciones, "GEN", "GEN", regiones, usar_codigos,
-               incluir_peru)
-  df$valor <- round(df$valor, 2)
-  df$columna <- factor(paste0("puntaje_", df$edicion),
-                       paste0("puntaje_", ediciones))
-  tabla <- .a_lo_ancho(df)
+  pilar     <- .pilar_o_general(pilar, usar_codigos)
+
+  # ---- Datos: una fila por región y una columna por edición ----
+  columnas <- paste0("puntaje_", ediciones)
+  tabla <- .datos(
+    tipo         = "puntaje",
+    ediciones    = ediciones,
+    pilar        = pilar,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  ) |>
+    dplyr::mutate(
+      valor   = round(.data$valor, 2),
+      columna = factor(paste0("puntaje_", .data$edicion), levels = columnas)
+    ) |>
+    .a_lo_ancho()
   if (!isTRUE(gt)) return(tabla)
 
+  # ---- Formato gt ----
   .requiere("gt", "dar formato a las tablas")
   columnas <- setdiff(names(tabla), "region")
-  .formato_gt(tabla, "Índice de Competitividad Regional",
-              paste0("Puntaje general (0 a 10), ", .con_edicion(ediciones)),
-              .fuente_ipe()) |>
+  medida   <- if (pilar == "GEN") "Puntaje general" else "Puntaje del pilar"
+  .formato_gt(
+    tabla,
+    titulo    = .nombre_pilar(pilar),
+    subtitulo = paste0(medida, " (0 a 10), ", .con_edicion(ediciones)),
+    nota      = .fuente_ipe()
+  ) |>
     gt::fmt_number(columns = dplyr::all_of(columnas), decimals = 2) |>
     gt::cols_label(.list = stats::setNames(
       as.list(sub("puntaje_", "", columnas)), columnas

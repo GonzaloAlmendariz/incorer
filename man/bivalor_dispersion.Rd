@@ -6,8 +6,8 @@
 \usage{
 bivalor_dispersion(
   edicion = NULL,
-  ind_x,
-  ind_y,
+  ind_x = NULL,
+  ind_y = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,
@@ -16,7 +16,8 @@ bivalor_dispersion(
   modo = c("normal", "resaltar"),
   highlight_regiones = character(0),
   highlight_color = "#A0134F",
-  mostrar_leyenda = TRUE
+  mostrar_leyenda = TRUE,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -38,16 +39,18 @@ lleva el nombre de la región. Las demás asignan un color a cada una.}
 
 \item{color_mono}{Color de la paleta \code{"mono"}.}
 
-\item{modo}{\code{"resaltar"} destaca las regiones de \code{highlight_regiones} y deja
-las demás en gris.}
+\item{modo}{Ya no hace falta: basta con \code{resaltar}. Con \code{"resaltar"}, se comprueba
+que haya alguna región destacada.}
 
-\item{highlight_regiones}{Regiones que se destacan, por código, nombre o
-grupo. Si se indican, no hace falta cambiar \code{modo}.}
+\item{highlight_regiones}{Nombre anterior de \code{resaltar}.}
 
 \item{highlight_color}{Color de las regiones destacadas.}
 
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 }
 \value{
 Un gráfico de ggplot2.
@@ -60,6 +63,6 @@ cada indicador.
 \dontrun{
 bivalor_dispersion(2025, "INF1", "SAL1")
 bivalor_dispersion(2025, "INF1", "SAL1",
-                   highlight_regiones = c("Loreto", "Puno"))
+                   resaltar = c("Loreto", "Puno"))
 }
 }

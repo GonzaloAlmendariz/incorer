@@ -7,7 +7,7 @@
 \usage{
 indc_tabla(
   ediciones = NULL,
-  pilar,
+  pilar = NULL,
   indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -19,7 +19,7 @@ indc_tabla(
 
 valor_tabla(
   ediciones = NULL,
-  pilar,
+  pilar = NULL,
   indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,

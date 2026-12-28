@@ -6,15 +6,16 @@
 \usage{
 indc_radar(
   edicion = NULL,
-  pilar,
+  pilar = NULL,
   indicadores = "ALL",
   regiones = "AUTO3",
   usar_codigos = TRUE,
-  etiquetas_indicadores = c("nombre", "codigo"),
+  label_indicador = c("nombre", "codigo"),
   max_regiones = 6,
   alpha = 0.12,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
-  mostrar_puntos = TRUE
+  mostrar_puntos = TRUE,
+  etiquetas_indicadores = NULL
 )
 }
 \arguments{
@@ -31,8 +32,6 @@ la región de mayor promedio, la central y la de menor promedio.}
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres.}
 
-\item{etiquetas_indicadores}{\code{"nombre"} o \code{"codigo"}.}
-
 \item{max_regiones}{Número de regiones a partir del cual se advierte que las
 líneas se superponen.}
 
@@ -43,6 +42,8 @@ color solo distingue lo que se destaca. Las demás asignan un color a cada
 región o categoría.}
 
 \item{mostrar_puntos}{Si es \code{TRUE}, marca cada dato con un punto.}
+
+\item{etiquetas_indicadores}{Nombre anterior de \code{label_indicador}.}
 }
 \value{
 Un gráfico de ggplot2.

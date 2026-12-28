@@ -30,22 +30,39 @@ general_dispersion_pilares <- function(edicion = NULL,
                                        promedio_fill = "white",
                                        jitter_width = 0.08,
                                        jitter_height = 0,
-                                       resaltar = NULL) {
+                                       resaltar = NULL,
+                                       mostrar_leyenda = TRUE) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, .paletas_discretas)
   pilares <- .elegir_pilares(pilares, usar_codigos)
-  df <- .datos("puntaje", edicion, pilares, "GEN", regiones, usar_codigos)
-  df$categoria <- factor(.nombre_pilar(df$pilar_cod),
-                         rev(.nombre_pilar(pilares)))
-  subtitulo <- paste0("Puntaje por pilar, INCORE ", edicion)
-  if (isTRUE(mostrar_promedio)) {
-    subtitulo <- paste0(subtitulo, ". Rombo: promedio de las regiones")
-  }
-  .g_puntos(df, "Índice de Competitividad Regional", subtitulo, .fuente_ipe(),
-            paleta, resaltar, usar_codigos,
-            if (isTRUE(mostrar_promedio)) {
-              list(shape = promedio_shape, size = promedio_size,
-                   color = promedio_color, fill = promedio_fill)
-            },
-            jitter_width, jitter_height)
+  paleta  <- .elegir(paleta, .paletas_discretas)
+
+  # ---- Datos: una fila del gráfico por pilar ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = edicion,
+    pilar        = pilares,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  ) |>
+    dplyr::mutate(categoria = factor(.nombre_pilar(.data$pilar_cod),
+                                     rev(.nombre_pilar(pilares))))
+
+  # ---- Gráfico ----
+  .g_puntos(
+    df,
+    titulo       = .nombre_pilar("GEN"),
+    subtitulo    = paste0("Puntaje por pilar, INCORE ", edicion),
+    nota         = .fuente_ipe(),
+    paleta       = paleta,
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos,
+    promedio     = .marca_promedio(mostrar_promedio, promedio_shape,
+                                   promedio_size, promedio_color, promedio_fill),
+    ancho        = jitter_width,
+    alto         = jitter_height,
+    leyenda      = mostrar_leyenda
+  )
 }

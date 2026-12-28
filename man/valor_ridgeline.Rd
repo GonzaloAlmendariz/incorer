@@ -5,8 +5,8 @@
 \title{Distribución de un indicador en varias ediciones}
 \usage{
 valor_ridgeline(
-  indicador,
-  ediciones,
+  indicador = NULL,
+  ediciones = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   incluir_peru = FALSE,

@@ -41,7 +41,7 @@ ggplot_build.incore_grafico <- function(plot, ...) {
     plot$theme <- marcar(plot$theme, "axis.text.x", "incore_borde")
   }
   hecho <- ggplot2::ggplot_build(plot)
-  filas <- .filas_leyenda(hecho$plot)
+  filas <- .filas_leyenda(hecho$plot, plot$guides)
   if (!length(filas)) return(hecho)
   ggplot2::ggplot_build(plot + do.call(ggplot2::guides, filas))
 }
@@ -124,7 +124,7 @@ ggplot_build.incore_grafico <- function(plot, ...) {
 
 # Una leyenda horizontal más ancha que el gráfico se reparte en filas. Su tamaño se
 # estima con el del dispositivo abierto, que ya es el definitivo al imprimir.
-.filas_leyenda <- function(plot) {
+.filas_leyenda <- function(plot, guias = plot$guides) {
   if (grDevices::dev.cur() == 1L) return(list())
   tema <- ggplot2::theme_get() + plot$theme
   if (!isTRUE(tema$legend.position %in% c("top", "bottom"))) return(list())
@@ -134,7 +134,9 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   for (estetica in c("colour", "fill")) {
     escala <- plot$scales$get_scales(estetica)
     if (is.null(escala) || !escala$is_discrete()) next
-    guia <- plot$guides$guides[[estetica]]
+    # Al construir el gráfico se pierden las guías que se pidieron ocultar.
+    guia <- guias$guides[[estetica]]
+    if (is.null(guia)) guia <- plot$guides$guides[[estetica]]
     if (is.null(guia)) guia <- escala$guide
     if (identical(guia, "none") || inherits(guia, "GuideNone")) next
     rotulos <- as.character(unlist(escala$get_labels()))

@@ -23,19 +23,40 @@ general_largo <- function(ediciones = NULL,
                           paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
                           mostrar_puntos = TRUE,
                           resaltar = NULL) {
-  ediciones <- .varias_ediciones(ediciones, 2L)
-  modo <- .elegir(modo, c("general", "pilares"))
-  paleta <- .elegir(paleta, .paletas_discretas)
-  if (modo == "general") {
-    df <- .datos("puntaje", ediciones, "GEN", "GEN", regiones, usar_codigos)
-    que <- "Puntaje general"
-  } else {
-    pilares <- .elegir_pilares(pilares, usar_codigos)
-    df <- .datos("puntaje", ediciones, pilares, "GEN", regiones, usar_codigos)
-    df$panel <- factor(.nombre_pilar(df$pilar_cod), .nombre_pilar(pilares))
-    que <- "Puntaje por pilar"
+
+  # ---- Validaciones ----
+  ediciones <- .varias_ediciones(ediciones, minimo = 2L)
+  modo      <- .elegir(modo, c("general", "pilares"))
+  paleta    <- .elegir(paleta, .paletas_discretas)
+  pilares   <- if (modo == "general") "GEN" else .elegir_pilares(pilares, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = ediciones,
+    pilar        = pilares,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  )
+  # Con varios pilares, un panel para cada uno.
+  if (modo == "pilares") {
+    df <- dplyr::mutate(df, panel = factor(.nombre_pilar(.data$pilar_cod),
+                                           .nombre_pilar(pilares)))
   }
-  .g_largo(df, ediciones, "Índice de Competitividad Regional",
-           paste0(que, ", ", .con_edicion(ediciones)), .fuente_ipe(), paleta,
-           mostrar_puntos, resaltar, usar_codigos, eje = "Puntaje (0 a 10)")
+
+  # ---- Gráfico ----
+  medida <- if (modo == "general") "Puntaje general" else "Puntaje por pilar"
+  .g_largo(
+    df,
+    ediciones    = ediciones,
+    titulo       = .nombre_pilar("GEN"),
+    subtitulo    = paste0(medida, ", ", .con_edicion(ediciones)),
+    nota         = .fuente_ipe(),
+    paleta       = paleta,
+    puntos       = mostrar_puntos,
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos,
+    eje          = .eje_puntaje
+  )
 }

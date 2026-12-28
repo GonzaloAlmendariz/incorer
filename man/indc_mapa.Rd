@@ -7,7 +7,7 @@
 \usage{
 indc_mapa(
   edicion = NULL,
-  indicador,
+  indicador = NULL,
   pilar = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -17,12 +17,14 @@ indc_mapa(
   zoom = FALSE,
   expand_zoom = 0.04,
   etiquetas = c("region", "repel", "texto", "ninguna"),
-  subtitulo_nombre = TRUE
+  label_indicador = c("nombre", "codigo"),
+  resaltar = NULL,
+  subtitulo_nombre = NULL
 )
 
 valor_mapa(
   edicion = NULL,
-  indicador,
+  indicador = NULL,
   pilar = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -32,7 +34,9 @@ valor_mapa(
   zoom = FALSE,
   expand_zoom = 0.04,
   etiquetas = c("region", "repel", "texto", "ninguna"),
-  subtitulo_nombre = TRUE
+  label_indicador = c("nombre", "codigo"),
+  resaltar = NULL,
+  subtitulo_nombre = NULL
 )
 }
 \arguments{
@@ -66,7 +70,11 @@ no se simplifican.}
 solo el dato sin superposiciones, \code{"texto"} el dato dentro de cada región y
 \code{"ninguna"} los omite.}
 
-\item{subtitulo_nombre}{Si es \code{FALSE}, el título usa el código del indicador.}
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
+
+\item{subtitulo_nombre}{Nombre anterior de \code{label_indicador}. Con \code{FALSE} equivale
+a \code{"codigo"}.}
 }
 \value{
 Un gráfico de ggplot2.

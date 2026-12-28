@@ -6,6 +6,7 @@
 \usage{
 general_mapa(
   edicion = NULL,
+  pilar = NULL,
   regiones = "ALL",
   usar_codigos = TRUE,
   mapa_sf = NULL,
@@ -14,12 +15,14 @@ general_mapa(
   zoom = FALSE,
   expand_zoom = 0.04,
   etiquetas = c("region", "repel", "texto", "ninguna"),
-  pilar = NULL
+  resaltar = NULL
 )
 }
 \arguments{
 \item{edicion}{Edición del INCORE, por ejemplo \code{2025}. Si se omite, se usa la
 más reciente de la base.}
+
+\item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}
 
 \item{regiones}{\code{"ALL"} para las 25 regiones, o un vector de códigos,
 nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
@@ -43,7 +46,8 @@ no se simplifican.}
 solo el dato sin superposiciones, \code{"texto"} el dato dentro de cada región y
 \code{"ninguna"} los omite.}
 
-\item{pilar}{Pilar, por código o nombre. Con \code{NULL} se usa el índice general.}
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 }
 \value{
 Un gráfico de ggplot2.

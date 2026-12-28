@@ -33,16 +33,42 @@ general_media <- function(edicion = NULL,
                           paleta_region = c("incorer", "ipe", "okabe_ito",
                                             "viridis"),
                           color_mono = "#7486EE",
-                          mostrar_leyenda = FALSE) {
-  edicion <- .una_edicion(edicion)
-  esquema <- .elegir(esquema, .esquemas)
+                          mostrar_leyenda = FALSE,
+                          resaltar = NULL) {
+
+  # ---- Validaciones ----
+  edicion       <- .una_edicion(edicion)
+  pilar         <- .pilar_o_general(pilar, usar_codigos)
+  esquema       <- .elegir(esquema, .esquemas)
   paleta_region <- .elegir(paleta_region, .paletas_discretas)
-  pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
-  df <- .datos("puntaje", edicion, pilar, "GEN", regiones, usar_codigos)
-  df$texto <- .formato_valor(df$valor, .puntaje)
-  prom <- .promedio(df, promedio_nacional, edicion, pilar, "GEN")
-  txt <- .titulo_general(pilar, edicion)
-  .g_media(df, prom$valor, prom$texto, txt$titulo, txt$subtitulo, esquema,
-           color_arriba, color_abajo, paleta_region, color_mono,
-           mostrar_leyenda)
+
+  # ---- Datos y promedio ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = edicion,
+    pilar        = pilar,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos
+  ) |>
+    dplyr::mutate(texto = .formato_valor(.data$valor, .puntaje))
+  promedio <- .promedio(df, promedio_nacional, "puntaje", edicion, pilar, "GEN")
+
+  # ---- Gráfico ----
+  textos <- .titulo_general(pilar, edicion)
+  .g_media(
+    df,
+    promedio      = promedio,
+    titulo        = textos$titulo,
+    subtitulo     = textos$subtitulo,
+    nota          = .fuente_ipe(),
+    esquema       = esquema,
+    color_arriba  = color_arriba,
+    color_abajo   = color_abajo,
+    paleta_region = paleta_region,
+    color_mono    = color_mono,
+    leyenda       = mostrar_leyenda,
+    resaltar      = resaltar,
+    usar_codigos  = usar_codigos
+  )
 }

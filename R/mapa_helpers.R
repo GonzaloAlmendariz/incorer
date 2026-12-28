@@ -24,7 +24,7 @@
 
 .g_mapa <- function(df, titulo, subtitulo, nota, paleta, limites, titulo_escala,
                     unidad, mapa_sf, simplificar, zoom, expand_zoom,
-                    etiquetas) {
+                    etiquetas, resaltar = NULL, usar_codigos = TRUE) {
   mapa <- if (is.null(mapa_sf)) incorer::peru_mapa else mapa_sf
   if (inherits(mapa, "SpatVector")) mapa <- sf::st_as_sf(mapa)
   if (!inherits(mapa, "sf") || !"region" %in% names(mapa)) {
@@ -69,6 +69,14 @@
     ggplot2::geom_sf(ggplot2::aes(fill = .data$valor), colour = "white",
                      linewidth = 0.4) +
     .escala_continua(paleta, limites, titulo_escala)
+  # El contorno de las regiones resaltadas va encima de los límites.
+  resaltadas <- .resaltadas(resaltar, con_dato$region, usar_codigos)
+  if (length(resaltadas)) {
+    p <- p + ggplot2::geom_sf(
+      data = con_dato[con_dato$region %in% resaltadas, ], fill = NA,
+      colour = .color[["magenta"]], linewidth = 0.9
+    )
+  }
   if (etiquetas != "ninguna") {
     tono <- .texto_sobre(rotulos$valor, paleta, limites)
     capa <- if (etiquetas == "region") {

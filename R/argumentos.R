@@ -87,3 +87,17 @@
   }
   c(desde, hasta)
 }
+
+# Pilar indicado o, si se omite, el índice general.
+.pilar_o_general <- function(pilar, usar_codigos = TRUE) {
+  if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
+}
+
+# `label_indicador` reúne lo que antes se pedía con tres argumentos:
+# subtitulo_nombre, facet_label_nombre y etiquetas_indicadores. Todavía funcionan.
+.elegir_label <- function(label_indicador, anterior = NULL) {
+  if (is.logical(anterior)) anterior <- if (isTRUE(anterior)) "nombre" else "codigo"
+  if (!is.null(anterior)) label_indicador <- anterior
+  if (identical(label_indicador[1], "cod")) label_indicador <- "codigo"
+  .elegir(label_indicador, c("nombre", "codigo"))
+}

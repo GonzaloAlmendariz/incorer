@@ -5,7 +5,8 @@
 #' muestra un indicador por panel, con su propia escala.
 #'
 #' @inheritParams general_dispersion_pilares
-#' @param pilar Pilar, por código o nombre.
+#' @param pilar Pilar, por código o nombre. Se puede omitir si `indicadores`
+#'   nombra los indicadores.
 #' @param jitter_height Desplazamiento sobre el eje de los datos. Con 0, cada
 #'   punto queda en su dato exacto.
 #' @param mostrar_leyenda Si es `TRUE`, muestra la leyenda cuando los colores
@@ -18,7 +19,8 @@
 #' }
 #' @export
 indc_dispersion <- function(edicion = NULL,
-                            pilar,
+                            pilar = NULL,
+                            indicadores = "ALL",
                             regiones = "ALL",
                             usar_codigos = TRUE,
                             paleta = c("incorer", "ipe", "okabe_ito",
@@ -32,23 +34,19 @@ indc_dispersion <- function(edicion = NULL,
                             jitter_height = 0,
                             mostrar_leyenda = TRUE,
                             resaltar = NULL) {
-  if (missing(pilar)) pilar <- NULL
-  edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, .paletas_discretas)
-  pilar <- .un_pilar(pilar, usar_codigos)
-  codigos <- .indicadores_pilar("ALL", pilar)
-  df <- .datos("puntaje", edicion, pilar, codigos, regiones, usar_codigos)
-  nombres <- .cortar(.nombre_indicador(codigos), 28)
-  df$categoria <- factor(nombres[match(df$ind_cod, codigos)], rev(nombres))
-  subtitulo <- paste0("Puntaje por indicador, INCORE ", edicion)
-  if (isTRUE(mostrar_promedio)) {
-    subtitulo <- paste0(subtitulo, ". Rombo: promedio de las regiones")
-  }
-  .g_puntos(df, .nombre_pilar(pilar), subtitulo, .fuente_ipe(), paleta, resaltar,
-            usar_codigos,
-            if (isTRUE(mostrar_promedio)) {
-              list(shape = promedio_shape, size = promedio_size,
-                   color = promedio_color, fill = promedio_fill)
-            },
-            jitter_width, jitter_height, mostrar_leyenda)
+  .dispersion_indicadores(
+    tipo         = "puntaje",
+    edicion      = .una_edicion(edicion),
+    pilar        = pilar,
+    indicadores  = indicadores,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    paleta       = paleta,
+    promedio     = .marca_promedio(mostrar_promedio, promedio_shape,
+                                   promedio_size, promedio_color, promedio_fill),
+    ancho        = jitter_width,
+    alto         = jitter_height,
+    leyenda      = mostrar_leyenda,
+    resaltar     = resaltar
+  )
 }

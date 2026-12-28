@@ -13,7 +13,8 @@ general_distribucion(
   jitter = FALSE,
   paleta = c("incorer", "blues", "viridis", "cividis"),
   linea_promedio = TRUE,
-  mostrar_leyenda = FALSE
+  mostrar_leyenda = FALSE,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -39,6 +40,9 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 }
 \value{
 Un gráfico de ggplot2.

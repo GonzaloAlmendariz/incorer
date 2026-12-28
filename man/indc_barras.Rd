@@ -14,7 +14,8 @@ indc_barras(
   incluir_peru = FALSE,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
   mostrar_leyenda = FALSE,
-  resaltar = NULL
+  resaltar = NULL,
+  label_indicador = c("nombre", "codigo")
 )
 
 valor_barras(
@@ -26,7 +27,7 @@ valor_barras(
   incluir_peru = FALSE,
   paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
   mostrar_leyenda = FALSE,
-  label_indicador = c("nombre", "cod"),
+  label_indicador = c("nombre", "codigo"),
   resaltar = NULL
 )
 }
@@ -58,8 +59,8 @@ distinguen categorías.}
 \item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
 demás quedan en gris.}
 
-\item{label_indicador}{\code{"nombre"} o \code{"cod"}. Determina si el título usa el
-nombre o el código del indicador.}
+\item{label_indicador}{Con \code{"nombre"}, el rótulo es el nombre del indicador, y
+con \code{"codigo"}, su código.}
 }
 \value{
 Un gráfico de ggplot2.

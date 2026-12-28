@@ -1,8 +1,7 @@
 #' @rdname indc_largo
-#' @param label_indicador `"nombre"` o `"codigo"`, para el título de los paneles.
 #' @export
 valor_largo <- function(ediciones = NULL,
-                        pilar,
+                        pilar = NULL,
                         indicadores = "ALL",
                         regiones = "ALL",
                         usar_codigos = TRUE,
@@ -11,10 +10,17 @@ valor_largo <- function(ediciones = NULL,
                         mostrar_puntos = TRUE,
                         label_indicador = c("nombre", "codigo"),
                         resaltar = NULL) {
-  if (missing(pilar)) pilar <- NULL
-  label_indicador <- .elegir(label_indicador, c("nombre", "codigo"))
-  .largo_indicadores("valor", .varias_ediciones(ediciones, 2L), pilar,
-                     indicadores, regiones, usar_codigos, facetear,
-                     label_indicador == "nombre", paleta, mostrar_puntos,
-                     resaltar)
+  .largo_indicadores(
+    tipo            = "valor",
+    ediciones       = .varias_ediciones(ediciones, minimo = 2L),
+    pilar           = pilar,
+    indicadores     = indicadores,
+    regiones        = regiones,
+    usar_codigos    = usar_codigos,
+    facetear        = facetear,
+    label_indicador = .elegir_label(label_indicador),
+    paleta          = paleta,
+    puntos          = mostrar_puntos,
+    resaltar        = resaltar
+  )
 }

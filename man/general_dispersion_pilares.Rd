@@ -17,7 +17,8 @@ general_dispersion_pilares(
   promedio_fill = "white",
   jitter_width = 0.08,
   jitter_height = 0,
-  resaltar = NULL
+  resaltar = NULL,
+  mostrar_leyenda = TRUE
 )
 }
 \arguments{
@@ -49,6 +50,9 @@ punto queda en su puntaje exacto.}
 
 \item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
 demás quedan en gris.}
+
+\item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
+distinguen categorías.}
 }
 \value{
 Un gráfico de ggplot2.

@@ -7,20 +7,7 @@
 \usage{
 indc_distribucion(
   edicion = NULL,
-  pilar,
-  indicadores = "ALL",
-  regiones = "ALL",
-  usar_codigos = TRUE,
-  tipo = c("boxplot", "violin"),
-  jitter = FALSE,
-  paleta = c("incorer", "blues", "viridis", "cividis"),
-  linea_promedio = TRUE,
-  mostrar_leyenda = FALSE
-)
-
-valor_distribucion(
-  edicion = NULL,
-  pilar,
+  pilar = NULL,
   indicadores = "ALL",
   regiones = "ALL",
   usar_codigos = TRUE,
@@ -29,7 +16,22 @@ valor_distribucion(
   paleta = c("incorer", "blues", "viridis", "cividis"),
   linea_promedio = TRUE,
   mostrar_leyenda = FALSE,
-  incluir_peru = FALSE
+  resaltar = NULL
+)
+
+valor_distribucion(
+  edicion = NULL,
+  pilar = NULL,
+  indicadores = "ALL",
+  regiones = "ALL",
+  usar_codigos = TRUE,
+  tipo = c("boxplot", "violin"),
+  jitter = FALSE,
+  paleta = c("incorer", "blues", "viridis", "cividis"),
+  linea_promedio = TRUE,
+  mostrar_leyenda = FALSE,
+  incluir_peru = FALSE,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -57,6 +59,9 @@ nombres y grupos. Un guion delante excluye: \code{c("gr_costa", "-Lima*")}. Ver
 
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 
 \item{incluir_peru}{Si es \code{TRUE}, agrega el dato nacional a la distribución.}
 }

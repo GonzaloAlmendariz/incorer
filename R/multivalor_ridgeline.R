@@ -13,8 +13,8 @@
 #' valor_ridgeline("EDU2", 2016:2025)
 #' }
 #' @export
-valor_ridgeline <- function(indicador,
-                            ediciones,
+valor_ridgeline <- function(indicador = NULL,
+                            ediciones = NULL,
                             regiones = "ALL",
                             usar_codigos = TRUE,
                             incluir_peru = FALSE,
@@ -23,28 +23,40 @@ valor_ridgeline <- function(indicador,
                             scale = 1.1,
                             rel_min_height = 0.001,
                             mostrar_leyenda = FALSE) {
+
+  # ---- Validaciones ----
   .requiere("ggridges", "dibujar curvas por edición")
-  if (missing(indicador)) indicador <- NULL
-  paleta <- .elegir(paleta, .paletas_discretas)
-  ediciones <- .varias_ediciones(ediciones, 2L)
-  ind <- .un_indicador(indicador, usar_codigos)
-  df <- .un_valor(.datos("valor", ediciones, NULL, ind, regiones, usar_codigos,
-                         incluir_peru))
-  casos <- table(df$edicion)
-  suficientes <- names(casos)[casos >= 3]
-  if (!length(suficientes)) {
+  ind       <- .un_indicador(indicador, usar_codigos)
+  ediciones <- .varias_ediciones(ediciones, minimo = 2L)
+  paleta    <- .elegir(paleta, .paletas_discretas)
+
+  # ---- Datos: las ediciones con al menos tres regiones ----
+  df <- .datos(
+    tipo         = "valor",
+    ediciones    = ediciones,
+    indicador    = ind,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  ) |>
+    .un_valor() |>
+    dplyr::filter(dplyr::n() >= 3, .by = "edicion") |>
+    dplyr::mutate(edicion_f = factor(.data$edicion))
+  if (!nrow(df)) {
     stop("Se necesitan al menos tres regiones con datos por edición.",
          call. = FALSE)
   }
-  df <- df[df$edicion %in% suficientes, ]
-  df$edicion_f <- factor(df$edicion)
+
+  # ---- Colores: con la paleta "incorer" se destaca la última edición ----
   niveles <- levels(df$edicion_f)
   colores <- if (paleta == "incorer") {
     c(rep("#DDE2FC", length(niveles) - 1), .color[["azul"]])
   } else {
     .colores_discretos(length(niveles), paleta)
   }
+  con_leyenda <- isTRUE(mostrar_leyenda) && paleta != "incorer"
 
+  # ---- Gráfico ----
   ggplot2::ggplot(df, ggplot2::aes(.data$valor, .data$edicion_f,
                                    fill = .data$edicion_f)) +
     ggridges::geom_density_ridges(
@@ -55,13 +67,12 @@ valor_ridgeline <- function(indicador,
                                name = "Edición") +
     ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = c(0.1, 1.2))) +
     ggplot2::labs(
-      title = .cortar(.nombre_indicador(ind), 60),
+      title    = .cortar(.nombre_indicador(ind), 60),
       subtitle = .cortar(paste0(.unidad_de(df), ", ",
                                 .con_edicion(as.integer(niveles)))),
-      x = NULL, y = NULL, caption = .nota_fuente(df)
+      x = NULL, y = NULL,
+      caption  = .nota_fuente(df)
     ) +
     tema_incore() +
-    ggplot2::theme(legend.position = if (
-      isTRUE(mostrar_leyenda) && paleta != "incorer"
-    ) "top" else "none")
+    ggplot2::theme(legend.position = if (con_leyenda) "top" else "none")
 }

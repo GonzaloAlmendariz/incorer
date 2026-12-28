@@ -1,5 +1,6 @@
 .g_cambio <- function(df, ediciones, titulo, subtitulo, nota, eje, unidad,
-                      sentido = 1, limites = NULL) {
+                      sentido = 1, limites = NULL, resaltar = NULL,
+                      usar_codigos = TRUE) {
   tabla <- tidyr::pivot_wider(df[c("region", "edicion", "valor")],
                               names_from = "edicion", values_from = "valor")
   names(tabla) <- c("region", "inicio", "fin")[
@@ -31,6 +32,8 @@
     limites <- .limites_puntaje(c(tabla$inicio, tabla$fin), aire = 0.2)
   }
   tabla$borde <- pmax(tabla$inicio, tabla$fin)
+  resaltadas <- .resaltadas(resaltar, levels(tabla$region), usar_codigos)
+  tabla$frente <- !length(resaltadas) | tabla$region %in% resaltadas
   colores <- c(Mejora = .color[["petroleo"]], `Sin cambio` = .color[["tinta2"]],
                Retroceso = .color[["magenta"]])
 
@@ -38,13 +41,17 @@
                                       colour = .data$efecto)) +
     ggplot2::geom_segment(
       ggplot2::aes(x = .data$inicio, xend = .data$fin, yend = .data$region),
-      linewidth = 1.1
+      linewidth = 1.1, alpha = .opacidad(tabla$frente)
     ) +
     ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.6, shape = 21,
-                        fill = "white", stroke = 1) +
-    ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4) +
+                        fill = "white", stroke = 1,
+                        alpha = .opacidad(tabla$frente)) +
+    ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4,
+                        alpha = .opacidad(tabla$frente)) +
     .g_texto_dentro(
-      ggplot2::aes(.data$borde, label = .data$texto), hjust = -0.4,
+      ggplot2::aes(.data$borde, label = .data$texto,
+                   fontface = .letra_resaltada(.data$region, resaltadas)),
+      hjust = -0.4,
       size = 3.2, colour = .color[["tinta"]], show.legend = FALSE
     ) +
     ggplot2::scale_colour_manual(values = colores, name = NULL,
@@ -95,44 +102,121 @@ NULL
 
 #' @rdname cambio
 #' @export
-general_cambio <- function(desde, hasta = NULL, pilar = NULL, regiones = "ALL",
-                           usar_codigos = TRUE, incluir_peru = FALSE) {
+general_cambio <- function(desde,
+                           hasta = NULL,
+                           pilar = NULL,
+                           regiones = "ALL",
+                           usar_codigos = TRUE,
+                           incluir_peru = FALSE,
+                           resaltar = NULL) {
+
+  # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
-  pilar <- if (is.null(pilar)) "GEN" else .un_pilar(pilar, usar_codigos)
-  df <- .datos("puntaje", ediciones, pilar, "GEN", regiones, usar_codigos,
-               incluir_peru)
-  general <- pilar == "GEN"
-  .g_cambio(df, ediciones, .nombre_pilar(pilar),
-            if (general) "Puntaje general" else "Puntaje del pilar",
-            .fuente_ipe(), "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
+  pilar     <- .pilar_o_general(pilar, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = ediciones,
+    pilar        = pilar,
+    indicador    = "GEN",
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  )
+
+  # ---- Gráfico ----
+  .g_cambio(
+    df,
+    ediciones    = ediciones,
+    titulo       = .nombre_pilar(pilar),
+    subtitulo    = if (pilar == "GEN") "Puntaje general" else "Puntaje del pilar",
+    nota         = .fuente_ipe(),
+    eje          = .eje_puntaje,
+    unidad       = .puntaje,
+    limites      = c(0, 10),
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos
+  )
 }
 
 #' @rdname cambio
 #' @export
-indc_cambio <- function(desde, hasta = NULL, indicador, regiones = "ALL",
-                        usar_codigos = TRUE, incluir_peru = FALSE) {
+indc_cambio <- function(desde,
+                        hasta = NULL,
+                        indicador = NULL,
+                        regiones = "ALL",
+                        usar_codigos = TRUE,
+                        incluir_peru = FALSE,
+                        resaltar = NULL) {
+
+  # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
-  if (missing(indicador)) indicador <- NULL
-  ind <- .un_indicador(indicador, usar_codigos)
-  df <- .datos("puntaje", ediciones, .pilares, ind, regiones, usar_codigos,
-               incluir_peru)
-  .g_cambio(df, ediciones, .nombre_indicador(ind), "Puntaje del indicador",
-            .fuente_ipe(), "Puntaje (0 a 10)", .puntaje, limites = c(0, 10))
+  ind       <- .un_indicador(indicador, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = "puntaje",
+    ediciones    = ediciones,
+    pilar        = .pilares,
+    indicador    = ind,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  )
+
+  # ---- Gráfico ----
+  .g_cambio(
+    df,
+    ediciones    = ediciones,
+    titulo       = .nombre_indicador(ind),
+    subtitulo    = "Puntaje del indicador",
+    nota         = .fuente_ipe(),
+    eje          = .eje_puntaje,
+    unidad       = .puntaje,
+    limites      = c(0, 10),
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos
+  )
 }
 
 #' @rdname cambio
 #' @export
-valor_cambio <- function(desde, hasta = NULL, indicador, regiones = "ALL",
-                         usar_codigos = TRUE, incluir_peru = FALSE) {
+valor_cambio <- function(desde,
+                         hasta = NULL,
+                         indicador = NULL,
+                         regiones = "ALL",
+                         usar_codigos = TRUE,
+                         incluir_peru = FALSE,
+                         resaltar = NULL) {
+
+  # ---- Validaciones ----
   ediciones <- .dos_ediciones(desde, hasta)
-  if (missing(indicador)) indicador <- NULL
-  ind <- .un_indicador(indicador, usar_codigos)
-  df <- .datos("valor", ediciones, .pilares, ind, regiones, usar_codigos,
-               incluir_peru)
-  escala <- .calcular_escala(.puntaje_y_valor(ediciones))
-  pendiente <- escala$pendiente[escala$ind_cod == ind]
-  sentido <- if (length(pendiente)) sign(pendiente[1]) else 1
+  ind       <- .un_indicador(indicador, usar_codigos)
+
+  # ---- Datos ----
+  df <- .datos(
+    tipo         = "valor",
+    ediciones    = ediciones,
+    pilar        = .pilares,
+    indicador    = ind,
+    regiones     = regiones,
+    usar_codigos = usar_codigos,
+    incluir_peru = incluir_peru
+  )
   unidad <- .unidad_de(df)
-  .g_cambio(df, ediciones, .nombre_indicador(ind), unidad, .nota_fuente(df),
-            .cortar(.unidad_corta(unidad), 60), unidad, sentido)
+
+  # ---- Gráfico ----
+  .g_cambio(
+    df,
+    ediciones    = ediciones,
+    titulo       = .nombre_indicador(ind),
+    subtitulo    = unidad,
+    nota         = .nota_fuente(df),
+    eje          = .cortar(.unidad_corta(unidad), 60),
+    unidad       = unidad,
+    sentido      = .sentido_indicador(ind, ediciones),
+    resaltar     = resaltar,
+    usar_codigos = usar_codigos
+  )
 }

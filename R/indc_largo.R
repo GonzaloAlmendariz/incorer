@@ -13,8 +13,8 @@
 #' @param facetear Si es `FALSE`, los indicadores comparten un panel y se
 #'   distinguen por el tipo de línea. `valor_largo()` solo lo permite si los
 #'   indicadores tienen la misma unidad.
-#' @param facet_label_nombre Si es `FALSE`, los paneles llevan el código del
-#'   indicador.
+#' @param facet_label_nombre Nombre anterior de `label_indicador`. Con `FALSE`
+#'   equivale a `"codigo"`.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
@@ -24,17 +24,27 @@
 #' }
 #' @export
 indc_largo <- function(ediciones = NULL,
-                       pilar,
+                       pilar = NULL,
                        indicadores = "ALL",
                        regiones = "ALL",
                        usar_codigos = TRUE,
                        facetear = TRUE,
-                       facet_label_nombre = TRUE,
+                       label_indicador = c("nombre", "codigo"),
                        paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
                        mostrar_puntos = TRUE,
-                       resaltar = NULL) {
-  if (missing(pilar)) pilar <- NULL
-  .largo_indicadores("puntaje", .varias_ediciones(ediciones, 2L), pilar,
-                     indicadores, regiones, usar_codigos, facetear,
-                     facet_label_nombre, paleta, mostrar_puntos, resaltar)
+                       resaltar = NULL,
+                       facet_label_nombre = NULL) {
+  .largo_indicadores(
+    tipo            = "puntaje",
+    ediciones       = .varias_ediciones(ediciones, minimo = 2L),
+    pilar           = pilar,
+    indicadores     = indicadores,
+    regiones        = regiones,
+    usar_codigos    = usar_codigos,
+    facetear        = facetear,
+    label_indicador = .elegir_label(label_indicador, facet_label_nombre),
+    paleta          = paleta,
+    puntos          = mostrar_puntos,
+    resaltar        = resaltar
+  )
 }

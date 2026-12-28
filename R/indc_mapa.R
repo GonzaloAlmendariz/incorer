@@ -7,7 +7,8 @@
 #' @param indicador Indicador, por código, número o nombre.
 #' @param pilar Opcional. Si se indica, se comprueba que el indicador pertenece
 #'   a ese pilar.
-#' @param subtitulo_nombre Si es `FALSE`, el título usa el código del indicador.
+#' @param subtitulo_nombre Nombre anterior de `label_indicador`. Con `FALSE` equivale
+#'   a `"codigo"`.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
@@ -16,7 +17,7 @@
 #' }
 #' @export
 indc_mapa <- function(edicion = NULL,
-                      indicador,
+                      indicador = NULL,
                       pilar = NULL,
                       regiones = "ALL",
                       usar_codigos = TRUE,
@@ -27,9 +28,23 @@ indc_mapa <- function(edicion = NULL,
                       zoom = FALSE,
                       expand_zoom = 0.04,
                       etiquetas = c("region", "repel", "texto", "ninguna"),
-                      subtitulo_nombre = TRUE) {
-  if (missing(indicador)) indicador <- NULL
-  .mapa_indicador("puntaje", .una_edicion(edicion), indicador, pilar, regiones,
-                  usar_codigos, mapa_sf, paleta, simplificar, zoom, expand_zoom,
-                  etiquetas, subtitulo_nombre)
+                      label_indicador = c("nombre", "codigo"),
+                      resaltar = NULL,
+                      subtitulo_nombre = NULL) {
+  .mapa_indicador(
+    tipo            = "puntaje",
+    edicion         = .una_edicion(edicion),
+    indicador       = indicador,
+    pilar           = pilar,
+    regiones        = regiones,
+    usar_codigos    = usar_codigos,
+    mapa_sf         = mapa_sf,
+    paleta          = paleta,
+    simplificar     = simplificar,
+    zoom            = zoom,
+    expand_zoom     = expand_zoom,
+    etiquetas       = etiquetas,
+    label_indicador = .elegir_label(label_indicador, subtitulo_nombre),
+    resaltar        = resaltar
+  )
 }

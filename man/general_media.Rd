@@ -15,7 +15,8 @@ general_media(
   color_abajo = "#A0134F",
   paleta_region = c("incorer", "ipe", "okabe_ito", "viridis"),
   color_mono = "#7486EE",
-  mostrar_leyenda = FALSE
+  mostrar_leyenda = FALSE,
+  resaltar = NULL
 )
 }
 \arguments{
@@ -47,6 +48,9 @@ debajo del promedio.}
 
 \item{mostrar_leyenda}{Si es \code{TRUE}, muestra la leyenda cuando los colores
 distinguen categorías.}
+
+\item{resaltar}{Regiones que se destacan, por código, nombre o grupo. Las
+demás quedan en gris.}
 }
 \value{
 Un gráfico de ggplot2.

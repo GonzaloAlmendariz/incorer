@@ -24,22 +24,29 @@ general_radar <- function(edicion = NULL,
                           paleta = c("incorer", "ipe", "okabe_ito", "viridis"),
                           mostrar_puntos = TRUE,
                           etiquetas_pilares = c("corto", "largo")) {
-  edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, .paletas_discretas)
+
+  # ---- Validaciones ----
+  edicion           <- .una_edicion(edicion)
+  paleta            <- .elegir(paleta, .paletas_discretas)
   etiquetas_pilares <- .elegir(etiquetas_pilares, c("corto", "largo"))
-  auto <- is.null(regiones) || identical(regiones, "AUTO3")
-  df <- .datos("puntaje", edicion, .pilares, "GEN",
-               if (auto) "ALL" else regiones, usar_codigos)
-  df$eje <- df$pilar_cod
-  if (auto) {
-    elegidas <- .auto3(df)
-    df <- df[df$region %in% elegidas, ]
-    df <- df[order(match(df$region, elegidas)), ]
-  }
+
+  # ---- Datos: un puntaje por región y pilar ----
+  df <- .datos_radar(edicion, .pilares, "GEN", regiones, usar_codigos) |>
+    dplyr::mutate(eje = .data$pilar_cod)
+
+  # ---- Rótulos de los ejes ----
   nombres <- .nombre_pilar(.pilares)
   if (etiquetas_pilares == "corto") nombres <- .cortar(nombres, 10)
-  .g_radar(df, stats::setNames(nombres, .pilares),
-           "Índice de Competitividad Regional",
-           paste0("Puntaje por pilar (0 a 10), INCORE ", edicion),
-           paleta, alpha, mostrar_puntos, max_regiones)
+
+  # ---- Gráfico ----
+  .g_radar(
+    df,
+    ejes         = stats::setNames(nombres, .pilares),
+    titulo       = .nombre_pilar("GEN"),
+    subtitulo    = paste0("Puntaje por pilar (0 a 10), INCORE ", edicion),
+    paleta       = paleta,
+    alpha        = alpha,
+    puntos       = mostrar_puntos,
+    max_regiones = max_regiones
+  )
 }

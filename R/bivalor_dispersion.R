@@ -8,22 +8,21 @@
 #' @param paleta Con `"incorer"` y `"mono"` se usa un solo color y cada punto
 #'   lleva el nombre de la región. Las demás asignan un color a cada una.
 #' @param color_mono Color de la paleta `"mono"`.
-#' @param modo `"resaltar"` destaca las regiones de `highlight_regiones` y deja
-#'   las demás en gris.
-#' @param highlight_regiones Regiones que se destacan, por código, nombre o
-#'   grupo. Si se indican, no hace falta cambiar `modo`.
+#' @param modo Ya no hace falta: basta con `resaltar`. Con `"resaltar"`, se comprueba
+#'   que haya alguna región destacada.
+#' @param highlight_regiones Nombre anterior de `resaltar`.
 #' @param highlight_color Color de las regiones destacadas.
 #' @return Un gráfico de ggplot2.
 #' @examples
 #' \dontrun{
 #' bivalor_dispersion(2025, "INF1", "SAL1")
 #' bivalor_dispersion(2025, "INF1", "SAL1",
-#'                    highlight_regiones = c("Loreto", "Puno"))
+#'                    resaltar = c("Loreto", "Puno"))
 #' }
 #' @export
 bivalor_dispersion <- function(edicion = NULL,
-                               ind_x,
-                               ind_y,
+                               ind_x = NULL,
+                               ind_y = NULL,
                                regiones = "ALL",
                                usar_codigos = TRUE,
                                incluir_peru = FALSE,
@@ -33,33 +32,40 @@ bivalor_dispersion <- function(edicion = NULL,
                                modo = c("normal", "resaltar"),
                                highlight_regiones = character(0),
                                highlight_color = "#A0134F",
-                               mostrar_leyenda = TRUE) {
-  if (missing(ind_x)) ind_x <- NULL
-  if (missing(ind_y)) ind_y <- NULL
+                               mostrar_leyenda = TRUE,
+                               resaltar = NULL) {
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
-  paleta <- .elegir(paleta, c(.paletas_discretas, "mono"))
-  modo <- .elegir(modo, c("normal", "resaltar"))
+  paleta  <- .elegir(paleta, c(.paletas_discretas, "mono"))
+  modo    <- .elegir(modo, c("normal", "resaltar"))
+  if (is.null(resaltar)) resaltar <- highlight_regiones
+
+  # ---- Datos: una fila por región con los dos indicadores ----
   par <- .par_indicadores(edicion, ind_x, ind_y, regiones, usar_codigos,
                           incluir_peru)
-  en_x <- par$datos[par$datos$ind_cod == par$x, ]
-  en_y <- par$datos[par$datos$ind_cod == par$y, ]
-  df <- tibble::tibble(region = en_x$region, x = en_x$valor,
-                       y = en_y$valor[match(en_x$region, en_y$region)])
-  df <- df[stats::complete.cases(df), ]
+  en_x <- dplyr::filter(par$datos, .data$ind_cod == par$x)
+  en_y <- dplyr::filter(par$datos, .data$ind_cod == par$y)
+  df <- dplyr::inner_join(
+    dplyr::select(en_x, "region", x = "valor"),
+    dplyr::select(en_y, "region", y = "valor"),
+    by = "region"
+  ) |>
+    dplyr::filter(!is.na(.data$x), !is.na(.data$y))
   if (!nrow(df)) {
     stop("Ninguna región tiene datos en los dos indicadores.", call. = FALSE)
   }
 
-  resaltadas <- .resaltadas(highlight_regiones, df$region, usar_codigos)
+  # ---- Regiones resaltadas ----
+  resaltadas <- .resaltadas(resaltar, df$region, usar_codigos)
   if (modo == "resaltar" && !length(resaltadas)) {
-    stop("Indica en `highlight_regiones` qué regiones se destacan.",
-         call. = FALSE)
+    stop("Indica en `resaltar` qué regiones se destacan.", call. = FALSE)
   }
-  un_color <- length(resaltadas) || paleta %in% c("incorer", "mono")
-  df$frente <- if (length(resaltadas)) df$region %in% resaltadas else TRUE
+  df$frente <- !length(resaltadas) | df$region %in% resaltadas
 
+  # ---- Puntos: un solo color con nombres, o un color por región ----
   p <- ggplot2::ggplot(df, ggplot2::aes(.data$x, .data$y))
-  if (un_color) {
+  if (length(resaltadas) || paleta %in% c("incorer", "mono")) {
     color <- if (length(resaltadas)) {
       highlight_color
     } else if (paleta == "mono") {
@@ -90,18 +96,22 @@ bivalor_dispersion <- function(edicion = NULL,
         name = NULL, guide = if (isTRUE(mostrar_leyenda)) "legend" else "none"
       )
   }
+
+  # ---- Textos ----
   nombres <- .nombre_indicador(c(par$x, par$y))
-  eje <- function(i, d) {
-    .cortar(paste0(nombres[i], " (", .minuscula(.unidad_corta(.unidad_de(d))),
-                   ")"), 70)
+  eje <- function(i, datos) {
+    unidad <- .minuscula(.unidad_corta(.unidad_de(datos)))
+    .cortar(paste0(nombres[i], " (", unidad, ")"), 70)
   }
   p +
     ggplot2::scale_x_continuous(labels = .marca_eje) +
     ggplot2::scale_y_continuous(labels = .marca_eje) +
     ggplot2::labs(
-      title = .cortar(paste(nombres[1], "y", .minuscula(nombres[2])), 60),
+      title    = .cortar(paste(nombres[1], "y", .minuscula(nombres[2])), 60),
       subtitle = paste0("Un punto por región, INCORE ", edicion),
-      x = eje(1, en_x), y = eje(2, en_y), caption = .nota_fuente(par$datos)
+      x        = eje(1, en_x),
+      y        = eje(2, en_y),
+      caption  = .nota_fuente(par$datos)
     ) +
     tema_incore()
 }
