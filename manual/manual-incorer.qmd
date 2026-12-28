@@ -911,6 +911,8 @@ valor_mapa(2025, "INF7", paleta = "viridis")
 
 Los gráficos son objetos de ggplot2 y se modifican con sus funciones. `tema_incore()` aplica el estilo del paquete a otros gráficos.
 
+Cada gráfico lleva un texto alternativo con su tipo, su título y las regiones con el dato más alto y más bajo. Quarto y R Markdown lo incluyen en las páginas web, para los lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
+
 ```{r}
 #| fig-cap: "Gráfico con título propio"
 #| fig-height: 4.4

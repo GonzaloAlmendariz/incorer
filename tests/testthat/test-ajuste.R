@@ -126,3 +126,17 @@ test_that("un gráfico con muchos paneles avisa si falta alto", {
   expect_no_message(.en_archivo(g, 7, 8))
   expect_no_message(.en_archivo(general_barras(2025), 4, 3))
 })
+
+test_that("los gráficos llevan un texto alternativo que se puede reemplazar", {
+  usar_base_sintetica()
+  datos <- general_tabla(2025)
+  alto  <- datos$region[which.max(datos$puntaje_2025)]
+  texto <- ggplot2::get_alt_text(general_barras(2025))
+  expect_match(texto, "^Barras: .*INCORE 2025")
+  expect_match(texto, paste0("Dato más alto: ", alto), fixed = TRUE)
+  expect_match(ggplot2::get_alt_text(valor_mapa(2025, "SAL2")), "^Mapa: Anemia infantil")
+  expect_match(ggplot2::get_alt_text(general_barras(2025) + ggplot2::labs(title = "Otro")),
+               "^Barras: Otro")
+  expect_equal(ggplot2::get_alt_text(general_barras(2025) + ggplot2::labs(alt = "Propio")),
+               "Propio")
+})
