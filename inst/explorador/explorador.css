@@ -111,7 +111,8 @@ select:hover { border-color: var(--linea-control); }
 /* Secciones: se separan con una línea y espacio, sin fondo ni marco */
 .tarjeta { min-width: 0; padding: var(--e-3) 0 0; border-top: 1px solid var(--linea-fuerte); }
 .tarjeta > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--e-4); min-height: 32px; margin-bottom: var(--e-3); }
-.tarjeta > header .boton { min-height: max(32px, var(--alto-compacto)); margin-right: calc(var(--e-3) * -1); }
+.tarjeta > header .boton { min-height: max(32px, var(--alto-compacto)); }
+.tarjeta > header .boton.es-icono { margin-right: calc(var(--e-3) * -1); }
 .al-lado { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
 /* Un subtítulo largo se parte en líneas sin bajar los botones a otra fila */
 .tarjeta > header > div:first-child:not(.al-lado) { flex: 1 1 0; min-width: 62%; }
@@ -482,7 +483,7 @@ tbody th a:hover { color: var(--dato-fuerte); }
 .region-relacion .campo { display: grid; gap: var(--e-1); }
 /* El gráfico y su eje siguen a la vista al recorrer la columna de al lado */
 .rejilla-relacion > .tarjeta:first-child { position: sticky; top: calc(var(--alto-cabecera, 64px) + var(--e-4)); align-self: start; }
-.g-dispersion { height: clamp(420px, calc(100vh - 260px), 720px); }
+.g-dispersion { height: clamp(420px, calc(100vh - 292px), 720px); }
 .eje-correlacion { position: relative; display: flex; justify-content: space-between; margin: var(--e-4) 0 var(--e-3); padding-top: 14px; font-size: var(--t-nota); color: var(--tinta-3); }
 .eje-correlacion::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: var(--dato-fondo); }
 .eje-correlacion i { position: absolute; top: 0; height: 8px; background: var(--dato); }
@@ -739,6 +740,7 @@ tbody th a:hover { color: var(--dato-fuerte); }
 @media (max-width: 1000px) { .lista-pilares { grid-template-columns: minmax(0, 1fr); } h1 .es-completa { display: none; } h1 .es-breve { display: inline; } }
 @media (max-width: 960px) { .menu, .cabecera { gap: 4px; } .grupo-menu { gap: 0; } .menu a { padding: 0 4px; font-size: 13px; font-stretch: 78%; } }
 @media (max-width: 1000px) { .pestanas { display: none; } .pestanas-breve { display: flex; } }
+@media (max-width: 385px) { .fuente { gap: 4px; font-size: var(--t-nota); } .fuente i { padding: 0 5px; } }
 @media (max-width: 430px) { .fuente { white-space: nowrap; } .fuente .es-prescindible { display: none; } }
 @media (max-width: 1000px) { .fuente .es-completa { display: none; } .fuente .es-breve { display: inline; text-decoration: none; } }
 
