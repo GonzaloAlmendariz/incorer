@@ -48,6 +48,7 @@ IncoreR Web, además:
   indicadores que se correlacionan de forma negativa con el puntaje general.
 * "Relación" muestra la correlación de Spearman junto a la de Pearson.
 * "Relación" permite elegir la región y muestra la estimación de la recta para ella.
+* En "Comparación", las regiones con casi el mismo puntaje en un pilar ya no se tapan.
 * "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
   de los indicadores.
 

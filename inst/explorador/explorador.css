@@ -218,7 +218,7 @@ svg text { font: 500 12px var(--letra); }
 .cursor.es-visible, .cursor-punto.es-visible { opacity: 1; }
 .rango { stroke: #d9ccd3; stroke-width: 6; stroke-linecap: round; }
 .promedio { stroke: var(--tinta-2); stroke-width: 2; }
-.punto-perfil { stroke: var(--superficie); stroke-width: 2; transition: cx var(--m-panel) var(--curva-entra); }
+.punto-perfil { stroke: var(--superficie); stroke-width: 2; transition: cx var(--m-panel) var(--curva-entra), cy var(--m-panel) var(--curva-entra); }
 .recta { stroke: var(--linea-control); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .punto { cursor: pointer; }
 .punto .zona { fill: transparent; }
