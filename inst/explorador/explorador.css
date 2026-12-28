@@ -836,6 +836,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .puntaje .barra-dato { display: none; }
   .resultado { position: static; order: -1; grid-area: auto; }
   .marcador { position: sticky; top: 56px; z-index: 5; display: flex; justify-content: space-between; gap: var(--e-3); margin: var(--e-3) calc(var(--e-4) * -1) 0; padding: var(--e-3) var(--e-4); background: var(--lila); color: var(--tinta-2); font-size: var(--t-cuerpo); }
+  .marcador + .controles { margin-top: var(--e-3); }
   .controles > li { grid-template-columns: minmax(0, 1fr) 44px auto; gap: 2px var(--e-1); }
   .controles .deslizador, .controles .efecto { grid-column: 1 / -1; }
   .controles .nombre { grid-column: 1; grid-row: 1; }
