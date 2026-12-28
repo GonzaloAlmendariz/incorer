@@ -101,6 +101,7 @@ Correcciones:
   la base.
 * En un mapa de menos de 4 pulgadas de alto, como los de un documento de Quarto en PDF, la
   escala de color cubría parte de Loreto.
+* Una tabla con `gt = TRUE` impedía generar un documento de Quarto en el formato Typst.
 * `informe_region()` e `informe_edicion()` se pueden usar dentro de un documento de Quarto o R
   Markdown, por ejemplo para generar los informes de varias regiones.
 * `incore_actualizar()` borraba la copia guardada antes de descargar la nueva. Ahora la

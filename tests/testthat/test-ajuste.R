@@ -154,3 +154,19 @@ test_that("en un mapa pequeño, la escala de color deja libre el norte del país
   expect_equal(ancho(c(8, 7)), 120)
   expect_equal(ancho(c(5.5, 3.5)), 120 * 3.5 / 4.8)
 })
+
+test_that("las tablas con formato no llevan pesos numéricos en Typst", {
+  skip_if_not_installed("gt")
+  skip_if_not_installed("knitr")
+  usar_base_sintetica()
+  previo <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = previo))
+  withr::local_options(knitr.in.progress = TRUE)
+  pesos <- function(formato) {
+    knitr::opts_knit$set(rmarkdown.pandoc.to = formato)
+    estilos <- general_tabla(2025, gt = TRUE)[["_styles"]]$styles
+    unlist(lapply(estilos, function(x) x$cell_text$weight))
+  }
+  expect_true(is.numeric(pesos("html")))
+  expect_setequal(pesos("typst"), c("bold", "normal"))
+})
