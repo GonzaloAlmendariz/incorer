@@ -47,6 +47,7 @@
 #'   (INCORE) 2021*, p. 15, sobre la metodología y las ediciones anteriores.
 #' @return La base en uso: una dirección, una ruta o un data frame. Si se cambió
 #'   la base, el resultado es invisible.
+#' @family base
 #' @examples
 #' incore_base()
 #'
@@ -71,7 +72,8 @@ incore_base <- function(base = NULL) {
     if (!.es_url(base) && !file.exists(base)) {
       stop("No existe el archivo '", base, "'.", call. = FALSE)
     }
-    nueva <- base
+    # Con la ruta completa, la base se encuentra aunque cambie la carpeta de trabajo.
+    nueva <- if (.es_url(base)) base else normalizePath(base, winslash = "/")
   }
   anterior <- .incorer$base
   .incorer$base <- nueva
@@ -95,6 +97,7 @@ incore_base <- function(base = NULL) {
 #' la copia anterior se conserva. Un archivo del equipo no se descarga: se lee de nuevo.
 #'
 #' @return `TRUE`, de forma invisible.
+#' @family base
 #' @examples
 #' \dontrun{
 #' incore_actualizar()

@@ -9,6 +9,7 @@
 #'   agrega los nuevos y actualiza los que tengan el mismo nombre.
 #' @return `incorer_get_region_groups()` devuelve la lista de grupos.
 #'   `incorer_set_region_groups()` devuelve `TRUE`, de forma invisible.
+#' @family regiones
 #' @examples
 #' names(incorer_get_region_groups())
 #'
@@ -47,6 +48,7 @@ incorer_get_region_groups <- function() .incorer$grupos
 #'   se excluye: `c("gr_costa", "-Lima*")`.
 #' @param usar_codigos Si es `FALSE`, solo se aceptan nombres y grupos.
 #' @return Un vector con los nombres de las regiones, o `"ALL"`.
+#' @family regiones
 #' @examples
 #' resolver_regiones_grupos(c("gr_costa", "-Lima*", "CUS"))
 #' @export

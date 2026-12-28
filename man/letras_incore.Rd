@@ -32,3 +32,8 @@ ggplot2::ggsave("puntajes.png", grafico, width = 8, height = 6)
 letras_incore(FALSE)
 }
 }
+\seealso{
+Otras funciones del aspecto de los gráficos:
+\code{\link[=tema_incore]{tema_incore()}}
+}
+\concept{aspecto}

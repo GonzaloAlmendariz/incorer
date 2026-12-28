@@ -35,4 +35,11 @@ ggplot2::ggsave("cusco.png", ficha, width = 10, height = 8.6)
 }
 \seealso{
 \code{\link[=informe_region]{informe_region()}} para el detalle de los 42 indicadores.
+
+Otras funciones sobre una región o una edición:
+\code{\link[=informe_edicion]{informe_edicion()}},
+\code{\link[=informe_region]{informe_region()}},
+\code{\link[=regiones_similares]{regiones_similares()}},
+\code{\link[=simular_puntaje]{simular_puntaje()}}
 }
+\concept{region}

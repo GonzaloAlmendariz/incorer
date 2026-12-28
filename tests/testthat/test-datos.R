@@ -116,6 +116,27 @@ test_that("la opción incorer.base fija la base inicial", {
   expect_equal(max(general_tabla()$puntaje_2027), max(general_tabla(2027)$puntaje_2027))
 })
 
+test_that("una ruta relativa sirve aunque cambie la carpeta de trabajo", {
+  skip_if_not_installed("writexl")
+  withr::defer(incore_base("inicial"))
+  carpeta <- withr::local_tempdir()
+  otra    <- withr::local_tempdir()
+  withr::local_dir(carpeta)
+  writexl::write_xlsx(base_sintetica(2024:2025), "base año.xlsx")
+  incore_base("base año.xlsx")
+  withr::with_dir(otra, expect_equal(nrow(general_tabla(2025)), 25L))
+  withr::with_dir(otra, expect_equal(incore_base(),
+                                     normalizePath(file.path(carpeta, "base año.xlsx"),
+                                                   winslash = "/")))
+
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  incore_base("inicial")
+  withr::local_options(incorer.base = "base año.xlsx")
+  informe_region("Puno", 2025, archivo = "puno.html", abrir = FALSE)
+  expect_true(file.exists("puno.html"))
+})
+
 test_that("la cita no necesita descargar la base", {
   incore_base("inicial")
   withr::local_options(incorer.cache = withr::local_tempdir())

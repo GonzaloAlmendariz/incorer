@@ -49,3 +49,17 @@ muestra los seis pilares de una edición.
 ind_tabla(2025, modo = "pilares", gt = TRUE)
 }
 }
+\seealso{
+Otras funciones de un indicador:
+\code{\link[=indc_barras]{indc_barras()}},
+\code{\link[=indc_dispersion]{indc_dispersion()}},
+\code{\link[=indc_distribucion]{indc_distribucion()}},
+\code{\link[=indc_heatmap]{indc_heatmap()}},
+\code{\link[=indc_largo]{indc_largo()}},
+\code{\link[=indc_mapa]{indc_mapa()}},
+\code{\link[=indc_media]{indc_media()}},
+\code{\link[=indc_radar]{indc_radar()}},
+\code{\link[=indc_tabla]{indc_tabla()}},
+\code{\link[=valor_ridgeline]{valor_ridgeline()}}
+}
+\concept{indicador}

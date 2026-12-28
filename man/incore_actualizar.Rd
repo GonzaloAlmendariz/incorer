@@ -20,3 +20,16 @@ la copia anterior se conserva. Un archivo del equipo no se descarga: se lee de n
 incore_actualizar()
 }
 }
+\seealso{
+Otras funciones de la base, los códigos y las fuentes:
+\code{\link[=buscar_indicador]{buscar_indicador()}},
+\code{\link{catalogos}},
+\code{\link[=citar_incore]{citar_incore()}},
+\code{\link[=fuentes_indicadores]{fuentes_indicadores()}},
+\code{\link[=incore_base]{incore_base()}},
+\code{\link[=leer_incore]{leer_incore()}},
+\code{\link[=leer_total]{leer_total()}},
+\code{\link[=traducir_codigo]{traducir_codigo()}},
+\code{\link[=verificar_base]{verificar_base()}}
+}
+\concept{base}

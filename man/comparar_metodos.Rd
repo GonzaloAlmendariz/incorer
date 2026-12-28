@@ -66,4 +66,11 @@ y el análisis de sensibilidad de un índice.
 \code{\link[=rango_puestos]{rango_puestos()}} para cambiar el peso de los pilares y
 \code{\link[=consistencia_pilares]{consistencia_pilares()}} para saber si los indicadores de un pilar se correlacionan
 entre sí.
+
+Otras funciones sobre el método del índice:
+\code{\link[=consistencia_pilares]{consistencia_pilares()}},
+\code{\link[=escala_indicadores]{escala_indicadores()}},
+\code{\link[=general_ponderacion]{general_ponderacion()}},
+\code{\link[=ponderar_pilares]{ponderar_pilares()}}
 }
+\concept{metodo}

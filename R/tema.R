@@ -25,6 +25,7 @@
 #'
 #' @param activar Con `FALSE` se vuelve a la letra del sistema.
 #' @return `TRUE` si las letras quedan activas, de forma invisible.
+#' @family aspecto
 #' @examples
 #' \dontrun{
 #' letras_incore()
@@ -70,6 +71,7 @@ letras_incore <- function(activar = TRUE) {
 #'   [letras_incore()].
 #' @param titulo_family Tipo de letra del título.
 #' @return Un tema de ggplot2.
+#' @family aspecto
 #' @examples
 #' library(ggplot2)
 #' ggplot(mtcars, aes(wt, mpg)) + geom_point() + tema_incore()

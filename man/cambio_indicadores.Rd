@@ -44,4 +44,12 @@ cambio_indicadores(2021, 2025, regiones = "gr_sierra")
 }
 \seealso{
 \code{\link[=cambio_region]{cambio_region()}} para una sola región.
+
+Otras funciones de cambios y diferencias:
+\code{\link[=brecha_regiones]{brecha_regiones()}},
+\code{\link{cambio}},
+\code{\link[=cambio_region]{cambio_region()}},
+\code{\link[=diferencia_regiones]{diferencia_regiones()}},
+\code{\link[=general_puestos]{general_puestos()}}
 }
+\concept{cambio}

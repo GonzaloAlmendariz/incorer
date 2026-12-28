@@ -26,3 +26,11 @@ reciben 0 o 10.
 escala_indicadores(2025)
 }
 }
+\seealso{
+Otras funciones sobre el método del índice:
+\code{\link[=comparar_metodos]{comparar_metodos()}},
+\code{\link[=consistencia_pilares]{consistencia_pilares()}},
+\code{\link[=general_ponderacion]{general_ponderacion()}},
+\code{\link[=ponderar_pilares]{ponderar_pilares()}}
+}
+\concept{metodo}

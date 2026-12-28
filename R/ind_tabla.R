@@ -9,6 +9,7 @@
 #' @param largo Con `modo = "pilares"`, si es `TRUE` devuelve una fila por
 #'   región y pilar.
 #' @return Un tibble o una tabla gt.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' ind_tabla(2025, modo = "pilares", gt = TRUE)

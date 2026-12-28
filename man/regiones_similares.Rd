@@ -31,3 +31,11 @@ típica de un punto por pilar.
 regiones_similares("Cusco", 2025)
 }
 }
+\seealso{
+Otras funciones sobre una región o una edición:
+\code{\link[=ficha_region]{ficha_region()}},
+\code{\link[=informe_edicion]{informe_edicion()}},
+\code{\link[=informe_region]{informe_region()}},
+\code{\link[=simular_puntaje]{simular_puntaje()}}
+}
+\concept{region}

@@ -67,4 +67,12 @@ general_aportes(2024, 2025, "Puno", pilar = "INS")
 \seealso{
 \code{\link[=diferencia_regiones]{diferencia_regiones()}} para comparar dos regiones, \code{\link[=general_cambio]{general_cambio()}} para
 ver el cambio de todas y \code{\link[=cambio_indicadores]{cambio_indicadores()}} para el conjunto de las regiones.
+
+Otras funciones de cambios y diferencias:
+\code{\link[=brecha_regiones]{brecha_regiones()}},
+\code{\link{cambio}},
+\code{\link[=cambio_indicadores]{cambio_indicadores()}},
+\code{\link[=diferencia_regiones]{diferencia_regiones()}},
+\code{\link[=general_puestos]{general_puestos()}}
 }
+\concept{cambio}

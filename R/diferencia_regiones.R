@@ -26,6 +26,7 @@
 #'   suman el aporte del pilar. `general_diferencia()` devuelve un gráfico de
 #'   ggplot2.
 #' @seealso [regiones_similares()] y [general_cambio()].
+#' @family cambio
 #' @examples
 #' \dontrun{
 #' x <- diferencia_regiones(2025, "Moquegua", "Puno")

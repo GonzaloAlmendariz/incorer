@@ -6,6 +6,7 @@
 #' @param texto Una o más palabras. Se devuelven los indicadores que contienen
 #'   todas las palabras de al menos un elemento.
 #' @return Un tibble con `codigo`, `indicador` y `pilar`.
+#' @family base
 #' @examples
 #' buscar_indicador("agua")
 #' buscar_indicador(c("brecha", "embarazo"))

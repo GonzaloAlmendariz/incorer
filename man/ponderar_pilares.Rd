@@ -34,4 +34,11 @@ ponderar_pilares(2025, c(ECO = 0))
 }
 \seealso{
 \code{\link[=rango_puestos]{rango_puestos()}} para conocer el rango de puestos de cada región.
+
+Otras funciones sobre el método del índice:
+\code{\link[=comparar_metodos]{comparar_metodos()}},
+\code{\link[=consistencia_pilares]{consistencia_pilares()}},
+\code{\link[=escala_indicadores]{escala_indicadores()}},
+\code{\link[=general_ponderacion]{general_ponderacion()}}
 }
+\concept{metodo}

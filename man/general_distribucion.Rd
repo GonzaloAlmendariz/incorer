@@ -55,3 +55,16 @@ Distribución de los puntajes por pilar
 general_distribucion(2025, jitter = TRUE)
 }
 }
+\seealso{
+Otras funciones del puntaje general y de los pilares:
+\code{\link[=general_barras]{general_barras()}},
+\code{\link[=general_dispersion_pilares]{general_dispersion_pilares()}},
+\code{\link[=general_heatmap]{general_heatmap()}},
+\code{\link[=general_largo]{general_largo()}},
+\code{\link[=general_mapa]{general_mapa()}},
+\code{\link[=general_media]{general_media()}},
+\code{\link[=general_puestos]{general_puestos()}},
+\code{\link[=general_radar]{general_radar()}},
+\code{\link[=general_tabla]{general_tabla()}}
+}
+\concept{general}

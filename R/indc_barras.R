@@ -11,6 +11,7 @@
 #' @param pilar Opcional. Si se indica, se comprueba que el indicador pertenece
 #'   a ese pilar. También admite el indicador, si `indicador` se omite.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_barras(2025, indicador = "EDU2", resaltar = "Cusco")

@@ -16,6 +16,7 @@
 #'   subtítulo la correlación de Pearson. Se calculan con las regiones del gráfico,
 #'   sin la fila Perú. Son un cálculo propio, no del IPE.
 #' @return Un gráfico de ggplot2.
+#' @family bivalor
 #' @examples
 #' \dontrun{
 #' bivalor_dispersion(2025, "INF1", "SAL1")

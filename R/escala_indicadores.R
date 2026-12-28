@@ -29,6 +29,7 @@
 #' @return Un tibble con el código, el nombre y la unidad del indicador, el valor
 #'   de los puntajes 0 y 10, y la columna `sentido`, que indica si un valor más
 #'   alto aumenta o reduce el puntaje.
+#' @family metodo
 #' @examples
 #' \dontrun{
 #' escala_indicadores(2025)
@@ -62,6 +63,7 @@ escala_indicadores <- function(edicion = NULL) {
 #' @param tolerancia Diferencia a partir de la cual se informa un puntaje.
 #' @return Un tibble con los puntajes que difieren del cálculo. Sin diferencias,
 #'   no tiene filas.
+#' @family base
 #' @examples
 #' \dontrun{
 #' verificar_base()

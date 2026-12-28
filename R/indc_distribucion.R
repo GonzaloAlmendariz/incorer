@@ -8,6 +8,7 @@
 #'   nombra los indicadores.
 #' @param indicadores `"ALL"` o un vector de códigos, números o nombres.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_distribucion(2025, "SAL", jitter = TRUE)

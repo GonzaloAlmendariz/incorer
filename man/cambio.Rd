@@ -77,3 +77,12 @@ general_cambio(2021, 2025, pilar = "SAL", regiones = "gr_sierra")
 valor_cambio(2021, 2025, "INF7")
 }
 }
+\seealso{
+Otras funciones de cambios y diferencias:
+\code{\link[=brecha_regiones]{brecha_regiones()}},
+\code{\link[=cambio_indicadores]{cambio_indicadores()}},
+\code{\link[=cambio_region]{cambio_region()}},
+\code{\link[=diferencia_regiones]{diferencia_regiones()}},
+\code{\link[=general_puestos]{general_puestos()}}
+}
+\concept{cambio}

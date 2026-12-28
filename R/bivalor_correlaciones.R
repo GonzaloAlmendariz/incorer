@@ -15,6 +15,7 @@
 #'   signo y `"viridis"`, una escala continua.
 #' @param alpha_puntos Opacidad de los puntos, de 0 a 1.
 #' @return Una matriz de gráficos de GGally.
+#' @family bivalor
 #' @examples
 #' \dontrun{
 #' bivalor_correlaciones(2025, c("INF1", "SAL2", "EDU2"))

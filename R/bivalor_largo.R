@@ -9,6 +9,7 @@
 #'   se usan todas las de la base.
 #' @param col_x,col_y Colores de cada indicador.
 #' @return Un gráfico de ggplot2.
+#' @family bivalor
 #' @examples
 #' \dontrun{
 #' bivalor_largo(2016:2025, "EDU2", "EDU3", regiones = "gr_sur")

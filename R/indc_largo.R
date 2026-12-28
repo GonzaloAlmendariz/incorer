@@ -17,6 +17,7 @@
 #' @param facet_label_nombre Nombre anterior de `label_indicador`. Con `FALSE`
 #'   equivale a `"codigo"`.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_largo(2016:2025, "EDU", regiones = c("AQP", "CUS", "LOR"))

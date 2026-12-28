@@ -41,3 +41,9 @@ con fines comerciales necesita su permiso (\url{https://gadm.org/license.html}).
 general_mapa(2025, mapa_sf = mapa_peru())
 }
 }
+\seealso{
+Otras funciones de regiones y mapas:
+\code{\link{grupos_regiones}},
+\code{\link[=resolver_regiones_grupos]{resolver_regiones_grupos()}}
+}
+\concept{regiones}

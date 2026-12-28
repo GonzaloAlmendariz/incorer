@@ -12,6 +12,7 @@
 #' @return Un tibble. Todos los catálogos tienen las columnas `codigo` y
 #'   `nombre`. `catalogo_indicadores()` agrega `pilar_cod`, `pilar_nom`,
 #'   `numero` y `etiqueta`.
+#' @family base
 #' @examples
 #' catalogo_pilar()
 #' catalogo_indicadores()

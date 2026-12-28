@@ -16,6 +16,7 @@
 #' @param subtitulo_nombre Nombre anterior de `label_indicador`. Con `FALSE` equivale
 #'   a `"codigo"`.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' indc_media(2025, "EDU2", regiones = "gr_sur", promedio_nacional = TRUE)

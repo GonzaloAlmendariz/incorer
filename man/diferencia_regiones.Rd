@@ -65,4 +65,12 @@ general_diferencia(2025, "Moquegua", "Puno", pilar = "INS")
 }
 \seealso{
 \code{\link[=regiones_similares]{regiones_similares()}} y \code{\link[=general_cambio]{general_cambio()}}.
+
+Otras funciones de cambios y diferencias:
+\code{\link[=brecha_regiones]{brecha_regiones()}},
+\code{\link{cambio}},
+\code{\link[=cambio_indicadores]{cambio_indicadores()}},
+\code{\link[=cambio_region]{cambio_region()}},
+\code{\link[=general_puestos]{general_puestos()}}
 }
+\concept{cambio}

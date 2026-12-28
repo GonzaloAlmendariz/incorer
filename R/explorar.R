@@ -52,7 +52,7 @@ explorar_incore <- function(archivo = NULL,
     stop("`archivo` debe terminar en .html.", call. = FALSE)
   }
   if (!dir.exists(dirname(archivo))) {
-    stop("No existe la carpeta ", dirname(archivo), ".", call. = FALSE)
+    stop("No existe la carpeta '", dirname(archivo), "'.", call. = FALSE)
   }
   inicio <- .explorador_inicio(region, indicador, edicion, pantalla)
   writeLines(.explorador_html(inicio), archivo, useBytes = TRUE)

@@ -10,6 +10,7 @@
 #' @param n Número de regiones que se devuelven.
 #' @return Un tibble con la distancia y el puntaje de cada pilar. La primera fila
 #'   es la región elegida.
+#' @family region
 #' @examples
 #' \dontrun{
 #' regiones_similares("Cusco", 2025)

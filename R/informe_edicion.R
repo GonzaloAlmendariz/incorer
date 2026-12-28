@@ -11,6 +11,7 @@
 #' @param abrir Si es `TRUE`, abre el documento al terminar.
 #' @return La ruta del documento, de forma invisible.
 #' @seealso [informe_region()] para el detalle de una región.
+#' @family region
 #' @examples
 #' \dontrun{
 #' informe_edicion(2025)

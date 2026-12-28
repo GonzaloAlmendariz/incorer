@@ -56,6 +56,8 @@ IncoreR Web, además:
 * "Relación" muestra la correlación de Spearman junto a la de Pearson.
 * "Relación" permite elegir la región y muestra la estimación de la recta para ella.
 * En "Comparación", las regiones con casi el mismo puntaje en un pilar ya no se tapan.
+* En Firefox, los valores del simulador se escribían con coma decimal. Ahora llevan punto,
+  como el resto de la página.
 * "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
   de los indicadores.
 
@@ -66,6 +68,8 @@ Informe y manual:
 * `informe_edicion()` genera un documento, en HTML o en Word, con los resultados de las
   25 regiones en una edición: mapa, puestos, pilares, cambio desde la edición anterior,
   brecha y puestos con otras ponderaciones.
+* Cada página de ayuda enlaza las funciones relacionadas, y `?incorer` las reúne según la
+  consulta.
 * El manual explica el cambio de una región, los otros métodos de cálculo y la
   consistencia de los pilares.
 
@@ -93,6 +97,8 @@ Correcciones:
   puestos pueden diferir de los del informe de cada año. Se explica en `incore_base()`,
   en el manual, en los informes y en "Acerca del índice".
 * Si un indicador no tiene dato en la edición pedida, el error indica en cuáles lo tiene.
+* Con una ruta relativa, como `incore_base("INCORE_2026.xlsx")`, los informes no encontraban
+  la base.
 * `incore_actualizar()` borraba la copia guardada antes de descargar la nueva. Ahora la
   reemplaza solo si la descarga termina, y sin conexión la conserva.
 * Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las

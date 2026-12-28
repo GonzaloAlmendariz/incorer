@@ -18,6 +18,7 @@
 #' @return Un texto.
 #' @references Términos y política de privacidad de INCORE Perú:
 #'   <https://incoreperu.pe/terminos-y-politica-de-privacidad>
+#' @family base
 #' @examples
 #' citar_incore(2025)
 #' citar_incore(2025, formato = "nota")

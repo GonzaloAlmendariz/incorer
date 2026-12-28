@@ -68,4 +68,12 @@ general_brechas(2016:2025, region = "Puno")
 }
 \seealso{
 \code{\link[=general_cambio]{general_cambio()}} para el cambio de cada región.
+
+Otras funciones de cambios y diferencias:
+\code{\link{cambio}},
+\code{\link[=cambio_indicadores]{cambio_indicadores()}},
+\code{\link[=cambio_region]{cambio_region()}},
+\code{\link[=diferencia_regiones]{diferencia_regiones()}},
+\code{\link[=general_puestos]{general_puestos()}}
 }
+\concept{cambio}

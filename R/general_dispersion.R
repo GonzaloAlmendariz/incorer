@@ -12,6 +12,7 @@
 #' @param jitter_height Desplazamiento sobre el eje del puntaje. Con 0, cada
 #'   punto queda en su puntaje exacto.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_dispersion_pilares(2025, resaltar = c("Loreto", "Moquegua"))

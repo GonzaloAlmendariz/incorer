@@ -44,3 +44,9 @@ de cómo se ajusten dos ejes.
 bivalor_largo(2016:2025, "EDU2", "EDU3", regiones = "gr_sur")
 }
 }
+\seealso{
+Otras funciones que relacionan indicadores:
+\code{\link[=bivalor_correlaciones]{bivalor_correlaciones()}},
+\code{\link[=bivalor_dispersion]{bivalor_dispersion()}}
+}
+\concept{bivalor}

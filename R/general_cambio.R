@@ -13,6 +13,7 @@
 #' @param pilar En `general_cambio()`, el pilar, por código o nombre. Con `NULL`
 #'   se usa el índice general.
 #' @return Un gráfico de ggplot2.
+#' @family cambio
 #' @examples
 #' \dontrun{
 #' general_cambio(2021, 2025)

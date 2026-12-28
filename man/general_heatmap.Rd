@@ -58,3 +58,16 @@ general_heatmap(2016:2025, anotar = TRUE)
 general_heatmap(2025, modo = "pilares", resaltar = "Cusco")
 }
 }
+\seealso{
+Otras funciones del puntaje general y de los pilares:
+\code{\link[=general_barras]{general_barras()}},
+\code{\link[=general_dispersion_pilares]{general_dispersion_pilares()}},
+\code{\link[=general_distribucion]{general_distribucion()}},
+\code{\link[=general_largo]{general_largo()}},
+\code{\link[=general_mapa]{general_mapa()}},
+\code{\link[=general_media]{general_media()}},
+\code{\link[=general_puestos]{general_puestos()}},
+\code{\link[=general_radar]{general_radar()}},
+\code{\link[=general_tabla]{general_tabla()}}
+}
+\concept{general}

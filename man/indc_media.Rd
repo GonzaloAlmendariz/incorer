@@ -98,3 +98,17 @@ indc_media(2025, "EDU2", regiones = "gr_sur", promedio_nacional = TRUE)
 valor_media(2025, "SAL2", resaltar = "Puno")
 }
 }
+\seealso{
+Otras funciones de un indicador:
+\code{\link[=ind_tabla]{ind_tabla()}},
+\code{\link[=indc_barras]{indc_barras()}},
+\code{\link[=indc_dispersion]{indc_dispersion()}},
+\code{\link[=indc_distribucion]{indc_distribucion()}},
+\code{\link[=indc_heatmap]{indc_heatmap()}},
+\code{\link[=indc_largo]{indc_largo()}},
+\code{\link[=indc_mapa]{indc_mapa()}},
+\code{\link[=indc_radar]{indc_radar()}},
+\code{\link[=indc_tabla]{indc_tabla()}},
+\code{\link[=valor_ridgeline]{valor_ridgeline()}}
+}
+\concept{indicador}

@@ -8,6 +8,7 @@
 #' @param rel_min_height Altura relativa mínima. Las partes más bajas de cada
 #'   curva se recortan.
 #' @return Un gráfico de ggplot2.
+#' @family indicador
 #' @examples
 #' \dontrun{
 #' valor_ridgeline("EDU2", 2016:2025)

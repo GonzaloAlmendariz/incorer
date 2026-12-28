@@ -11,6 +11,7 @@
 #' @param etiquetas_pilares Con `"corto"`, el nombre de cada pilar se divide en
 #'   varias líneas. Con `"largo"` va en una sola.
 #' @return Un gráfico de ggplot2.
+#' @family general
 #' @examples
 #' \dontrun{
 #' general_radar(2025, regiones = c("AQP", "CUS", "LAL"))
