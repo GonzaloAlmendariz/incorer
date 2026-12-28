@@ -23,67 +23,25 @@ informe_region <- function(region,
                            abrir = interactive()) {
   .requiere("rmarkdown", "generar el informe")
   .requiere("patchwork", "componer la ficha")
+
+  # ---- Validaciones ----
   edicion <- .una_edicion(edicion)
-  region <- .una_region(region, usar_codigos)
+  region  <- .una_region(region, usar_codigos)
   if (is.null(archivo)) {
     nombre <- gsub("[^a-z0-9]+", "-", .simplificar(region))
     archivo <- paste0("incore-", edicion, "-", sub("-$", "", nombre), ".html")
   }
-  extension <- tolower(tools::file_ext(archivo))
-  if (!extension %in% c("html", "docx")) {
-    stop("`archivo` debe terminar en .html o .docx.", call. = FALSE)
-  }
-  carpeta <- normalizePath(dirname(archivo), mustWork = FALSE)
-  if (!dir.exists(carpeta)) {
-    stop("No existe la carpeta '", dirname(archivo), "'.", call. = FALSE)
-  }
 
-  # Se compila en una carpeta temporal porque la del paquete es de solo lectura.
-  taller <- tempfile("incorer")
-  dir.create(taller)
-  on.exit(unlink(taller, recursive = TRUE), add = TRUE)
-  carpetas <- system.file(c("informe", "explorador/fuentes"),
-                          package = "incorer")
-  file.copy(list.files(carpetas, full.names = TRUE), taller)
-  datos <- function(...) {
-    c(rbind("--metadata", paste0(names(c(...)), "=", c(...))))
-  }
-  titulo <- paste0(region, ", INCORE ", edicion)
-  formato <- if (extension == "html") {
-    # El título va en la cabecera del documento, no en la que agrega pandoc.
-    rmarkdown::html_document(theme = NULL, css = "informe.css",
-                             self_contained = TRUE, mathjax = NULL,
-                             highlight = NULL,
-                             pandoc_args = datos(pagetitle = titulo))
-  } else {
-    rmarkdown::word_document(
-      reference_docx = "referencia.docx",
-      pandoc_args = datos(
-        title = region,
-        subtitle = paste("Índice de Competitividad Regional, INCORE", edicion)
-      )
-    )
-  }
-
-  # Los gráficos del informe usan siempre las letras del paquete, si se pueden
-  # dibujar, sin cambiar las de la sesión.
-  previas <- options("incorer.letra", "incorer.letra_titulo",
-                     "incorer.tamano_fijo")
-  on.exit(options(previas), add = TRUE)
-  options(incorer.tamano_fijo = TRUE)
-  con_letras <- requireNamespace("ragg", quietly = TRUE) &&
-    requireNamespace("systemfonts", quietly = TRUE)
-  letras_incore(con_letras)
-  rmarkdown::render(
-    file.path(taller, "region.Rmd"), output_format = formato,
-    output_file = file.path(carpeta, basename(archivo)),
-    params = list(region = region, edicion = edicion,
-                  dispositivo = if (con_letras) "ragg_png" else "png"),
-    envir = new.env(parent = asNamespace("incorer")), quiet = TRUE
+  # ---- Documento ----
+  .compilar_informe(
+    plantilla = "region.Rmd",
+    archivo   = archivo,
+    titulo    = region,
+    subtitulo = paste("Índice de Competitividad Regional, INCORE", edicion),
+    pagina    = paste0(region, ", INCORE ", edicion),
+    params    = list(region = region, edicion = edicion),
+    abrir     = abrir
   )
-  salida <- file.path(carpeta, basename(archivo))
-  if (isTRUE(abrir)) utils::browseURL(salida)
-  invisible(salida)
 }
 
 # Tablas del informe.
@@ -133,10 +91,14 @@ informe_region <- function(region,
 }
 
 .html_cabecera <- function(region, edicion) {
-  cifras <- .cifras_ficha(.datos_ficha(region, edicion))
+  .html_encabezado(region, paste("Índice de Competitividad Regional, INCORE", edicion),
+                   .cifras_ficha(.datos_ficha(region, edicion)))
+}
+
+.html_encabezado <- function(titulo, subtitulo, cifras) {
   paste0(
-    "<header class=\"cabecera\"><div><h1>", .html(region), "</h1>",
-    "<p>Índice de Competitividad Regional, INCORE ", edicion, "</p>",
+    "<header class=\"cabecera\"><div><h1>", .html(titulo), "</h1>",
+    "<p>", .html(subtitulo), "</p>",
     "<p class=\"fuente\">", .html(.fuente_ipe()), "</p>",
     "<dl>", paste0("<div><dt>", .html(cifras$rotulo), "</dt><dd>",
                    .html(cifras$cifra), "</dd></div>", collapse = ""),

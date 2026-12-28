@@ -666,6 +666,12 @@ informe_region("Cusco", 2025, "cusco.html")
 informe_region("Cusco", 2025, "cusco.docx")
 ```
 
+`informe_edicion()` hace un documento similar con las 25 regiones: mapa, puestos, puntaje por pilar, cambio desde la edición anterior, brecha entre regiones y puestos con otras ponderaciones.
+
+``` r
+informe_edicion(2025, "incore-2025.html")
+```
+
 ## Regiones con un perfil similar
 
 `regiones_similares()` ordena las regiones según la distancia entre sus puntajes en los seis pilares. Una distancia de 1 equivale a una diferencia típica de un punto por pilar.

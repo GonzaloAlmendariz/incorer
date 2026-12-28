@@ -164,6 +164,7 @@ La página es un solo archivo HTML y funciona sin conexión. Se puede guardar co
 | `bivalor_*` | Relación entre dos o más indicadores |
 | `*_cambio`, `general_puestos` | Comparación entre ediciones |
 | `ficha_region`, `informe_region` | Resumen y detalle de una región |
+| `informe_edicion` | Resultados de las 25 regiones en una edición |
 | `simular_puntaje`, `regiones_similares` | Escenarios y regiones con un perfil parecido |
 | `rango_puestos`, `general_ponderacion`, `ponderar_pilares` | Puestos con otros pesos para los pilares |
 | `brecha_regiones`, `general_brechas` | Distancia entre las regiones más altas y las más bajas |
