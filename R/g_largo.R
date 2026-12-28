@@ -1,7 +1,7 @@
 # Evolución. Lo comparten las familias general_, indc_ y valor_.
 .g_largo <- function(df, ediciones, titulo, subtitulo, nota, paleta, puntos,
                      resaltar, usar_codigos, libre = FALSE, eje = NULL,
-                     por_indicador = FALSE) {
+                     por_indicador = FALSE, pedidas = NULL) {
   df <- .un_valor(df)
   paneles <- if (!"panel" %in% names(df)) 1L else length(unique(df$panel))
 
@@ -33,8 +33,7 @@
     colores <- stats::setNames(rep(.color[["azul"]], length(regiones)), regiones)
     visibles <- character(0)
   } else {
-    colores <- stats::setNames(.colores_discretos(length(regiones), paleta),
-                               regiones)
+    colores <- .colores_series(regiones, paleta, pedidas, usar_codigos)
     visibles <- regiones
   }
   df$frente <- df$region %in% visibles

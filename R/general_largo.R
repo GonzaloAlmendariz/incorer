@@ -57,6 +57,7 @@ general_largo <- function(ediciones = NULL,
     puntos       = mostrar_puntos,
     resaltar     = resaltar,
     usar_codigos = usar_codigos,
+    pedidas      = regiones,
     eje          = .eje_puntaje
   )
 }

@@ -65,6 +65,20 @@
   colores
 }
 
+# Un color por región en las series y los radares. Sigue el orden en que se pidieron las
+# regiones, así que una región tiene el mismo color en los dos gráficos y en IncoreR Web.
+.colores_series <- function(regiones, paleta, pedidas = NULL, usar_codigos = TRUE) {
+  orden <- regiones
+  # Con "ALL" o "AUTO3" no hay un orden pedido.
+  if (!is.null(pedidas) && !any(pedidas %in% c("ALL", "AUTO3"))) {
+    pedidas <- resolver_regiones_grupos(pedidas, usar_codigos)
+    orden   <- union(intersect(pedidas, regiones), regiones)
+  }
+  colores <- .colores_discretos(length(orden), paleta)
+  if (paleta == "incorer" && length(orden) > 1) colores[1:2] <- colores[2:1]
+  stats::setNames(colores, orden)[regiones]
+}
+
 # Tramo del eje del puntaje que contiene los datos, en números enteros. Se usa en
 # los gráficos de puntos y líneas. Las barras empiezan siempre en 0.
 .limites_puntaje <- function(x, aire = 0) {

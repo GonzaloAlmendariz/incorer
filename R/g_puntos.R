@@ -25,6 +25,7 @@
   if (any(df$frente)) {
     p <- p + ggplot2::geom_point(
       data = df[df$frente, ], ggplot2::aes(fill = .data$region), size = 4,
+      position = ggplot2::position_nudge(y = .separar_puntos(df, libre)[df$frente]),
       shape = 21, colour = "white", stroke = 0.8
     ) +
       ggplot2::scale_fill_manual(values = colores, breaks = visibles,
@@ -64,4 +65,21 @@
     ggplot2::labs(title = .cortar(titulo, 60), subtitle = .cortar(subtitulo),
                   x = if (libre) NULL else .eje_puntaje, y = NULL,
                   caption = nota)
+}
+
+# Desplazamiento vertical de los puntos resaltados que tienen casi el mismo dato, para que
+# uno no tape al otro. Cada grupo queda centrado en su fila.
+.separar_puntos <- function(df, libre = FALSE) {
+  salida <- numeric(nrow(df))
+  for (filas in split(seq_len(nrow(df)), df$categoria, drop = TRUE)) {
+    ancho <- if (libre) diff(range(df$valor[filas], na.rm = TRUE)) else 10
+    i <- filas[df$frente[filas] & !is.na(df$valor[filas])]
+    i <- i[order(df$valor[i])]
+    grupo <- cumsum(c(TRUE, diff(df$valor[i]) >= 0.025 * ancho))[seq_along(i)]
+    for (k in split(i, grupo)) {
+      paso <- min(0.2, 0.7 / length(k))
+      salida[k] <- (seq_along(k) - (length(k) + 1) / 2) * paso
+    }
+  }
+  salida
 }

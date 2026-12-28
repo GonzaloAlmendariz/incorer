@@ -5,8 +5,8 @@ bibentry(
   year = "2025",
   note = "Base de datos",
   url = "https://incoreperu.pe",
-  header = "La fuente de los datos es el Instituto Peruano de Economía. Para citar la edición 2025:",
-  footer = "Para otra edición se usa citar_incore(), por ejemplo citar_incore(2024)."
+  header = "La fuente de los datos es el Instituto Peruano de Economía. Para citarlos:",
+  footer = "Las ediciones anteriores se toman de la misma base. Con otra base, la cita se obtiene con citar_incore()."
 )
 
 bibentry(

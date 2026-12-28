@@ -48,6 +48,8 @@ indc_radar <- function(edicion = NULL,
     paleta       = paleta,
     alpha        = alpha,
     puntos       = mostrar_puntos,
-    max_regiones = max_regiones
+    max_regiones = max_regiones,
+    pedidas      = regiones,
+    usar_codigos = usar_codigos
   )
 }

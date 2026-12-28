@@ -33,6 +33,10 @@ Funciones de tablas y gráficos:
 * `general_heatmap()` acepta un pilar, o los seis en una edición con
   `modo = "pilares"`. `general_tabla()` acepta `pilar`. `indc_heatmap()` acepta la
   edición como primer argumento.
+* Una región tiene el mismo color en las dispersiones, las series y los radares, según
+  el orden en que se pide. Es también el color que tiene en IncoreR Web.
+* En las dispersiones, los puntos resaltados con casi el mismo dato se separan para que
+  uno no tape al otro.
 * `bivalor_dispersion()` dibuja la recta de regresión con `mostrar_recta = TRUE`.
 * `valor_dispersion()` puede marcar el promedio de las regiones, como
   `indc_dispersion()`.
@@ -48,6 +52,7 @@ IncoreR Web, además:
   indicadores que se correlacionan de forma negativa con el puntaje general.
 * "Relación" muestra la correlación de Spearman junto a la de Pearson.
 * "Relación" permite elegir la región y muestra la estimación de la recta para ella.
+* En "Comparación", las regiones con casi el mismo puntaje en un pilar ya no se tapan.
 * "Matriz" muestra las cifras de un pilar también en el teléfono y los nombres completos
   de los indicadores.
 
