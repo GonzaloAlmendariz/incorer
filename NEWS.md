@@ -122,6 +122,8 @@ Correcciones:
   catálogo.
 * Al unir los archivos de dos años, las ediciones que están en ambos aparecían dos veces y las
   tablas fallaban. Ahora se usa la primera fila de cada dato, con un aviso.
+* En un gráfico pequeño, como el del panel de RStudio, los nombres de las 25 regiones, los puntos y
+  los valores de `*_media()` y `*_cambio()` ya no se superponen.
 * Los valores escritos como texto se leen también con separador de miles o con "%", y un
   texto que no es un número produce un aviso. Antes quedaba como dato que falta, sin avisar.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.

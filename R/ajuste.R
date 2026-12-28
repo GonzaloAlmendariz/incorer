@@ -485,7 +485,7 @@ makeContent.incore_rotulos_grob <- function(x) {
   if (length(unique(alturas)) == n) {
     lugar <- alturas
     renglones <- lengths(strsplit(as.character(texto$label), "\n", fixed = TRUE))
-    alto <- max(gp$fontsize * (0.85 + (pmax(renglones, 1) - 1) * 1.1))
+    alto <- max(gp$fontsize * (1 + (pmax(renglones, 1) - 1) * 1.1))
     cabe <- min(diff(sort(lugar))) / alto
   } else if (length(texto$x) == n && texto$rot[1] %% 180 == 0) {
     lugar <- grid::convertX(texto$x, "pt", valueOnly = TRUE)

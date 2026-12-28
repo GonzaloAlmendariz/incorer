@@ -86,8 +86,9 @@
       ggplot2::aes(x = promedio$valor, xend = .data$valor, yend = .data$region),
       linewidth = 1.1, alpha = .opacidad(df$frente)
     ) +
-    ggplot2::geom_point(size = 3.4, alpha = .opacidad(df$frente)) +
-    .g_texto(
+    .en_su_fila(ggplot2::geom_point(size = 3.4, alpha = .opacidad(df$frente)),
+                filas = dplyr::n_distinct(df$region)) +
+    .g_texto_dentro(
       ggplot2::aes(label = .data$texto,
                    fontface = .letra_resaltada(.data$region, resaltadas),
                    hjust = ifelse(.data$dif < 0, 1.45, -0.45)),

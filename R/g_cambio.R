@@ -50,15 +50,18 @@
       ggplot2::aes(x = .data$inicio, xend = .data$fin, yend = .data$region),
       linewidth = 1.1, alpha = .opacidad(tabla$frente)
     ) +
-    ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.6, shape = 21,
-                        fill = "white", stroke = 1,
-                        alpha = .opacidad(tabla$frente)) +
-    ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4,
-                        alpha = .opacidad(tabla$frente)) +
+    .en_su_fila(ggplot2::geom_point(ggplot2::aes(.data$inicio), size = 2.6, shape = 21,
+                                    fill = "white", stroke = 1,
+                                    alpha = .opacidad(tabla$frente)),
+                filas = nrow(tabla)) +
+    .en_su_fila(ggplot2::geom_point(ggplot2::aes(.data$fin), size = 3.4,
+                                    alpha = .opacidad(tabla$frente)),
+                filas = nrow(tabla)) +
     .g_texto_dentro(
       ggplot2::aes(.data$borde, label = .data$texto,
-                   fontface = .letra_resaltada(.data$region, resaltadas)),
-      hjust = -0.4,
+                   fontface = .letra_resaltada(.data$region, resaltadas),
+                   # La misma separación del punto con cualquier largo de texto.
+                   hjust = -2 / nchar(.data$texto)),
       size = 3.2, colour = .color[["tinta"]], show.legend = FALSE
     ) +
     ggplot2::scale_colour_manual(values = colores, name = NULL,
