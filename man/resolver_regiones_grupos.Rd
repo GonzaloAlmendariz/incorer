@@ -9,7 +9,8 @@ resolver_regiones_grupos(regiones = "ALL", usar_codigos = TRUE)
 \arguments{
 \item{regiones}{\code{"ALL"} o un vector de códigos (\code{"AQP"}), nombres
 (\code{"Arequipa"}) y grupos (\code{"gr_costa"}). Con un guion delante, el elemento
-se excluye: \code{c("gr_costa", "-Lima*")}.}
+se excluye: \code{c("gr_costa", "-Lima*")}. También puede ser una tabla con la columna
+\code{region}, como las que devuelve el paquete.}
 
 \item{usar_codigos}{Si es \code{FALSE}, solo se aceptan nombres y grupos.}
 }

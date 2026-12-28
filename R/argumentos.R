@@ -1,6 +1,10 @@
 .elegir <- function(x, opciones) {
   if (length(x) > 1) x <- x[1]
-  rlang::arg_match0(x, opciones, arg_nm = deparse(substitute(x)))
+  if (!is.character(x) || length(x) != 1L || !x %in% opciones) {
+    stop("`", deparse(substitute(x)), "` debe ser una de estas opciones: ",
+         paste0("\"", opciones, "\"", collapse = ", "), ".", call. = FALSE)
+  }
+  x
 }
 
 .una_edicion <- function(edicion) {

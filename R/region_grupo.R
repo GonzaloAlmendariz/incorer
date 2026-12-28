@@ -45,7 +45,8 @@ incorer_get_region_groups <- function() .incorer$grupos
 #'
 #' @param regiones `"ALL"` o un vector de códigos (`"AQP"`), nombres
 #'   (`"Arequipa"`) y grupos (`"gr_costa"`). Con un guion delante, el elemento
-#'   se excluye: `c("gr_costa", "-Lima*")`.
+#'   se excluye: `c("gr_costa", "-Lima*")`. También puede ser una tabla con la columna
+#'   `region`, como las que devuelve el paquete.
 #' @param usar_codigos Si es `FALSE`, solo se aceptan nombres y grupos.
 #' @return Un vector con los nombres de las regiones, o `"ALL"`.
 #' @family regiones
@@ -58,7 +59,12 @@ resolver_regiones_grupos <- function(regiones = "ALL", usar_codigos = TRUE) {
 }
 
 .resolver_regiones <- function(regiones, usar_codigos = TRUE) {
+  # Una tabla del paquete, por ejemplo ya filtrada, sirve como selección.
+  if (is.data.frame(regiones) && "region" %in% names(regiones)) regiones <- regiones$region
   regiones <- unique(as.character(regiones))
+  if (anyNA(regiones)) {
+    stop("La selección de regiones contiene un valor vacío (NA).", call. = FALSE)
+  }
   # Un filtro sin resultados no equivale a pedir todas las regiones.
   if (!length(regiones)) {
     stop("La selección de regiones está vacía. Para incluir todas se usa \"ALL\".",

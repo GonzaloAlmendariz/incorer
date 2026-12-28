@@ -71,3 +71,12 @@ test_that("un indicador sin dato en la edición indica en cuáles lo tiene", {
   withr::defer(incore_base("inicial"))
   expect_error(indc_barras(2020, "SAL2"), "Tiene dato en 2023 a 2025\\.$")
 })
+
+test_that("una tabla del paquete sirve como selección de regiones", {
+  usar_base_sintetica()
+  mayores <- head(dplyr::arrange(general_tabla(2025), dplyr::desc(.data$puntaje_2025)), 3)
+  expect_setequal(general_tabla(2025, regiones = mayores)$region, mayores$region)
+  expect_setequal(general_tabla(2025, regiones = mayores["region"])$region, mayores$region)
+  expect_error(general_tabla(2025, regiones = c("Puno", NA)), "valor vacío")
+  expect_error(general_mapa(2025, paleta = "rojo"), "`paleta` debe ser una de estas")
+})
