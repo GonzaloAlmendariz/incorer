@@ -116,6 +116,10 @@ Correcciones:
 * Si una región o un pilar se escribe en el lugar de la edición, el error indica cómo
   pasarlo, por ejemplo `region = "Puno"`. Los argumentos que faltan y los archivos que no
   son de Excel tienen también un mensaje en español.
+* Un indicador escrito en el lugar del pilar tiene la misma indicación, por ejemplo
+  `indicadores = "SAL2"`.
+* `traducir_codigo()` traduce códigos de regiones, pilares e indicadores sin indicar el
+  catálogo.
 * Los mensajes avisan cuando se escribe un código con `usar_codigos = FALSE`.
 * `pilar = "GEN"` equivale a omitir el pilar también en las brechas, los aportes y las
   diferencias.
