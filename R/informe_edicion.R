@@ -168,7 +168,8 @@ informe_edicion <- function(edicion = NULL,
       paste0(" Los indicadores que entraron o salieron del índice explican ",
              .con_signo(nuevos, 3), " puntos.")
     },
-    " Es un cálculo propio, no del IPE, y no indica la causa del cambio."
+    " La mejora y el retroceso se refieren al puntaje de cada indicador. ",
+    "Es un cálculo propio, no del IPE, y no indica la causa del cambio."
   )
 }
 
@@ -180,7 +181,7 @@ informe_edicion <- function(edicion = NULL,
   resta <- utils::tail(x[x$aporte <= -0.0005, ], 5)
   x    <- rbind(suma, resta)
   data.frame(Indicador = x$nombre, Aporte = .con_signo(x$aporte, 3),
-             `Regiones con aumento` = x$suben, `Regiones con reducción` = x$bajan,
+             `Regiones que mejoran` = x$suben, `Regiones que retroceden` = x$bajan,
              check.names = FALSE)
 }
 
