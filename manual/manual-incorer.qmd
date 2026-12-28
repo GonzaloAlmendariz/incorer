@@ -853,4 +853,4 @@ writeLines(strwrap(citar_incore(2025), 80))
 cat(citar_incore(2025, formato = "bibtex"))
 ```
 
-Los límites regionales provienen de [GADM](https://gadm.org/license.html), que permite el uso académico y no comercial. El código del paquete tiene licencia MIT.
+Los límites regionales provienen de [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), que es de dominio público. Los que descarga `mapa_peru()` son de [GADM](https://gadm.org/license.html), que admite el uso académico y no comercial, y no permite redistribuirlos sin permiso. El código del paquete tiene licencia MIT.

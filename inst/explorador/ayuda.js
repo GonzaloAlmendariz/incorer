@@ -7,6 +7,12 @@ const RECORRIDOS = {
     { en: "panel", titulo: "Región elegida", texto: "Resumen de sus seis pilares. Al pulsar un pilar, el mapa y la lista cambian a ese dato." },
     { en: "evolucion", titulo: "Evolución", texto: "La región elegida aparece resaltada sobre las demás. El cursor muestra el nombre y el dato de cada línea." },
   ],
+  region: [
+    { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto publicados, con un resumen escrito que se puede copiar." },
+    { en: "pilares", titulo: "Pilares e indicadores", texto: "Al pulsar un pilar, la tabla muestra el valor, el puntaje y el puesto de sus indicadores." },
+    { en: "cambio", titulo: "Cambio del puntaje general", texto: "Reparte el cambio entre dos ediciones entre los pilares y los indicadores. La edición de comparación se elige arriba a la derecha." },
+    { en: "similares", titulo: "Regiones con un perfil similar", texto: "Las cinco con los puntajes por pilar más cercanos. Al pulsar una, toda la pantalla cambia a esa región." },
+  ],
   comparacion: [
     { en: "regiones", titulo: "Regiones elegidas", texto: "Hasta cinco. Cada una conserva su color en toda la pantalla." },
     { en: "perfil", titulo: "Puntaje por pilar", texto: "Cada punto es una región elegida. La línea gris va del menor al mayor puntaje de las 25 regiones y la marca es el promedio." },

@@ -171,6 +171,28 @@ function crearIndice(datos) {
     });
     return { pilares: partes, indicadores: partes.flatMap((x) => x.indicadores), total: partes.reduce((s, x) => s + x.aporte, 0) };
   };
+  // Aporte de cada pilar e indicador al cambio de una región entre dos ediciones, como en
+  // cambio_region(). Si la lista de indicadores con dato es distinta, su efecto va aparte.
+  const cambio = (desde, hasta, r) => {
+    const j = region(r), ediciones = [desde, hasta];
+    const de = ediciones.map((e) => {
+      const usa = pilaresCoherentes(e, r).some((x) => x.ajustado) ? conEscalaHabitual : (c) => fila(c, "puntaje", e);
+      return (c) => usa(c, e)[j];
+    });
+    const partes = pilares.map((p) => {
+      const todos = indicadoresDe(p).map((i) => ({ c: i.c, a: de[0](i.c), b: de[1](i.c) })), propios = todos.filter((x) => conDato(x.a) && conDato(x.b));
+      const aporte = (promedio(todos.map((x) => x.b)) - promedio(todos.map((x) => x.a))) / pilares.length;
+      const indicadores = propios.map((x) => ({ c: x.c, aporte: (x.b - x.a) / propios.length / pilares.length, repite: repite(x.c, desde, hasta) }));
+      const cambiaLista = todos.some((x) => conDato(x.a) !== conDato(x.b));
+      return { p, aporte, indicadores, lista: cambiaLista ? aporte - indicadores.reduce((s, x) => s + x.aporte, 0) : null };
+    });
+    return { pilares: partes, indicadores: partes.flatMap((x) => x.indicadores), total: partes.reduce((s, x) => s + x.aporte, 0) };
+  };
+  // Todas las regiones tienen el mismo valor en las dos ediciones: no hubo una medición nueva
+  const repite = (codigo, antes, luego) => {
+    const previos = fila(codigo, "valor", antes), pares = fila(codigo, "valor", luego).map((v, i) => [v, previos[i]]).filter(([v, w]) => conDato(v) && conDato(w));
+    return pares.length > 0 && pares.every(([v, w]) => Math.abs(v - w) < 1e-6);
+  };
   // Promedio de las n regiones con mayor y con menor puntaje en cada edición, como en brecha_regiones().
   // Usa los indicadores con dato en todas las ediciones y una misma escala.
   const brechas = (desde, hasta, n = 5) => {
@@ -196,7 +218,7 @@ function crearIndice(datos) {
 
   return {
     datos, pilares, edicion, region, conDato, esIndicador, nombre, pilarDe, indicadoresDe, fila, serie, puestos,
-    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia,
+    puestosDe, promedio, orden, escala, sentido, simular, similares, relacion, otraEscala, aportes, valorPara, ponderar, rangos, brechas, diferencia, cambio, repite,
     indicador: (c) => porCodigo.get(c),
   };
 }

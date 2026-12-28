@@ -47,10 +47,7 @@ diferencia_regiones <- function(edicion = NULL, region, otra, usar_codigos = TRU
   if (region == otra) {
     stop("`region` y `otra` deben ser distintas.", call. = FALSE)
   }
-  # Si los pilares publicados cuadran con el puntaje general, también lo hacen sus
-  # indicadores. Si no, alguno se publicó con otra escala.
-  cuadra <- is.null(.pilares_coherentes(edicion)$ajustado)
-  df <- if (cuadra) .puntaje_y_valor(edicion) else .puntajes_una_escala(edicion)
+  df <- .puntajes_coherentes(edicion)
   codigos <- intersect(catalogo_indicadores()$codigo, df$ind_cod)
   puntaje <- function(r) {
     x <- df[df$region == r, ]

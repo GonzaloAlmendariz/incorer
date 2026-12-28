@@ -8,15 +8,19 @@
 #'
 #' @format Un objeto `sf` con 25 filas y las columnas `region` y `geometry`, en
 #'   coordenadas WGS 84.
-#' @source GADM 4.1, <https://gadm.org>. GADM permite el uso académico y no
-#'   comercial.
+#' @source Natural Earth, límites departamentales a escala 1:10 millones,
+#'   <https://www.naturalearthdata.com>. Son de dominio público. El script
+#'   `data-raw/peru_mapa.R` del repositorio reúne las regiones.
 "peru_mapa"
 
 #' Descargar el mapa de las regiones
 #'
 #' Los gráficos usan [peru_mapa], que ya viene en el paquete y no necesita
-#' descarga. Esta función construye el mismo mapa a partir de los límites
-#' originales de GADM, con más detalle o con otra versión.
+#' descarga. Esta función construye un mapa con las mismas regiones a partir de los
+#' límites de GADM, que tienen más detalle.
+#'
+#' GADM admite el uso académico y no comercial. Redistribuir sus límites o usarlos
+#' con fines comerciales necesita su permiso (<https://gadm.org/license.html>).
 #'
 #' @param path Carpeta donde se guarda la descarga.
 #' @param version Versión de GADM.

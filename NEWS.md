@@ -1,3 +1,26 @@
+# incorer 0.9.0
+
+Cambio de una región entre dos ediciones:
+
+* `cambio_region()` reparte el cambio del puntaje general entre los pilares y los
+  indicadores, y `general_aportes()` lo dibuja. Los aportes suman el cambio exacto.
+  El efecto de los indicadores que el IPE agregó entre las dos ediciones va en una
+  fila aparte.
+* La columna `situacion` señala los indicadores sin medición nueva, en los que todas
+  las regiones repiten el valor anterior, y los que ya tenían el puntaje mínimo o
+  máximo.
+* IncoreR Web muestra ese reparto en "Región", con los cinco indicadores que más
+  sumaron y los cinco que más restaron. La pantalla tiene un recorrido de ayuda.
+
+Correcciones:
+
+* La documentación atribuía el mapa del paquete a GADM. Sus límites son de Natural
+  Earth, de dominio público, y se pueden redistribuir. `data-raw/peru_mapa.R`
+  permite reconstruirlo. `mapa_peru()` sí descarga los límites de GADM, que no se
+  pueden redistribuir sin permiso.
+* Con la opción de movimiento reducido del equipo, los gráficos de IncoreR Web
+  aparecen sin animación de entrada.
+
 # incorer 0.8.0
 
 Brecha entre regiones:
