@@ -3,7 +3,7 @@
 
 const TONOS = ["#e4e8fc", "#a9b5f5", "#7486ee", "#3d4eb0", "#1f2560"]; // de menor a mayor
 const SIN_DATO = "#ebe5e8";
-const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#2f8557", "#0b5e90"]; // regiones comparadas
+const COLORES = ["#a0134f", "#5b6ee0", "#c07f12", "#4fa070", "#0b5e90"]; // regiones comparadas
 const COLOR_ALTO = "#3d4eb0"; // regiones con mayor puntaje, en las brechas
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

@@ -305,7 +305,7 @@ svg text { font: 500 12px var(--letra); }
 .portada-carrera > .boton { display: none; align-self: flex-start; margin-top: var(--e-3); }
 .carrera { --alto-fila: calc(100% / 25); position: relative; flex: 1; min-height: 640px; margin: 0 calc(var(--e-2) * -1); overflow: hidden; }
 .carrera li { position: absolute; inset: 0 0 auto; display: grid; height: var(--alto-fila); transform: translateY(calc(var(--lugar) * 100%)); }
-.carrera .fila-region { grid-template-columns: 22px minmax(0, 8.2em) minmax(40px, 1fr) auto; min-height: 0; }
+.carrera .fila-region { grid-template-columns: 22px minmax(0, 8.2em) minmax(40px, 1fr) auto; min-height: 24px; }
 .carrera .fila-region[aria-pressed=true] { position: relative; z-index: 1; }
 .carrera .barra-dato i { transition: none; }
 
