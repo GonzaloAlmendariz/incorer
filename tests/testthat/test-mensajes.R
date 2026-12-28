@@ -24,6 +24,11 @@ test_that("un pilar en el lugar de la edición indica cómo escribirlo", {
   expect_error(general_cambio("SAL"), "por ejemplo 2024\\. Los demás argumentos llevan su nombre, como pilar = \"SAL\"")
 })
 
+test_that("los pesos en el lugar de la edición indican cómo escribirlos", {
+  usar_base_sintetica()
+  expect_error(ponderar_pilares(c(SAL = 2)), "como pesos = c\\(\"SAL\" = 2\\)")
+})
+
 test_that("una región en el lugar de la edición indica cómo escribirla", {
   usar_base_sintetica()
   expect_error(simular_puntaje("Puno"), "como region = \"Puno\"")
