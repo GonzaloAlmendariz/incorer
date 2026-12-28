@@ -125,9 +125,12 @@ informe_region <- function(region,
     paste0("<tr>", primera, paste0("<td", marca[-1], ">", celdas[-1], "</td>",
                                    collapse = ""), "</tr>")
   }, character(1))
+  # En un teléfono la tabla se desplaza dentro de su marco, también con el teclado.
+  rotulo <- if (is.null(titulo)) paste0("Tabla: ", paste(names(tabla), collapse = ", ")) else titulo
   # Como bloque literal: pandoc interpreta de otro modo las celdas con "s. d.".
   paste0(
-    "\n```{=html}\n<div class=\"tabla\"><table class=\"", clase, "\">",
+    "\n```{=html}\n<div class=\"tabla\" tabindex=\"0\" role=\"group\" aria-label=\"",
+    .html(rotulo), "\"><table class=\"", clase, "\">",
     if (!is.null(titulo)) paste0("<caption>", .html(titulo), "</caption>"),
     "<thead><tr>",
     paste0("<th scope=\"col\"", marca, ">", .html(names(tabla)), "</th>",

@@ -623,7 +623,7 @@ tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tabla-datos thead button { position: relative; }
 .orden { position: absolute; top: var(--e-1); right: var(--e-3); }
 .tabla-datos :is(tbody, tfoot) th { padding: 0 var(--e-3) 0 var(--e-5); }
-.tabla-datos tbody th a { display: flex; align-items: center; min-height: 30px; }
+.tabla-datos tbody th a { display: flex; align-items: center; min-height: 30px; scroll-margin-block: 80px 48px; }
 .tabla-datos td span { display: block; padding: 6px var(--e-3); background: color-mix(in srgb, var(--dato) var(--fuerza, 0%), var(--superficie)); }
 .tabla-datos tbody :is(th, td) { border-bottom: 1px solid var(--superficie); }
 .tabla-datos .es-elegida th a { color: var(--marca); font-weight: 600; }

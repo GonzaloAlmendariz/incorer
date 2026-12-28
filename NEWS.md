@@ -29,6 +29,8 @@ Funciones de tablas y gráficos:
 * `resaltar` está en todos los gráficos que muestran regiones: también en los mapas,
   los mapas de calor, las distribuciones, las diferencias con el promedio, los cambios
   entre ediciones y `bivalor_dispersion()`.
+* `regiones` y `resaltar` aceptan también una tabla con la columna `region`, por ejemplo la de
+  `general_tabla()` después de filtrarla.
 * `valor_media()` compara cada región con el promedio en la unidad original.
 * `label_indicador` elige entre el nombre y el código del indicador en todas las
   funciones. Los argumentos `subtitulo_nombre`, `facet_label_nombre`,
@@ -87,6 +89,7 @@ Accesibilidad:
   lectores de pantalla. Se reemplaza con `labs(alt = "...")`.
 * El color de la cuarta región en "Comparación" se distingue del de la primera también con
   daltonismo. IncoreR Web se revisó con axe-core en sus once pantallas.
+* Las tablas de los informes se recorren con el teclado cuando no caben en la pantalla.
 
 Correcciones:
 
