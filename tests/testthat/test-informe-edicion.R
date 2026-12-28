@@ -42,3 +42,26 @@ test_that("una edición anterior avisa que su informe impreso puede diferir", {
   expect_match(general_aportes(2020, 2021, "Puno")$labels$caption, "INCORE 2025")
   expect_match(general_diferencia(2021, "Puno", "Cusco")$labels$caption, "INCORE 2025")
 })
+
+test_that("un informe se genera desde otro documento", {
+  skip_if_not_installed("patchwork")
+  skip_if_not_installed("rmarkdown")
+  skip_if_not_installed("xfun")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  skip_if(exists(".__DEVTOOLS__", envir = asNamespace("incorer")),
+          "la sesión nueva necesita el paquete instalado")
+  usar_base_sintetica()
+  carpeta   <- withr::local_tempdir()
+  documento <- file.path(carpeta, "documento.Rmd")
+  writeLines(c("```{r}",
+               "for (region in c('Cusco', 'Puno')) {",
+               "  incorer::informe_region(region, 2025, abrir = FALSE)",
+               "}",
+               "fin <- incorer::general_tabla(2025)",
+               "```"), documento)
+  rmarkdown::render(documento, output_format = "html_document", quiet = TRUE,
+                    envir = new.env())
+  expect_true(all(file.exists(file.path(carpeta, c("documento.html",
+                                                   "incore-2025-cusco.html",
+                                                   "incore-2025-puno.html")))))
+})

@@ -51,7 +51,8 @@ Suggests:
     systemfonts,
     testthat (>= 3.2.0),
     withr,
-    writexl
+    writexl,
+    xfun
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0

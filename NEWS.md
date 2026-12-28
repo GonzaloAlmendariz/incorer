@@ -99,6 +99,10 @@ Correcciones:
 * Si un indicador no tiene dato en la edición pedida, el error indica en cuáles lo tiene.
 * Con una ruta relativa, como `incore_base("INCORE_2026.xlsx")`, los informes no encontraban
   la base.
+* En un mapa de menos de 4 pulgadas de alto, como los de un documento de Quarto en PDF, la
+  escala de color cubría parte de Loreto.
+* `informe_region()` e `informe_edicion()` se pueden usar dentro de un documento de Quarto o R
+  Markdown, por ejemplo para generar los informes de varias regiones.
 * `incore_actualizar()` borraba la copia guardada antes de descargar la nueva. Ahora la
   reemplaza solo si la descarga termina, y sin conexión la conserva.
 * Una selección de regiones vacía, como la de un filtro sin resultados, incluía a las

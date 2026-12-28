@@ -22,7 +22,8 @@ ggplot_add.incore_tema <- function(object, plot, ...) {
 #' @exportS3Method ggplot2::ggplot_build
 ggplot_build.incore_grafico <- function(plot, ...) {
   class(plot) <- setdiff(class(plot), "incore_grafico")
-  plot <- .a_escala(plot, .escala_dispositivo(.filas_paneles(plot)))
+  plot <- .a_escala(plot, .escala_dispositivo(.filas_paneles(plot),
+                                              mapa = inherits(plot$coordinates, "CoordSf")))
   tema <- plot$theme
   marcar <- function(tema, partes, clase) {
     for (parte in partes) {
@@ -65,7 +66,7 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   ceiling(length(unique(plot$data$panel)) / columnas)
 }
 
-.escala_dispositivo <- function(filas = 0) {
+.escala_dispositivo <- function(filas = 0, mapa = FALSE) {
   if (grDevices::dev.cur() == 1L || isTRUE(getOption("incorer.tamano_fijo"))) {
     return(1)
   }
@@ -78,7 +79,9 @@ ggplot_build.incore_grafico <- function(plot, ...) {
   }
   por_area <- sqrt(prod(medida) / prod(.medida_minima))
   por_filas <- if (filas > 0) medida[2] / (1.2 + 1.2 * filas) else 1
-  max(0.55, min(1, max(0.6, por_area), por_filas))
+  # El tamaño del mapa depende del alto, y la leyenda ocupa el espacio que deja al norte.
+  por_alto <- if (mapa) medida[2] / 4.8 else 1
+  max(0.55, min(1, max(0.6, por_area), por_filas, por_alto))
 }
 
 .reemplazar_escala <- function(plot, original, escala) {
@@ -120,7 +123,26 @@ ggplot_build.incore_grafico <- function(plot, ...) {
     if (is.null(escala_capa) || !escala_capa$is_discrete()) next
     plot <- .reemplazar_escala(plot, escala_capa, escala)
   }
-  plot
+  .reducir_barra(plot, escala)
+}
+
+# La barra de color lleva sus medidas en la guía y no en el tema.
+.reducir_barra <- function(plot, escala) {
+  original <- plot$scales$get_scales("fill")
+  medidas  <- c("legend.key.width", "legend.key.height")
+  guia     <- original$guide
+  if (!inherits(guia, "GuideColourbar") ||
+      !all(vapply(medidas, function(x) grid::is.unit(guia$params$theme[[x]]), logical(1)))) {
+    return(plot)
+  }
+  params <- guia$params
+  params$theme <- params$theme + ggplot2::theme(
+    legend.key.width  = params$theme$legend.key.width * escala,
+    legend.key.height = params$theme$legend.key.height * escala
+  )
+  nueva       <- original$clone()
+  nueva$guide <- ggplot2::ggproto(NULL, guia, params = params)
+  suppressMessages(plot + nueva)
 }
 
 # Una leyenda horizontal más ancha que el gráfico se reparte en filas. Su tamaño se

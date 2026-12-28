@@ -140,3 +140,17 @@ test_that("los gráficos llevan un texto alternativo que se puede reemplazar", {
   expect_equal(ggplot2::get_alt_text(general_barras(2025) + ggplot2::labs(alt = "Propio")),
                "Propio")
 })
+
+test_that("en un mapa pequeño, la escala de color deja libre el norte del país", {
+  usar_base_sintetica()
+  mapa <- general_mapa(2025)
+  ancho <- function(medidas) {
+    grDevices::pdf(NULL, width = medidas[1], height = medidas[2])
+    on.exit(grDevices::dev.off())
+    hecho <- ggplot2::ggplot_build(mapa)
+    guia  <- hecho$plot$scales$get_scales("fill")$guide
+    as.numeric(guia$params$theme$legend.key.width)
+  }
+  expect_equal(ancho(c(8, 7)), 120)
+  expect_equal(ancho(c(5.5, 3.5)), 120 * 3.5 / 4.8)
+})
