@@ -403,6 +403,7 @@ svg text { font: 500 12px var(--letra); }
 .aportes.es-cambio button { grid-template-columns: minmax(0, 1fr) minmax(48px, 26%) 46px; }
 .es-cambio .barra-dato i.es-alza { background: var(--bien); }
 .es-cambio .barra-dato i.es-baja { background: var(--mal); }
+.es-cambio .nombre small { display: block; color: var(--tinta-3); font-size: var(--t-nota); font-weight: 400; }
 .aportes.es-lista .barra-dato i { transition: width var(--m-panel) var(--curva-entra); }
 .diferencia-partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-6); }
 .diferencia-partes h3 { margin: 6px 0 var(--e-3); font-size: var(--t-cuerpo); font-weight: 600; }

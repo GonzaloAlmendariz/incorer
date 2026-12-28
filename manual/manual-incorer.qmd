@@ -757,6 +757,14 @@ Un aporte igual a cero no siempre significa que la situación se mantuvo. La col
 
 Algunos indicadores no tienen dato en las primeras ediciones de la base. Cuando se suman, el promedio de su pilar cambia aunque la región siga igual. Ese efecto va en una fila aparte, "Cambio en la lista de indicadores".
 
+Para saber qué ocurrió en el conjunto de las regiones, `cambio_indicadores()` promedia el mismo reparto entre las 25. De 2024 a 2025 el puntaje general promedio subió 0.25 puntos, y Billeteras digitales, que aumentó en todas las regiones, explica más de la cuarta parte.
+
+```{r}
+cambio_indicadores(2024, 2025) |>
+  dplyr::slice_max(aporte, n = 5) |>
+  dplyr::select(nombre, cambio, aporte, suben, bajan)
+```
+
 ## Simulación
 
 `simular_puntaje()` calcula el puntaje que tendría una región si cambiara el valor de uno o más indicadores. Los nuevos valores van en la unidad original. El ejemplo supone que en Puno la anemia baja a 35 % y el acceso a saneamiento sube a 70 %.

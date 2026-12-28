@@ -9,6 +9,9 @@ Cambio de una región entre dos ediciones:
 * La columna `situacion` señala los indicadores sin medición nueva, en los que todas
   las regiones repiten el valor anterior, y los que ya tenían el puntaje mínimo o
   máximo.
+* `cambio_indicadores()` hace el mismo reparto con el promedio de las regiones: el aporte de
+  cada indicador y en cuántas regiones subió o bajó. También está en `informe_edicion()` y en
+  "Panorama" de IncoreR Web.
 * IncoreR Web muestra ese reparto en "Región", con los cinco indicadores que más
   sumaron y los cinco que más restaron. La pantalla tiene un recorrido de ayuda.
 

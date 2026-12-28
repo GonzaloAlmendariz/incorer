@@ -111,6 +111,18 @@ cat("\n\n</div>\n\n")
 ```
 
 ```{r, results = "asis", eval = comparable}
+cat("### Indicadores que explican el cambio\n\n", .texto_indicadores_edicion(edicion),
+    "\n\n", sep = "")
+indicadores <- .tabla_indicadores_edicion(edicion)
+if (web) {
+  indicadores[] <- lapply(indicadores, .html)
+  cat(.html_tabla(indicadores, "similares cambios", alinear = c("l", "r", "r", "r")))
+} else {
+  .tabla_word(indicadores, align = "lrrr", anchos = c(46, 16, 19, 19))
+}
+```
+
+```{r, results = "asis", eval = comparable}
 cat("## Brecha entre regiones\n\n", .texto_brecha_edicion(ediciones),
     "\n\n::: {.ancho}\n\n", sep = "")
 ```

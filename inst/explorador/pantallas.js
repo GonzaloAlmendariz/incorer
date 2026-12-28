@@ -315,7 +315,7 @@ function panorama() {
     <section class="tarjeta" data-ayuda="evolucion"><header class="es-centrado"><div><h2>Evolución</h2><p class="nota">${esc(titulo)}, ${Q.v === "puesto" ? `puesto entre las ${TOTAL} regiones` : m === "valor" ? esc(ind.u.toLowerCase()) : "puntaje de 0 a 10"}</p></div><div class="al-lado">${segmentado("Dato del gráfico", "v", Q.v, [["", m === "valor" ? "Valor" : "Puntaje"], ["puesto", "Puesto"]])}${botonImagen("evolucion", titulo, `${Q.v === "puesto" ? `Puesto entre las ${TOTAL} regiones` : m === "valor" ? ind.u : "Puntaje de 0 a 10"}, ediciones ${D.ediciones[0]} a ${EDICION}`)}</div></header>
       ${figura("evolucion", (c) => dibujarLineas(c, Q.v === "puesto" ? evolucionPuestos(d, r) : evolucion(d, m, [{ r, color: COLORES[0] }], { w: c.w })), `Evolución de ${titulo} por región, de ${D.ediciones[0]} a ${EDICION}`)}
     </section>
-    ${ind ? fichaIndicador(ind) : ""}${PIE}`;
+    ${d === "GEN" && cambioDe().length ? tarjetaCambio(e, null, grupo) : ""}${ind ? fichaIndicador(ind) : ""}${PIE}`;
 }
 
 const sinDatos = (d, e) => {
@@ -429,26 +429,29 @@ function cambioDe() {
 }
 
 // Aporte de los pilares y de los indicadores al cambio del puntaje general entre dos ediciones
-function tarjetaCambio(e, r) {
+// de una región o, si `r` es null, al del promedio de las regiones elegidas
+function tarjetaCambio(e, r, grupo = null) {
   const otras = D.ediciones.filter((x) => String(x) !== e), [antes, luego] = cambioDe(), desde = antes === Number(e) ? luego : antes;
-  const x = I.cambio(antes, luego, r), [inicio, fin] = [antes, luego].map((k) => I.fila("GEN", "puntaje", k)[I.region(r)]);
+  const varias = r === null, lugares = grupo ?? D.regiones.map((q) => q.c), alguna = r ?? lugares[0];
+  const x = varias ? I.cambioPromedio(antes, luego, lugares) : I.cambio(antes, luego, r);
+  const [inicio, fin] = [antes, luego].map((k) => { const f = I.fila("GEN", "puntaje", k); return varias ? I.promedio(lugares.map((q) => f[I.region(q)])) : f[I.region(r)]; });
   const con = (s) => [...s].sort((p, q) => q.aporte - p.aporte).slice(0, 5), tope = (l) => Math.max(...l.map((f) => Math.abs(f.aporte)), 0.001);
   const suman = con(x.indicadores.filter((i) => i.aporte > MARGEN)), restan = con(x.indicadores.filter((i) => i.aporte < -MARGEN).map((i) => ({ ...i, aporte: -i.aporte })));
   const pilares = [...x.pilares].sort((p, q) => q.aporte - p.aporte), limite = tope(pilares), limiteInd = tope([...suman, ...restan]);
-  const lista = (titulo, filas, clase, signo) => `<div><h3>${titulo}</h3>${filas.length ? `<ul class="aportes es-lista es-cambio">${filas.map((i) => `<li data-k="${i.c}"><button type="button" data-h="${esc(direccion("panorama", { d: i.c }))}"><span class="nombre">${esc(I.nombre(i.c))}</span><span class="barra-dato"><i class="${clase}" style="width:${(i.aporte / limiteInd) * 100}%"></i></span><span class="valor">${conSigno(signo * i.aporte, 3)}</span></button></li>`).join("")}</ul>` : '<p class="nota">Ningún indicador.</p>'}</div>`;
+  const lista = (titulo, filas, clase, signo) => `<div><h3>${titulo}</h3>${filas.length ? `<ul class="aportes es-lista es-cambio">${filas.map((i) => `<li data-k="${i.c}"><button type="button" data-h="${esc(direccion("panorama", { d: i.c }))}"><span class="nombre">${esc(I.nombre(i.c))}${varias ? `<small>${signo > 0 ? `Aumento en ${i.suben}` : `Reducción en ${i.bajan}`} de ${lugares.length}</small>` : ""}</span><span class="barra-dato"><i class="${clase}" style="width:${(i.aporte / limiteInd) * 100}%"></i></span><span class="valor">${conSigno(signo * i.aporte, 3)}</span></button></li>`).join("")}</ul>` : '<p class="nota">Ningún indicador.</p>'}</div>`;
   const nombres = (l) => l.map((c) => `"${esc(I.nombre(c))}"`).join(", ").replace(/, (?=[^,]*$)/, " y ");
   const repiten = x.indicadores.filter((i) => i.repite).map((i) => i.c), nuevas = x.pilares.filter((f) => f.lista !== null);
-  const ajustado = [antes, luego].flatMap((k) => I.aportes(k, k, r).filter((f) => f.ajustado).map((f) => `En ${I.nombre(f.p)} se usa la escala del puntaje general, distinta de la publicada en ${k}.`));
+  const ajustado = [antes, luego].flatMap((k) => I.aportes(k, k, alguna).filter((f) => f.ajustado).map((f) => `En ${I.nombre(f.p)} se usa la escala del puntaje general, distinta de la publicada en ${k}.`));
   const avisos = [
     repiten.length ? `Sin medición nueva entre ${antes} y ${luego}: ${nombres(repiten)}. Las regiones repiten su valor y el aporte es cero.` : "",
     nuevas.length ? `La lista de indicadores con dato es distinta en las dos ediciones. Ese efecto está incluido en los pilares y no en los indicadores: ${nuevas.map((f) => `${I.nombre(f.p)} ${conSigno(f.lista, 2)}`).join(", ")}.` : "",
     ...ajustado].filter(Boolean);
-  return `<section class="tarjeta" data-ayuda="cambio"><header class="es-centrado"><h2>Cambio del puntaje general</h2><label class="campo"><span>${desde < Number(e) ? "Desde" : "Hasta"}</span><select data-q="a" data-reemplazar aria-label="Edición de comparación">${opciones(otras.map((k) => [String(k), String(k)]), String(desde))}</select></label></header>
+  return `<section class="tarjeta" data-ayuda="cambio"><header class="es-centrado"><h2>Cambio del ${varias ? "promedio" : "puntaje general"}</h2><label class="campo"><span>${desde < Number(e) ? "Desde" : "Hasta"}</span><select data-q="a" data-reemplazar aria-label="Edición de comparación">${opciones(otras.map((k) => [String(k), String(k)]), String(desde))}</select></label></header>
     <div class="diferencia-partes"><div><p class="cambio-total"><b class="${fin - inicio >= 0 ? "es-alza" : "es-baja"}">${conSigno(fin - inicio, 2)}</b><span class="nota">de ${numero(inicio, 2)} en ${antes} a ${numero(fin, 2)} en ${luego}</span></p>
       <ul class="aportes" data-mueve>${pilares.map((f) => `<li data-k="${f.p}"><button type="button" data-h="${esc(direccion("panorama", { d: f.p }))}">${icono(f.p, 18)}<span class="nombre">${I.nombre(f.p)}</span><span class="eje-aporte"><i class="${f.aporte < 0 ? "es-negativo" : ""}" style="width:${(Math.abs(f.aporte) / limite) * 50}%"></i></span><span class="valor">${conSigno(f.aporte, 2)}</span></button></li>`).join("")}</ul></div>
       ${lista("Indicadores que más sumaron", suman, "es-alza", 1)}${lista("Indicadores que más restaron", restan, "es-baja", -1)}</div>
     ${avisos.map((t) => `<p class="nota">${t}</p>`).join("")}
-    <p class="nota">Puntos del puntaje general. Cada pilar aporta la sexta parte de su cambio y la reparte entre sus indicadores. Es un cálculo propio, no del IPE.</p></section>`;
+    <p class="nota">Puntos del puntaje general${varias ? `, promedio simple de ${lugares.length} regiones. En cada indicador, la cantidad de regiones con aumento o reducción` : ""}. Cada pilar aporta la sexta parte de su cambio y la reparte entre sus indicadores. Es un cálculo propio, no del IPE.</p></section>`;
 }
 
 // Matriz -----------------------------------------------------------------------------
@@ -811,7 +814,7 @@ function codigoR() {
   // Inicio muestra siempre el puntaje general de todas las regiones
   if (p === "inicio") return [`general_mapa(${e})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, `ficha_region(${n(r)}, ${e})`, `informe_edicion(${e})`];
   if (p === "panorama") {
-    if (d === "GEN") return [`general_mapa(${e}${regiones})`, `general_barras(${e}${regiones})`, `general_puestos(${periodo}, resaltar = ${n(r)})`];
+    if (d === "GEN") return [`general_mapa(${e}${regiones})`, `general_barras(${e}${regiones})`, `general_puestos(${periodo}, resaltar = ${n(r)})`, ...(cambioDe().length ? [`cambio_indicadores(${cambioDe().join(", ")}${regiones})`] : [])];
     if (!I.esIndicador(d)) return [`general_mapa(${e}, "${d}"${regiones})`, `general_barras(${e}, "${d}"${regiones})`, `general_puestos(${periodo}, pilar = "${d}", resaltar = ${n(r)})`];
     const f = m === "valor" ? "valor" : "indc";
     return [`${f}_mapa(${e}, "${d}"${regiones})`, `${f}_barras(${e}, indicador = "${d}"${regiones})`, `${f}_largo(${periodo}, pilar = "${pilar}", indicadores = "${d}", regiones = ${n(r)})`];

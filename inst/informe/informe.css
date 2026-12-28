@@ -61,7 +61,7 @@ tbody th small { display: block; color: var(--tinta-3); font-size: .8rem; line-h
   tbody th small { font-size: .72rem; }
   .num, .pilares :is(th, td):nth-child(2), .indicadores :is(th, td):nth-child(4) { width: 3.4rem; }
   .indicadores .num:nth-child(2) { width: 3.9rem; }
-  .similares { min-width: 540px; }
+  .similares:not(.cambios) { min-width: 540px; }
   .puestos { min-width: 720px; }
   .contenido .ancho { display: none; }
   .contenido .es-telefono { display: block; }

@@ -22,6 +22,21 @@ test_that("los aportes suman el cambio del puntaje general", {
   expect_equal(cambio_region(2023, region = "Puno"), x)
 })
 
+test_that("el cambio por indicador es el promedio del de cada región", {
+  usar_base_sintetica()
+  x <- cambio_indicadores(2023, 2025)
+  regiones <- setdiff(catalogo_region()$nombre, "Perú")
+  antes <- vapply(regiones, general_de, numeric(1), edicion = 2023)
+  ahora <- vapply(regiones, general_de, numeric(1), edicion = 2025)
+  expect_equal(sum(x$aporte), mean(ahora - antes), tolerance = 1e-8)
+  expect_true(all(x$suben + x$bajan + x$iguales == 25))
+  # Con una sola región coincide con cambio_region().
+  una <- cambio_region(2023, 2025, "Puno")
+  una <- una[una$nivel == "Indicador", ]
+  x <- cambio_indicadores(2023, 2025, "Puno")
+  expect_equal(x$aporte[match(una$codigo, x$codigo)], una$aporte, tolerance = 1e-8)
+})
+
 test_that("el efecto de un indicador nuevo se separa del cambio de la región", {
   base <- base_sintetica()
   nuevo <- base$Edición == 2024 & grepl("^3\\.4", base$Indicador)
@@ -37,6 +52,9 @@ test_that("el efecto de un indicador nuevo se separa del cambio de la región", 
   pilar <- x[x$nivel == "Pilar" & x$codigo == fila$codigo, ]
   propios <- x[x$nivel == "Indicador" & startsWith(x$codigo, fila$codigo), ]
   expect_equal(sum(propios$aporte), pilar$aporte, tolerance = 1e-8)
+  todos <- cambio_indicadores(2024, 2025, "Cusco")
+  expect_equal(todos$aporte[todos$nombre == .lista_distinta], fila$aporte,
+               tolerance = 1e-8)
 })
 
 test_that("se señalan los datos repetidos y los que ya estaban en el límite", {
