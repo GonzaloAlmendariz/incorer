@@ -11,14 +11,12 @@ const RECORRIDOS = {
     { en: "portada", titulo: "Resumen de la región", texto: "Puntaje y puesto publicados, con un resumen escrito que se puede copiar." },
     { en: "posicion", titulo: "Posición entre las regiones", texto: "Cada trazo es una región, ubicada según su puntaje. El trazo rojo es la elegida. Los trazos juntos son regiones con puntajes casi iguales, aunque tengan puestos distintos." },
     { en: "pilares", titulo: "Pilares e indicadores", texto: "Al pulsar un pilar, la tabla muestra el valor, el puntaje y el puesto de sus indicadores." },
-    { en: "cambio", titulo: "Cambio del puntaje general", texto: "Reparte el cambio entre dos ediciones entre los pilares y los indicadores. La edición de comparación se elige arriba a la derecha." },
-    { en: "similares", titulo: "Regiones con un perfil similar", texto: "Las cinco con los puntajes por pilar más cercanos. Al pulsar una, toda la pantalla cambia a esa región." },
+    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren el cambio del puntaje entre dos ediciones, el puesto por año y las cinco regiones con el perfil más parecido." },
   ],
   comparacion: [
     { en: "regiones", titulo: "Regiones elegidas", texto: "Hasta cinco. Cada una conserva su color en toda la pantalla." },
     { en: "perfil", titulo: "Puntaje por pilar", texto: "Cada punto es una región elegida. La línea gris va del menor al mayor puntaje de las 25 regiones y la marca es el promedio." },
-    { en: "diferencia", titulo: "Diferencia entre dos regiones", texto: "Reparte la diferencia del puntaje general entre los pilares y los indicadores. El color indica a qué región favorece cada uno." },
-    { en: "detalle", titulo: "Detalle", texto: "Puntaje, valor y puesto de cada dato. Se elige un pilar para ver sus indicadores." },
+    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren la diferencia entre dos regiones, repartida por pilar e indicador, y la tabla con todos los datos." },
   ],
   brechas: [
     { en: "brecha", titulo: "Evolución de la brecha", texto: "La franja va del puntaje promedio de las cinco regiones más bajas al de las cinco más altas. Las líneas grises son las regiones." },
@@ -29,8 +27,7 @@ const RECORRIDOS = {
     { en: "rangos", titulo: "Rango de puestos", texto: "La franja va del mejor puesto al más bajo que alcanza cada región cuando cambian los pesos. Una franja ancha indica un puesto que depende de los pesos." },
     { en: "pesos", titulo: "Peso de los pilares", texto: "Cada control va de 0, que deja fuera el pilar, a 3. El porcentaje es su parte en el puntaje general." },
     { en: "elegida", titulo: "Región elegida", texto: "Puntaje y puesto con los pesos de arriba, junto a los publicados. También se elige una región al pulsar su fila en el gráfico." },
-    { en: "metodos", titulo: "Otros métodos de cálculo", texto: "Cada fila cambia una sola decisión del índice y muestra el puesto que tendría la región elegida." },
-    { en: "consistencia", titulo: "Consistencia de los pilares", texto: "El alfa de Cronbach indica cuánto se correlacionan los indicadores de cada pilar. Al pulsar un pilar se abre su matriz." },
+    { en: "mas", titulo: "Más detalle", texto: "Al pulsar se abren los puestos que resultan de otros métodos de cálculo y la correlación entre los indicadores de cada pilar." },
   ],
   simulador: [
     { en: "controles", titulo: "Valores de los indicadores", texto: "Cada control va del valor que recibe 0 puntos al que recibe 10. La marca indica el valor publicado." },

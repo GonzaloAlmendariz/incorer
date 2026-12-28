@@ -146,7 +146,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 
 | Pantalla | Contenido |
 | --- | --- |
-| Inicio | Buscador, mapa, resumen de una región y accesos a las demás pantallas |
+| Inicio | Mapa, puestos, resumen de una región y accesos a las pantallas de análisis |
 | Panorama | Mapa, puestos, región elegida y evolución de un pilar o indicador, definición del indicador e indicadores que explican el cambio del promedio |
 | Región | Pilares, indicadores, puestos por edición, aporte de cada pilar al cambio del puntaje y regiones similares |
 | Comparación | Hasta cinco regiones por pilar, por edición y por indicador, y aporte de cada uno a la diferencia entre dos regiones |
@@ -170,7 +170,7 @@ Los argumentos eligen lo que se muestra al abrir la página. En RStudio también
 
 ![Pantalla Ponderación de IncoreR Web](explorador-ponderacion.png){fig-alt="Pantalla Ponderación de IncoreR Web"}
 
-Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
+Al abrir Inicio, el mapa y los puestos recorren las ediciones, de la primera a la más reciente. En Región, Panorama, Comparación, Relación y Ponderación, el botón "Más detalle" abre las tablas y los cálculos adicionales. El botón "Código de R" muestra la instrucción que produce el mismo resultado con el paquete. Cada gráfico se descarga como imagen PNG, y en "Región" hay un resumen escrito que se puede copiar. La dirección de la página guarda la región, el indicador, la edición, los valores simulados y los pesos, de modo que se puede volver a la misma vista.
 
 La página es un solo archivo HTML con los datos incluidos. Para guardarla o enviarla se indica una ruta:
 

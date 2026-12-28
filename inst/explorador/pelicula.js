@@ -29,8 +29,7 @@ function dibujarCuadro(t) {
     uno(`.g-portada text[data-k="t${x.c}"]`, (n) => n.setAttribute("fill", tintaSobre(color)));
     uno(`.carrera li[data-k="${x.c}"]`, (n) => {
       n.style.setProperty("--lugar", lugar[i].toFixed(3));
-      n.querySelector(".regla i").style.left = `${puntajes[i] * 10}%`;
-      n.querySelector(".regla path").setAttribute("d", trazosDe(porPilar.map((f) => f[i])));
+      n.querySelector(".barra-puesto i").style.width = `${puntajes[i] * 10}%`;
       n.querySelector(".puesto").textContent = puestos[i];
       n.querySelector(".valor").textContent = numero(puntajes[i], 2);
     });

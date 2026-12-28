@@ -4,6 +4,11 @@
   el ancho. El rojo queda reservado para la región elegida.
 * Una regla de 0 a 10 con un trazo por región reemplaza las barras de puntaje: muestra el
   puntaje y la posición frente a las demás regiones.
+* Cada pantalla muestra primero lo principal. El cambio por indicador, las tablas, los otros
+  métodos de cálculo y las medidas adicionales se abren con el botón "Más detalle". Al imprimir
+  se incluye todo.
+* El menú reúne en "Análisis" las pantallas de uso menos frecuente, cada una con su descripción.
+* "Relación" describe en una oración la correlación entre los dos indicadores.
 * "Inicio" reúne el mapa, los puestos y la región elegida. "Región" muestra la posición de la
   región entre las 25.
 * Los botones, las pestañas y los accesos tienen forma de botón en todas las pantallas.
