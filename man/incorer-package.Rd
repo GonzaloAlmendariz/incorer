@@ -25,10 +25,9 @@ Otras funciones, según la consulta:
 \itemize{
 \item Una región: \code{\link[=ficha_region]{ficha_region()}}, \code{\link[=informe_region]{informe_region()}}, \code{\link[=regiones_similares]{regiones_similares()}} y
 \code{\link[=simular_puntaje]{simular_puntaje()}}.
-\item Todas las regiones en una edición: \code{\link[=informe_edicion]{informe_edicion()}}, \code{\link[=brecha_regiones]{brecha_regiones()}} y
-\code{\link[=general_puestos]{general_puestos()}}.
-\item Cambios y diferencias: \code{\link[=cambio_region]{cambio_region()}}, \code{\link[=cambio_indicadores]{cambio_indicadores()}} y
-\code{\link[=diferencia_regiones]{diferencia_regiones()}}.
+\item Todas las regiones en una edición: \code{\link[=informe_edicion]{informe_edicion()}}.
+\item Cambios y diferencias: \code{\link[=general_puestos]{general_puestos()}}, \code{\link[=general_cambio]{general_cambio()}}, \code{\link[=brecha_regiones]{brecha_regiones()}},
+\code{\link[=cambio_region]{cambio_region()}}, \code{\link[=cambio_indicadores]{cambio_indicadores()}} y \code{\link[=diferencia_regiones]{diferencia_regiones()}}.
 \item Método del índice: \code{\link[=escala_indicadores]{escala_indicadores()}}, \code{\link[=rango_puestos]{rango_puestos()}}, \code{\link[=comparar_metodos]{comparar_metodos()}} y
 \code{\link[=consistencia_pilares]{consistencia_pilares()}}.
 \item Códigos y fuentes: \code{\link[=catalogo_indicadores]{catalogo_indicadores()}}, \code{\link[=buscar_indicador]{buscar_indicador()}},
